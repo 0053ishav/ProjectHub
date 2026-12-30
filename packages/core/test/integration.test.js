@@ -28,5 +28,5 @@ phases:
   - id: "foundation"
     title: "Foundation"
     status: "completed"
-```
+~~~
 `};test("runs full PHMS discovery against commit-pinned GitHub adapter contract",async()=>{const reads=[],github={resolveCommit:async()=>sha,readFile:async(_r,p,ref)=>{reads.push({p,ref});if(!(p in files))throw Error("missing");return files[p];}};const s=await discoverProject({repository:repo,branch:"main",github});assert.equal(s.project.id,"sample-project");assert.equal(s.commitSha,sha);assert.equal(s.documents[0].parsed.structuredBlocks[0].data.phases[0].status,"completed");assert.equal(s.documents[1].status,"unavailable");assert.ok(reads.every(x=>x.ref===sha));});

@@ -73,6 +73,14 @@ PHMS 0.1 is mandatory for maintained project documentation:
 
 Do not invent a new metadata format or bypass PHMS for convenience.
 
+## Core adapter boundaries
+
+- Keep the PHMS schema snapshots aligned with the pinned PHMS 0.1.0 release. The PHMS package tests against the published sample-project fixtures.
+- The GitHub adapter receives a short-lived installation token from its caller; it does not issue, persist, or expose credentials.
+- Resolve a branch once, then read the manifest and every registered document at that immutable commit SHA.
+- Verify Git tree entries before reading file contents. Reject symbolic links, non-regular files, truncated trees, unsafe paths, oversized files, and invalid UTF-8.
+- Keep GitHub transport separate from PHMS parsing. Compose the two through `discoverProject` in `@project-hub/core`.
+
 ## CI expectations
 
 Pull requests targeting `main` and pushes to `main` run a frozen-lockfile dependency installation and PHMS validation. The PHMS check uses the published reusable validator at the pinned `v0.1.0` tag.

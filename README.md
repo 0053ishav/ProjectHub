@@ -21,7 +21,7 @@ Project Hub is designed as a monorepo so that user-facing applications can share
 | `docs/` | Architecture, decisions, and development guidance |
 | `.github/workflows/` | Continuous integration |
 
-Only create a workspace package when it has a defined responsibility and a real consumer. Empty placeholder packages are intentionally not committed.
+The first shared package, `@project-hub/core`, contains UI-independent repository identity, manifest safety checks, and immutable project snapshot orchestration. GitHub transport and PHMS parsing are injected through explicit adapters.\n\nOnly create a workspace package when it has a defined responsibility and a real consumer. Empty placeholder packages are intentionally not committed.
 
 ## Principles
 

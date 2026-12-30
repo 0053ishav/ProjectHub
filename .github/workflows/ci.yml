@@ -36,6 +36,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Test core package
+        run: pnpm --filter @project-hub/core test
+
+      - name: Typecheck core package
+        run: pnpm --filter @project-hub/core typecheck
+
   phms:
     name: PHMS documentation validation
     uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@v0.1.0

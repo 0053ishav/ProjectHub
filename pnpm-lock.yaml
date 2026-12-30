@@ -1,11 +1,8 @@
 lockfileVersion: '9.0'
-
 settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
-
 importers:
-
   .:
     devDependencies:
       turbo:
@@ -14,70 +11,62 @@ importers:
       typescript:
         specifier: ^5.8.0
         version: 5.9.3
-
-  packages/core: {}
-
+  packages/core:
+    dependencies:
+      '@project-hub/github':
+        specifier: workspace:*
+        version: link:../github
+      '@project-hub/phms':
+        specifier: workspace:*
+        version: link:../phms
+  packages/github: {}
+  packages/phms:
+    dependencies:
+      yaml:
+        specifier: ^2.8.2
+        version: 2.8.2
 packages:
-
   '@turbo/darwin-64@2.11.18':
     resolution: {integrity: sha512-BiZA5zR5CTvaRsRb0KsIVNKrAyGffCv6x041VPmv3daolZ0sSfndlm6L2Mcp/nvsmum+JxXjog7C77w+6n18Gw==}
     cpu: [x64]
     os: [darwin]
-
   '@turbo/darwin-arm64@2.11.18':
     resolution: {integrity: sha512-Q/SFpoQmTu2RCuGUZPcmm/5iH58U/0yypf6/vHfKsDsuremwI4PaQCBxjZVqZ7rLt+U3mEg5PG1HkYuxWDBT7A==}
     cpu: [arm64]
     os: [darwin]
-
   '@turbo/linux-64@2.11.18':
     resolution: {integrity: sha512-/YdwQgGjJSLXFGxVPfk74sf1U/lClmDv3xuNIZHDkXFhcZqkYLjTgxvr8zKERRw/cPInoCm5w5Dx7Ec4ap+5lA==}
     cpu: [x64]
-    os: [android, linux]
-
+    os: [linux]
   '@turbo/linux-arm64@2.11.18':
-    resolution: {integrity: sha512-c55CKNoKiQ++gsQvO6Dh2MjJ9mCR5DK2bI3QLlkfoiygndlbFYQn0Q6w3cQ8zpqCxcMFPDXKFdYOSHHA4D1ZHg==}
+    resolution: {integrity: sha512-c55CKNoKiQ++gsQvO6Dh2MjJ9mCR5DK2bI3QLlkTgxvr8zKERRw/cPInoCm5w5Dx7Ec4ap+5lA==}
     cpu: [arm64]
-    os: [android, linux]
-
+    os: [linux]
   '@turbo/windows-64@2.11.18':
-    resolution: {integrity: sha512-S+hbYjCEpziPeUnavfa7qejpa9FUBErrk1KIPhH1oTN8v72aCJlPToHGXNpiJhD3zcaPpeGjxIQGBR27R/wcDw==}
+    resolution: {integrity: sha512-S+hbYjCEpziPeUnavfa9FUBErrk1KIPhH1oTN8v72aCJlPToHGXNpiJhD3zcaPpeGjxIQGBR27R/wcDw==}
     cpu: [x64]
     os: [win32]
-
   '@turbo/windows-arm64@2.11.18':
-    resolution: {integrity: sha512-p5/EvTfwxpdcD3ot0/cAK7DFFiopUFoUH6QcZm8JqsFuJ6oB1xNTSM84apljK0A2LrdimvjS3SCb7AHGy1R4IA==}
+    resolution: {integrity: sha512-p5/EvTfwxpdcD3ot0/cAK7DFFiopUFoUH6QcZm8JqsFuJ6oK1b1xNTSM84apljK0A2LrdimvjS3SCb7AHGy1R4IA==}
     cpu: [arm64]
     os: [win32]
-
   turbo@2.11.18:
-    resolution: {integrity: sha512-5TQbihhOQGZQDBHqXR082w27+IwgoNSnC2Xg0+FMIS7vIoMVbLSbw1idmBh4jyquCXh1c027yBfUNwNsEocBVA==}
+    resolution: {integrity: sha512-5TQbihOQGZQDBHqXR082w27+IwgoNSnC2Xg0+FMIS7vIoMVbLSbw1idmBh4jyquCXh1c027yBfUNwNsEocBVA==}
     hasBin: true
-
   typescript@5.9.3:
     resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
     engines: {node: '>=14.17'}
     hasBin: true
-
+  yaml@2.8.2:
+    resolution: {integrity: sha512-mplynKqc1C2hTVYxd0PU2xQAc22TI1vShAYGksCCfxbn/dFwnHTNi1bvYsBTkhdUNtGIf5xNOg938rrSSYvS9A==}
+    engines: {node: '>= 14.6'}
 snapshots:
-
-  '@turbo/darwin-64@2.11.18':
-    optional: true
-
-  '@turbo/darwin-arm64@2.11.18':
-    optional: true
-
-  '@turbo/linux-64@2.11.18':
-    optional: true
-
-  '@turbo/linux-arm64@2.11.18':
-    optional: true
-
-  '@turbo/windows-64@2.11.18':
-    optional: true
-
-  '@turbo/windows-arm64@2.11.18':
-    optional: true
-
+  '@turbo/darwin-64@2.11.18': {optional: true}
+  '@turbo/darwin-arm64@2.11.18': {optional: true}
+  '@turbo/linux-64@2.11.18': {optional: true}
+  '@turbo/linux-arm64@2.11.18': {optional: true}
+  '@turbo/windows-64@2.11.18': {optional: true}
+  '@turbo/windows-arm64@2.11.18': {optional: true}
   turbo@2.11.18:
     optionalDependencies:
       '@turbo/darwin-64': 2.11.18
@@ -86,5 +75,5 @@ snapshots:
       '@turbo/linux-arm64': 2.11.18
       '@turbo/windows-64': 2.11.18
       '@turbo/windows-arm64': 2.11.18
-
   typescript@5.9.3: {}
+  yaml@2.8.2: {}

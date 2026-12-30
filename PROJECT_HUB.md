@@ -19,6 +19,12 @@ documents:
     path: "README.md"
     section: "Overview"
     required: true
+  - id: "prd"
+    type: "prd"
+    title: "Project Hub Product Requirements"
+    path: "docs/PRD.md"
+    section: "Product"
+    required: true
   - id: "architecture"
     type: "architecture"
     title: "Project Hub Architecture"

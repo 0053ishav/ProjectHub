@@ -8,7 +8,7 @@ updated_at: "2026-12-31"
 
 # Sample Inventory — Milestones
 
-~~~yaml phms:milestones
+```yaml phms:milestones
 phms_version: "0.1"
 milestones:
   - id: "inventory-alpha"
@@ -22,4 +22,4 @@ milestones:
       - id: "alpha-validation"
         description: "Invalid item quantities are rejected."
         status: "pending"
-~~~
+```

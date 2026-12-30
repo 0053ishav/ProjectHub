@@ -8,7 +8,7 @@ updated_at: "2026-12-31"
 
 # Sample Inventory — Roadmap
 
-~~~yaml phms:roadmap
+```yaml phms:roadmap
 phms_version: "0.1"
 phases:
   - id: "core-records"
@@ -24,6 +24,6 @@ phases:
     target_date: "2027-02-15"
     outcomes:
       - "Users can identify items below reorder thresholds"
-~~~
+```
 
 The initial sequence prioritizes accurate item records before adding stock visibility.

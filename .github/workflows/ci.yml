@@ -1,5 +1,3 @@
-name: Project Hub CI
-
 on:
   push:
     branches: [main]

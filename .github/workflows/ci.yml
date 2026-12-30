@@ -1,3 +1,5 @@
+name: Project Hub validation
+
 on:
   push:
     branches: [main]

@@ -10,201 +10,209 @@ updated_at: "2026-12-31"
 
 ## Purpose
 
-Project Hub provides a visual interface for exploring multiple PHMS-compatible project repositories. It is a consumer of project data, not the canonical store for that data.
+Project Hub is a multi-repository dashboard for discovering and exploring PHMS-compatible projects. It provides a safe, derived view of project documentation and selected GitHub activity. Project repositories remain the source of truth.
 
-## System boundaries
+The first release supports both public and private GitHub repositories through an explicit GitHub App installation and read-only access.
 
-### Project repositories
+## Product shape
 
-Each participating repository owns its own project documentation and project-specific information. A PHMS-compatible repository exposes a root `PROJECT_HUB.md` manifest that identifies the project and registers its documents.
+The first deployable application is a web application. The monorepo keeps deployable applications separate from reusable domain capabilities.
 
-The manifest is the registry. Project Hub must not guess document paths or infer structured state from prose, headings, or unchecked/checked Markdown lists.
+Planned workspace responsibilities:
 
-### PHMS
+- `apps/web`: Next.js App Router application, server-rendered routes, user interface, and server-side request orchestration.
+- `packages/core`: framework-independent project, repository, document, and structured-data domain types and use cases.
+- `packages/github`: GitHub App authentication and a narrow GitHub API adapter.
+- `packages/phms`: PHMS manifest, frontmatter, and structured-block parsing and validation integration.
+- `packages/markdown`: safe Markdown processing and rendering policy.
 
-PHMS defines the document contract, schemas, supported structured blocks, and validation behaviour. Project Hub should track a published PHMS version and consume the specification. It must not silently fork the validator or redefine PHMS semantics.
+Create these packages when the first vertical slice needs them; do not create empty placeholders. UI components may initially live in the web app until a second consumer justifies extraction.
 
-A future `packages/phms` package should contain only Project Hub-specific integration code that is justified by a concrete use case. It must not be a copied PHMS repository.
-
-### Project Hub
-
-Project Hub discovers repositories, reads their registered manifests and documents, parses supported structures, and presents the results. It does not become a second source of truth for project documentation or task execution.
-
-## Monorepo boundaries
-
-The intended layout is:
-
-- `apps/`: deployable user-facing applications.
-- `packages/`: reusable domain logic, adapters, and UI-independent capabilities.
-- `docs/`: architecture, decisions, and operating guidance.
-- `scripts/`: repository maintenance and validation.
-
-Potential future packages such as a PHMS integration layer or shared domain core are not created until their APIs and consumers are understood.
-
-## Dependency direction
-
-The intended dependency direction is:
+## System context and request flow
 
 ```text
-Applications  ->  Shared packages  ->  External contracts/adapters
+Browser
+  |
+  | HTTPS, authenticated session
+  v
+Next.js web application (server)
+  |
+  +---- Session and authorization
+  |
+  +---- Application use cases
+           |
+           +---- GitHub adapter
+           |       |
+           |       +---- GitHub App installation
+           |       +---- GitHub REST / GraphQL APIs
+           |
+           +---- PHMS integration
+           |       |
+           |       +---- Manifest validation
+           |       +---- Registered document loading
+           |       +---- Structured block parsing
+           |
+           +---- Cache / persistence
+  |
+  v
+Safe, derived view returned to browser
 ```
 
-Shared packages must not import from applications. Domain logic should not depend on a particular UI framework. Keep GitHub API access behind a narrow adapter so that parsing and domain logic can be tested without live network calls.
+Repository discovery flow:
 
-## Repository connection and discovery
+1. A user signs in using GitHub.
+2. The user installs or authorizes the Project Hub GitHub App for a personal account or organization and selects the repositories the App may access.
+3. Project Hub obtains the user's authorized installations and repositories from GitHub. It does not accept arbitrary repository URLs as proof of access.
+4. The user selects one or more repositories from the accessible repository list.
+5. The server reads the repository's root `PROJECT_HUB.md` at a specific branch/ref and commit.
+6. The PHMS integration parses and validates the manifest, then reads only the document paths registered in that manifest.
+7. Each registered document is size-limited, decoded as UTF-8, parsed according to its declared type, and transformed into a normalized domain model.
+8. The UI renders the normalized result. Unsupported document types fall back to safe generic Markdown.
 
-### Supported repositories
+A repository without a valid manifest is not treated as a PHMS project. Show a useful discovery/validation error instead of guessing paths.
 
-The first release should support both public and private GitHub repositories. Public repositories can be read without a user connection. Private repositories require an authenticated GitHub user and access granted by that user. A repository must never become visible merely because another Project Hub user connected it.
+## GitHub authentication and authorization
 
-GitHub is the initial and only source provider. Keep provider-specific API calls behind an adapter so another provider can be added later without changing PHMS parsing or the domain model.
+Use a GitHub App rather than collecting personal access tokens.
 
-### Authentication model
+- Use GitHub's user authorization flow to establish the user's identity and a secure server-side session.
+- Use GitHub App installations to grant repository access. Support personal and organization installations.
+- Request the minimum permissions needed for the MVP: repository metadata read and repository contents read. Add read-only Issues and Pull Requests permissions only when the corresponding views are implemented.
+- Ask the user to select repositories explicitly. Installation access is not equivalent to user selection inside Project Hub.
+- Check the current user's authorization and the installation's repository access on every server-side operation. Never trust repository IDs, owner/name pairs, refs, or cached permissions supplied by the browser.
+- Keep App private keys, authorization tokens, and installation tokens on the server. Never expose them to client bundles, HTML, logs, or analytics.
+- Use short-lived installation access tokens and request only the repository scope needed for each operation.
+- Handle revoked installations, removed repositories, expired sessions, and permission changes by invalidating access and prompting the user to reconnect.
+- Do not use a shared broad-scope token as a fallback.
 
-Use GitHub's user-authorized GitHub App flow for authenticated access rather than collecting personal access tokens. The GitHub App should request the minimum permissions needed for the initial read-only experience:
+Public repositories use the same connection and authorization model in v1. This keeps discovery and access rules consistent and avoids a separate unauthenticated code path.
 
-- Repository metadata: read.
-- Contents: read.
-- Issues and pull requests: read only when the user enables the GitHub activity view.
+## Repository and document model
 
-Do not request write permissions for the initial release. Do not persist long-lived user access tokens in browser storage. Store credentials server-side using the deployment platform's supported secret storage, encrypt persisted tokens, and use short-lived installation or user access tokens where the GitHub App flow supports them. Never log tokens or return them to client components.
+The domain model should distinguish:
 
-The app must respect GitHub's authorization boundary on every request. A connected account is not a blanket grant to every repository the account can access: the user selects which repositories Project Hub may use, and the server verifies access before reading each one. Disconnecting GitHub revokes or deletes stored credentials and makes private repository data inaccessible.
+- User: authenticated GitHub identity.
+- Installation: GitHub App installation authorized by a user or organization.
+- Repository: GitHub repository identity, visibility, default branch, and installation relationship.
+- Project: PHMS project metadata read from a repository manifest.
+- Document registration: manifest-defined ID, type, title, path, section, and required flag.
+- Document snapshot: content and parsed result tied to repository, ref, commit SHA, and content hash.
+- Validation issue: structured error or warning with a safe display message and source location when available.
 
-### Adding a project
+GitHub repository identity is the stable repository ID, not only owner/name. Owner/name can change after a rename or transfer. Persist the current full name for display and API calls.
 
-The user chooses **Add project**, authorizes GitHub if necessary, and selects a repository from the repositories available to that authenticated account. Public repository URLs may also be added directly.
+The manifest is the only source of the registered document list. Never scan a repository for Markdown files and silently add them to a project.
 
-Project Hub then:
+## PHMS integration
 
-1. Resolves the selected repository and its default branch through GitHub.
-2. Reads `PROJECT_HUB.md` from the default branch.
-3. Validates the manifest against the supported PHMS contract and security limits.
-4. Reads only documents registered by that manifest.
-5. Validates document metadata and supported structured blocks.
-6. Stores a project connection record containing the provider, repository identity, selected ref policy, and last successfully processed commit.
-7. Displays the project only after the manifest and required registered documents have been processed successfully.
+PHMS is the contract owner. Project Hub consumes a pinned PHMS version and must not invent alternate semantics.
 
-A repository without a valid root manifest is not a PHMS project and must not be silently added as one. Show a useful validation error and allow the user to retry after fixing the repository.
+- Parse YAML with a safe parser. Reject duplicate keys, unsupported YAML features, excessive nesting, oversized input, and malformed frontmatter.
+- Validate the manifest and registered document metadata against the schemas for the pinned PHMS version.
+- Resolve paths as normalized repository-relative paths. Reject absolute paths, traversal segments, backslashes, symlink escapes, and paths outside the repository tree.
+- Fetch only registered paths, using the same commit/ref as the manifest to avoid mixed-revision snapshots.
+- Validate typed frontmatter and supported structured roadmap/milestone blocks according to PHMS.
+- Preserve unknown document types as generic documents; do not fail the entire project because a type is not yet visualized.
+- Keep validation separate from presentation. A document can be valid even when the UI has only a generic renderer for its type.
+- Include the PHMS version and source commit in parsed snapshots so the result is reproducible.
 
-### Repository identity and branch policy
+The current PHMS release is a Python validator and publishes JSON schemas in its repository. If runtime validation is needed in TypeScript, maintain versioned schema snapshots sourced from the exact PHMS release, with provenance and conformance tests. Do not reimplement the contract from memory or fetch mutable schemas on every request. The official Python validator remains the reference implementation for CI and conformance checks.
 
-Identify a GitHub repository by its immutable numeric repository ID, not only by owner/name, because repositories can be renamed or transferred. Keep owner/name as display and URL fields. The default branch is the initial tracking ref. The user may later choose a different branch, but a connection tracks one explicit branch at a time.
+## Markdown and untrusted content
 
-Resolve the branch to a commit SHA before reading content. Read the manifest and all registered files from the same commit SHA, not from a moving branch name, so one project view cannot combine files from different revisions. Record the commit SHA and retrieval timestamp with the processed snapshot.
+All repository content is untrusted, including manifests, YAML, Markdown, links, images, and GitHub API responses.
 
-### Read pipeline
+- Never execute repository-provided JavaScript, MDX, scripts, or commands.
+- Disable raw HTML in Markdown, or sanitize it with a strict allowlist before rendering.
+- Do not render arbitrary iframe, object, embed, or script elements.
+- Validate URL schemes. Allow only explicitly supported safe schemes such as HTTPS and mailto; reject javascript, data, and unknown schemes for links.
+- Treat external images as untrusted remote content. Do not proxy them through privileged internal services without a separate security review.
+- Escape code and text content. Avoid unsafe HTML insertion APIs.
+- Apply input size, nesting, and rendering limits to prevent resource exhaustion.
+- Never let document content influence server-side tool execution, authorization, or application configuration.
 
-Keep the pipeline deterministic and split into independently testable stages:
+## Persistence, caching, and consistency
+
+Use a persistence layer for user identity, GitHub installation references, selected repositories, and cache metadata. Do not store GitHub credentials in ordinary application records.
+
+Cache repository metadata, manifests, and document snapshots by repository ID, commit SHA, and path. A cache entry must record its source ref, commit SHA, content hash, PHMS version, and fetch time.
+
+- Resolve a branch to a commit SHA before building a project snapshot.
+- Fetch the manifest and all registered documents from that same commit.
+- Use conditional requests and GitHub ETags where available.
+- Refresh on user request and on a configurable freshness policy; do not poll every repository continuously in the MVP.
+- Invalidate or re-check access when installation/repository permissions change.
+- Never serve cached private content to a user who no longer has access.
+- Display the source branch and commit for traceability.
+- Treat a failed refresh as stale data, not as proof that the cached data is current. Make staleness visible.
+
+The first release does not require real-time synchronization or webhook-driven refresh. Add GitHub webhooks when usage demonstrates the need.
+
+## Application boundaries
+
+The web app owns routing, UI composition, and HTTP/session concerns. Domain and parsing packages must not depend on Next.js or React.
+
+The GitHub adapter owns GitHub API details and returns typed responses. It must not parse PHMS documents or make UI decisions.
+
+The PHMS integration owns manifest and document contract parsing. It must not call GitHub directly; it receives content through an interface.
+
+The core package owns use cases and domain types, and depends on interfaces rather than concrete storage or GitHub clients.
+
+Dependency direction:
 
 ```text
-GitHub repository selection
-        |
-        v
-Repository access check
-        |
-        v
-Resolve branch -> commit SHA
-        |
-        v
-Read PROJECT_HUB.md at that SHA
-        |
-        v
-Validate manifest and registered paths
-        |
-        v
-Read registered documents at the same SHA
-        |
-        v
-Validate metadata and PHMS structured blocks
-        |
-        v
-Normalize project snapshot
-        |
-        v
-Render safe document and project views
+apps/web
+  -> packages/core
+  -> packages/github (adapter)
+  -> packages/phms
+  -> packages/markdown
+
+packages/core
+  -> domain interfaces and types
+
+Adapters implement interfaces; domain logic does not import application code.
 ```
 
-The GitHub adapter owns authentication, API pagination, rate-limit handling, and fetching immutable repository content. The PHMS integration owns manifest and document validation, parsing, and normalization. The application owns user sessions, project selection, and presentation. Keep these responsibilities separate.
+## Deployment and operations
 
-Only paths explicitly registered in the manifest may be fetched. Apply PHMS path-safety rules before making content requests. Enforce file-size, encoding, and structured-data limits before parsing. A required document failure makes the snapshot invalid; an optional document failure should be surfaced as a warning and must not be silently represented as successfully loaded.
+- Deploy the web application to a server-capable hosting platform. GitHub App credentials and session secrets must be configured as server-side environment secrets.
+- Use a managed PostgreSQL-compatible database for durable user, installation, repository-selection, and cache metadata.
+- Use HTTPS only, secure HttpOnly session cookies, CSRF protection for state-changing requests, and strict redirect URI validation.
+- Apply per-user and per-installation rate limits in addition to GitHub's own API limits.
+- Record operational errors and request correlation IDs, but never log tokens, private keys, or private document contents.
+- Separate development, preview, and production GitHub App credentials and callback URLs.
 
-### Normalized project snapshot
+## MVP scope
 
-The normalized snapshot is a derived, read-only representation. It should include:
+The MVP includes:
 
-- Immutable repository ID, owner/name, selected branch, and resolved commit SHA.
-- Parsed project identity and manifest metadata.
-- Registered document descriptors and their processing outcomes.
-- Validated document metadata and parsed supported PHMS blocks.
-- Warnings and errors associated with specific paths.
-- Snapshot creation time and source commit.
+1. GitHub sign-in and GitHub App installation/authorization.
+2. Public and private repository discovery for repositories the installation can access.
+3. Explicit repository selection and a saved project list.
+4. PHMS manifest validation and registered document loading at a consistent commit.
+5. A project overview and safe generic Markdown document viewer.
+6. Visual views for PHMS roadmap and milestones blocks when present.
+7. Clear validation, permission, missing-file, and refresh states.
 
-Do not store a second editable copy of Markdown as canonical project data. Raw content may be cached for rendering, but every cached item must be associated with its repository, commit SHA, path, and content hash. A new snapshot replaces the previous successful snapshot only after the complete required read and validation pipeline succeeds. Failed refreshes must preserve the last successful snapshot while clearly marking it stale and showing the refresh error.
+The MVP is read-only. It does not create, edit, or delete repository content, issues, pull requests, or GitHub Projects.
 
-## Caching and refresh
+## Deferred capabilities
 
-Use commit SHA as the primary cache version. If the selected branch still resolves to the cached SHA, the existing snapshot is current and no document refetch is needed. If the SHA changes, build a new snapshot from that SHA. Never merge files fetched from different SHAs into one snapshot.
+- GitHub Issues, pull requests, and Projects dashboards.
+- Editing or committing documents from Project Hub.
+- Real-time webhook synchronization.
+- Multi-provider repository support.
+- Team roles and fine-grained sharing inside Project Hub beyond GitHub's authorization model.
+- Offline access and background synchronization.
+- Plugin or user-supplied code execution.
 
-Refresh should be triggered by:
+## Architecture decisions
 
-- An explicit user refresh.
-- A scheduled background check with a conservative interval.
-- A verified GitHub webhook notification, when webhook support is implemented.
-
-Webhooks are an optimization, not the only refresh mechanism. Verify webhook signatures and treat payloads as untrusted hints; resolve the branch and commit through GitHub before fetching content. Coalesce duplicate refresh requests per repository and branch. Respect GitHub rate limits and retry transient failures with bounded backoff. Do not retry authorization failures indefinitely.
-
-For private repositories, cache access is conditional on the user's current authorization. On disconnect, access revocation, or failed authorization, stop serving private content to that user and remove or invalidate cached private data according to the retention policy. Shared caches must not leak private repository content across users or authorization contexts.
-
-## GitHub activity integration
-
-GitHub Issues and pull requests remain the source of truth for execution work. Project Hub may display read-only activity and link users to GitHub. It must not create a parallel task database or infer task status from project documentation. Request the additional read permission only when the user enables this view.
-
-## Rendering and untrusted content
-
-Treat every repository manifest, Markdown document, YAML block, and remote API response as untrusted input.
-
-1. Validate manifest fields, registered paths, document sizes, and supported structured blocks before use.
-2. Reject path traversal, unsafe URL schemes, duplicate identifiers, and malformed structured data.
-3. Never execute JavaScript, MDX, shell commands, or scripts supplied by project repositories.
-4. Sanitize or disable raw HTML in Markdown.
-5. Render links with safe URL schemes and external-link protections.
-6. Unknown document types should degrade to safe generic Markdown rendering rather than crashing the project view.
-7. Render structured PHMS blocks only after validation; invalid blocks should produce a visible diagnostic and must not be partially trusted.
-
-## Data and security principles
-
-1. Treat every repository manifest, Markdown document, YAML block, and remote API response as untrusted input.
-2. Validate manifest fields, registered paths, document sizes, and supported structured blocks before use.
-3. Reject path traversal, unsafe URL schemes, duplicate identifiers, and malformed structured data.
-4. Never execute JavaScript, MDX, shell commands, or scripts supplied by project repositories.
-5. Sanitize or disable raw HTML in Markdown.
-6. Do not place GitHub credentials or other secrets in project manifests, browser bundles, or logs.
-7. Use least-privilege GitHub permissions and keep server-side credentials server-side.
-8. Unknown document types should degrade to safe generic Markdown rendering rather than crashing the project view.
-
-## Source-of-truth policy
-
-| Information | Source of truth |
-| --- | --- |
-| Project identity and registered documents | Project repository's `PROJECT_HUB.md` |
-| PRD, strategy, roadmap narrative, architecture | Project repository documentation |
-| Structured roadmap and milestone state | PHMS-defined blocks in project documentation |
-| Issues, pull requests, execution tasks | GitHub |
-| PHMS document contract | Published PHMS specification |
-| Presentation and derived views | Project Hub (derived, not canonical) |
-
-Project Hub may cache remote content for performance, but cached data must be traceable to its source and must not silently become authoritative.
-
-## Architectural decisions
-
-- Use pnpm workspaces and Turborepo for the monorepo.
-- Keep the web application optional until shared contracts and core responsibilities are clear.
-- Avoid placeholder packages with no implementation or consumer.
-- Prefer small, testable modules and explicit interfaces over a large application-owned service layer.
-- Require PHMS 0.1 metadata and manifest registration for every maintained project document.
-- Support public and private GitHub repositories in the first release.
-- Use a GitHub App with user authorization and read-only permissions for the initial experience.
-- Track one explicit branch per project connection and read all content from one resolved commit SHA.
-- Treat normalized project snapshots as derived, read-only data; GitHub remains authoritative.
-- Do not introduce write access to GitHub in the initial release.
+- GitHub is the only repository provider in the MVP.
+- Public and private repositories are supported through GitHub App installations.
+- GitHub App permissions are read-only for the MVP.
+- The web app uses Next.js and TypeScript; domain logic stays framework-independent.
+- PostgreSQL-compatible persistence stores application metadata and cache metadata, not credentials.
+- Project Hub reads only manifest-registered documents at one immutable commit.
+- PHMS semantics are version-pinned and conformance-tested.
+- Repository content is always treated as untrusted input.

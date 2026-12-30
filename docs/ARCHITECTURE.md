@@ -18,12 +18,12 @@ The first release supports both public and private GitHub repositories through a
 
 The first deployable application is a web application. The monorepo keeps deployable applications separate from reusable domain capabilities.
 
-Planned workspace responsibilities:
+Current and planned workspace responsibilities:
 
 - `apps/web`: Next.js App Router application, server-rendered routes, user interface, and server-side request orchestration.
-- `packages/core`: framework-independent project, repository, document, and structured-data domain types and use cases.
-- `packages/github`: GitHub App authentication and a narrow GitHub API adapter.
-- `packages/phms`: PHMS manifest, frontmatter, and structured-block parsing and validation integration.
+- `packages/core` (implemented): framework-independent repository identity and commit-pinned project snapshot use cases. It composes the PHMS parser and GitHub read adapter.
+- `packages/github` (initial read adapter implemented): commit resolution and read-only repository file access. GitHub App token issuance and user authorization remain application integration work.
+- `packages/phms` (initial PHMS 0.1 parser implemented): YAML/frontmatter parsing, manifest and typed-block validation, and roadmap/milestone extraction.
 - `packages/markdown`: safe Markdown processing and rendering policy.
 
 Create these packages when the first vertical slice needs them; do not create empty placeholders. UI components may initially live in the web app until a second consumer justifies extraction.
@@ -116,7 +116,7 @@ PHMS is the contract owner. Project Hub consumes a pinned PHMS version and must 
 - Keep validation separate from presentation. A document can be valid even when the UI has only a generic renderer for its type.
 - Include the PHMS version and source commit in parsed snapshots so the result is reproducible.
 
-The current PHMS release is a Python validator and publishes JSON schemas in its repository. If runtime validation is needed in TypeScript, maintain versioned schema snapshots sourced from the exact PHMS release, with provenance and conformance tests. Do not reimplement the contract from memory or fetch mutable schemas on every request. The official Python validator remains the reference implementation for CI and conformance checks.
+The PHMS TypeScript integration consumes versioned schema rules sourced from PHMS v0.1.0 and keeps the Python validator as the reference implementation in CI. Keep the schema snapshot aligned with the pinned PHMS release and add conformance fixtures whenever that contract changes.
 
 ## Markdown and untrusted content
 

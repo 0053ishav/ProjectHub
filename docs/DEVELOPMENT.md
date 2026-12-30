@@ -46,7 +46,7 @@ pnpm --version
 | `pnpm typecheck` | Run package typecheck tasks |
 | `pnpm test` | Run package test tasks |
 
-A command may have no package tasks to execute while the workspace is still a foundation. Add a task to a package when that package is introduced; do not add fake placeholder scripts merely to make the command appear active.
+Workspace checks currently cover `@project-hub/core`, `@project-hub/phms`, and `@project-hub/github`. Run an individual package with `pnpm --filter @project-hub/<name> test` or `pnpm --filter @project-hub/<name> typecheck`.
 
 ## Adding a workspace package
 
@@ -77,4 +77,4 @@ Do not invent a new metadata format or bypass PHMS for convenience.
 
 Pull requests targeting `main` and pushes to `main` run a frozen-lockfile dependency installation and PHMS validation. The PHMS check uses the published reusable validator at the pinned `v0.1.0` tag.
 
-As packages are added, CI should run their real build, typecheck, and test tasks. Required branch protection should depend on one stable aggregate check, not individual component jobs.
+CI runs tests and syntax checks for the core, PHMS, and GitHub packages, plus the published PHMS documentation validator. Required branch protection should depend on one stable aggregate check, not individual component jobs.

@@ -21,7 +21,7 @@ Project Hub is designed as a monorepo so that user-facing applications can share
 | `docs/` | Architecture, decisions, and development guidance |
 | `.github/workflows/` | Continuous integration |
 
-The first shared package, `@project-hub/core`, contains UI-independent repository identity, manifest safety checks, and immutable project snapshot orchestration. GitHub transport and PHMS parsing are injected through explicit adapters.\n\nOnly create a workspace package when it has a defined responsibility and a real consumer. Empty placeholder packages are intentionally not committed.
+The shared packages now provide the first end-to-end discovery slice:\n\n- `@project-hub/core`: repository identity and immutable project snapshot orchestration.\n- `@project-hub/phms`: PHMS 0.1 YAML/frontmatter and structured-block parsing and validation.\n- `@project-hub/github`: commit-pinned, read-only GitHub Contents API adapter.\n\nThe packages remain UI-independent. Add further packages only when a real responsibility and consumer exist.
 
 ## Principles
 
@@ -54,6 +54,6 @@ pnpm typecheck
 pnpm test
 ```
 
-Build, development, typecheck, and test tasks are orchestrated by Turborepo. Individual workspace packages will define the tasks they support as they are introduced.
+Build, development, typecheck, and test tasks are orchestrated by Turborepo. The core, PHMS, and GitHub packages define their own tests and typecheck tasks; CI runs each package's checks.
 
 See [Development](docs/DEVELOPMENT.md) and [Architecture](docs/ARCHITECTURE.md).

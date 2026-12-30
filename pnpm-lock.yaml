@@ -47,7 +47,7 @@ packages:
     cpu: [x64]
     os: [win32]
   '@turbo/windows-arm64@2.11.18':
-    resolution: {integrity: sha512-p5/EvTfwxpdcD3ot0/cAK7DFFiopUFoUH6QcZm8JqsFuJ6oK1b1xNTSM84apljK0A2LrdimvjS3SCb7AHGy1R4IA==}
+    resolution: {integrity: sha512-p5/EvTfwxpdcD3ot0/cAK7DFFiopUFoUH6QcZm8JqsFuJ6oB1xNTSM84apljK0A2LrdimvjS3SCb7AHGy1R4IA==}
     cpu: [arm64]
     os: [win32]
   turbo@2.11.18:

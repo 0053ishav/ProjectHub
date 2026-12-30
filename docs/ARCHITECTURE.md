@@ -22,7 +22,7 @@ Current and planned workspace responsibilities:
 
 - `apps/web`: Next.js App Router application, server-rendered routes, user interface, and server-side request orchestration.
 - `packages/core` (implemented): framework-independent repository identity and commit-pinned project snapshot use cases. It composes the PHMS parser and GitHub read adapter.
-- `packages/github` (initial read adapter implemented): commit resolution and read-only repository file access. GitHub App token issuance and user authorization remain application integration work.
+- `packages/github` (initial read adapter implemented): commit resolution and read-only repository file access. It verifies Git tree modes before reading files so symlinks and non-regular paths are rejected. GitHub App token issuance and user authorization remain application integration work.
 - `packages/phms` (initial PHMS 0.1 parser implemented): YAML/frontmatter parsing, manifest and typed-block validation, and roadmap/milestone extraction.
 - `packages/markdown`: safe Markdown processing and rendering policy.
 

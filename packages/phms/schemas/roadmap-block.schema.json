@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/0053ishav/phms/blob/v0.1.0/schema/roadmap-block.schema.json",
+  "$id": "https://github.com/0053ishav/phms/blob/main/schema/roadmap-block.schema.json",
   "title": "PHMS Roadmap Block",
-  "description": "PHMS 0.1.0 roadmap block schema snapshot.",
+  "description": "Schema for the YAML data inside a fenced yaml phms:roadmap block.",
   "type": "object",
   "additionalProperties": false,
   "required": [

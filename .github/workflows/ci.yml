@@ -1,0 +1,61 @@
+name: Project Hub validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-hub-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    name: Install dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+  phms:
+    name: PHMS documentation validation
+    uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@v0.1.0
+    with:
+      project-path: .
+
+  validate:
+    name: Project Hub validation
+    if: always()
+    needs:
+      - install
+      - phms
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check required validation jobs
+        if: needs.install.result != 'success' || needs.phms.result != 'success'
+        run: |
+          echo "Dependency installation: ${{ needs.install.result }}"
+          echo "PHMS validation: ${{ needs.phms.result }}"
+          exit 1
+
+      - name: Confirm validation passed
+        run: echo "Dependency installation and PHMS validation passed."

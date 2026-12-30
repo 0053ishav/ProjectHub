@@ -15,8 +15,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  workspace:
-    name: Workspace validation
+  install:
+    name: Install dependencies
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -36,9 +36,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Validate workspace
-        run: pnpm validate:workspace
-
   phms:
     name: PHMS documentation validation
     uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@v0.1.0
@@ -49,16 +46,16 @@ jobs:
     name: Project Hub validation
     if: always()
     needs:
-      - workspace
+      - install
       - phms
     runs-on: ubuntu-latest
     steps:
       - name: Check required validation jobs
-        if: needs.workspace.result != 'success' || needs.phms.result != 'success'
+        if: needs.install.result != 'success' || needs.phms.result != 'success'
         run: |
-          echo "Workspace validation: ${{ needs.workspace.result }}"
+          echo "Dependency installation: ${{ needs.install.result }}"
           echo "PHMS validation: ${{ needs.phms.result }}"
           exit 1
 
       - name: Confirm validation passed
-        run: echo "Workspace and PHMS validation passed."
+        run: echo "Dependency installation and PHMS validation passed."

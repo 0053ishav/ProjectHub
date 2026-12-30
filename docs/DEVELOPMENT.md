@@ -41,7 +41,6 @@ pnpm --version
 | Command | Purpose |
 | --- | --- |
 | `pnpm install --frozen-lockfile` | Install exactly from the committed lockfile |
-| `pnpm validate:workspace` | Validate root workspace configuration and required PHMS files |
 | `pnpm build` | Run package build tasks through Turborepo |
 | `pnpm dev` | Run package development tasks |
 | `pnpm typecheck` | Run package typecheck tasks |
@@ -55,7 +54,7 @@ A command may have no package tasks to execute while the workspace is still a fo
 2. Add a valid `package.json` with a unique package name.
 3. Add only the scripts and dependencies the package actually needs.
 4. Add tests for behaviour and security boundaries.
-5. Run the workspace validator and relevant Turborepo tasks.
+5. Run the relevant Turborepo tasks.
 6. Commit the updated `pnpm-lock.yaml`.
 
 Use workspace protocol dependencies (for example, `workspace:*`) for internal package references.
@@ -76,6 +75,6 @@ Do not invent a new metadata format or bypass PHMS for convenience.
 
 ## CI expectations
 
-Pull requests targeting `main` and pushes to `main` run workspace validation and PHMS validation. The PHMS check uses the published reusable validator at the pinned `v0.1.0` tag.
+Pull requests targeting `main` and pushes to `main` run a frozen-lockfile dependency installation and PHMS validation. The PHMS check uses the published reusable validator at the pinned `v0.1.0` tag.
 
 As packages are added, CI should run their real build, typecheck, and test tasks. Required branch protection should depend on one stable aggregate check, not individual component jobs.

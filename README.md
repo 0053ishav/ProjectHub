@@ -19,7 +19,6 @@ Project Hub is designed as a monorepo so that user-facing applications can share
 | `apps/` | User-facing applications (for example, the future web app) |
 | `packages/` | Reusable libraries shared by applications |
 | `docs/` | Architecture, decisions, and development guidance |
-| `scripts/` | Repository-level validation and maintenance scripts |
 | `.github/workflows/` | Continuous integration |
 
 Only create a workspace package when it has a defined responsibility and a real consumer. Empty placeholder packages are intentionally not committed.
@@ -44,7 +43,6 @@ Only create a workspace package when it has a defined responsibility and a real 
 ```powershell
 corepack enable
 pnpm install --frozen-lockfile
-pnpm validate:workspace
 ```
 
 ## Workspace commands
@@ -54,7 +52,6 @@ pnpm build
 pnpm dev
 pnpm typecheck
 pnpm test
-pnpm validate:workspace
 ```
 
 Build, development, typecheck, and test tasks are orchestrated by Turborepo. Individual workspace packages will define the tasks they support as they are introduced.

@@ -16,12 +16,14 @@ async function readJson(path) {
 
 const pkg = await readJson("package.json");
 const requiredFiles = [
+  "PROJECT_HUB.md",
   "pnpm-workspace.yaml",
   "pnpm-lock.yaml",
   "turbo.json",
   "tsconfig.base.json",
   "README.md",
   "docs/ARCHITECTURE.md",
+  "docs/DEVELOPMENT.md",
 ];
 
 for (const path of requiredFiles) {
@@ -33,8 +35,8 @@ if (pkg) {
   if (pkg.packageManager !== "pnpm@10.0.0") {
     errors.push("Root package.json must pin packageManager to pnpm@10.0.0.");
   }
-  if (!pkg.engines?.node || !pkg.engines.node.includes("22")) {
-    errors.push("Root package.json must declare a Node.js 22+ engine requirement.");
+  if (pkg.engines?.node !== ">=22") {
+    errors.push("Root package.json must declare the Node.js engine requirement as >=22.");
   }
   for (const script of ["build", "dev", "typecheck", "test", "validate:workspace"]) {
     if (!pkg.scripts?.[script]) errors.push(`Missing root script: ${script}`);

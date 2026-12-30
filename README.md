@@ -1,3 +1,11 @@
+---
+phms_version: "0.1"
+type: "custom"
+title: "Project Hub Overview"
+status: "active"
+updated_at: "2026-12-31"
+---
+
 # Project Hub
 
 A centralized dashboard for exploring and managing PHMS-compatible projects.
@@ -18,8 +26,9 @@ Only create a workspace package when it has a defined responsibility and a real 
 
 ## Principles
 
+- PHMS 0.1 is mandatory for project documentation in this repository.
+- The root `PROJECT_HUB.md` manifest is the authoritative registry of project documents.
 - Git repositories remain the source of truth for project documentation and project state.
-- PHMS defines the project-documentation contract; Project Hub consumes that contract rather than forking it.
 - Applications depend on shared packages, not the other way around.
 - Project content is untrusted input: render Markdown safely, sanitize or disable raw HTML, and never execute repository-provided scripts or MDX.
 - Unknown PHMS document types must remain safely viewable as generic Markdown where possible.

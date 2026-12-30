@@ -1,3 +1,11 @@
+---
+phms_version: "0.1"
+type: "architecture"
+title: "Project Hub Architecture"
+status: "draft"
+updated_at: "2026-12-31"
+---
+
 # Architecture
 
 ## Purpose
@@ -73,3 +81,4 @@ Project Hub may cache remote content for performance, but cached data must be tr
 - Keep the web application optional until shared contracts and core responsibilities are clear.
 - Avoid placeholder packages with no implementation or consumer.
 - Prefer small, testable modules and explicit interfaces over a large application-owned service layer.
+- Require PHMS 0.1 metadata and manifest registration for every maintained project document.

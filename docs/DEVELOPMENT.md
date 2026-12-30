@@ -1,3 +1,11 @@
+---
+phms_version: "0.1"
+type: "custom"
+title: "Development Guide"
+status: "draft"
+updated_at: "2026-12-31"
+---
+
 # Development
 
 ## Requirements
@@ -33,7 +41,7 @@ pnpm --version
 | Command | Purpose |
 | --- | --- |
 | `pnpm install --frozen-lockfile` | Install exactly from the committed lockfile |
-| `pnpm validate:workspace` | Validate root workspace configuration |
+| `pnpm validate:workspace` | Validate root workspace configuration and required PHMS files |
 | `pnpm build` | Run package build tasks through Turborepo |
 | `pnpm dev` | Run package development tasks |
 | `pnpm typecheck` | Run package typecheck tasks |
@@ -52,11 +60,22 @@ A command may have no package tasks to execute while the workspace is still a fo
 
 Use workspace protocol dependencies (for example, `workspace:*`) for internal package references.
 
+## Documentation requirements
+
+PHMS 0.1 is mandatory for maintained project documentation:
+
+1. Keep the root `PROJECT_HUB.md` manifest present and valid.
+2. Register every maintained Markdown document in the manifest with a unique ID, type, title, and repository-relative path.
+3. Add PHMS document frontmatter to every registered document.
+4. Keep the document frontmatter `type` aligned with the manifest entry.
+5. Use PHMS structured blocks for roadmap and milestone data; never make the application infer state from prose or checklists.
+6. Update `updated_at` when a document is substantively changed.
+7. Run PHMS validation before opening or updating a pull request.
+
+Do not invent a new metadata format or bypass PHMS for convenience.
+
 ## CI expectations
 
-Pull requests targeting `main` and pushes to `main` run the same baseline checks:
+Pull requests targeting `main` and pushes to `main` run workspace validation and PHMS validation. The PHMS check uses the published reusable validator at the pinned `v0.1.0` tag.
 
-- install dependencies with a frozen lockfile;
-- validate the root workspace configuration.
-
-As packages are added, CI should run their real build, typecheck, and test tasks. Required branch protection should depend on one stable aggregate check, not individual matrix jobs.
+As packages are added, CI should run their real build, typecheck, and test tasks. Required branch protection should depend on one stable aggregate check, not individual component jobs.

@@ -23,7 +23,11 @@ Project Hub is designed as a monorepo so that user-facing applications can share
 
 The shared packages now provide the first end-to-end discovery slice:
 
-- `@project-hub/core`: repository identity and immutable project snapshot orchestration.\n- `@project-hub/phms`: PHMS 0.1 YAML/frontmatter and structured-block parsing and validation.\n- `@project-hub/github`: commit-pinned, read-only GitHub Contents API adapter.\n\nThe packages remain UI-independent. Add further packages only when a real responsibility and consumer exist.
+- `@project-hub/core`: repository identity and immutable project snapshot orchestration.
+- `@project-hub/phms`: PHMS 0.1 YAML/frontmatter and structured-block parsing and validation.
+- `@project-hub/github`: commit-pinned, read-only GitHub Contents API adapter.
+
+The packages remain UI-independent. Add further packages only when a real responsibility and consumer exist.
 
 ## Principles
 

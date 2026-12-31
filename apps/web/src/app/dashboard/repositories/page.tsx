@@ -50,7 +50,7 @@ export default async function RepositoriesPage({ searchParams }: Props) {
   return (
     <SidebarProvider>
       <main className="workspace-shell">
-        <WorkspaceSidebar user={user} active="projects" projects={projectSwitcherItems} />
+        <WorkspaceSidebar user={user} active="repositories" projects={projectSwitcherItems} />
         <section className="workspace-main">
           <header className="workspace-topbar">
             <SidebarTrigger />

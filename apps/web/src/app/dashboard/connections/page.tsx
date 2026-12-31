@@ -28,7 +28,7 @@ export default async function ConnectionsPage() {
   const projectSwitcherItems = (selectedProjects ?? []).map((repo) => ({ repositoryId: repo.repository_id, name: repo.full_name, fullName: repo.full_name }));
 
   return <SidebarProvider><main className="workspace-shell">
-    <WorkspaceSidebar user={user} active="connections" />
+    <WorkspaceSidebar user={user} active="connections" projects={projectSwitcherItems} />
     <section className="workspace-main">
       <header className="workspace-topbar"><SidebarTrigger /><ProjectSwitcher projects={projectSwitcherItems} /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Connections</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> Live access checks</span><ThemeToggle /></div></header>
       <div className="workspace-content">

@@ -838,3 +838,18 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
   .topbar-project-icon { display: none; }
   .topbar-project-switcher > summary { gap: 4px; padding-inline: 4px; }
 }
+
+
+/* Keep the project selector grouped with the sidebar control on the left. */
+.workspace-topbar,
+.project-workspace-topbar {
+  justify-content: flex-start;
+}
+.workspace-topbar > .breadcrumbs,
+.project-workspace-topbar > .breadcrumbs {
+  margin-left: 8px;
+}
+.workspace-topbar > .workspace-top-actions,
+.project-workspace-topbar > .project-top-meta {
+  margin-left: auto;
+}

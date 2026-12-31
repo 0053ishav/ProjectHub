@@ -118,7 +118,7 @@ The Next.js application lives in `apps/web` and uses Next.js 16 App Router, Reac
 - Add `http://localhost:3000/auth/callback` and the production `/auth/callback` URL to Supabase Auth's redirect URL allow-list.
 - Set the GitHub App's **Setup URL** to `http://localhost:3000/api/github/callback` for local testing, then use the production app URL after deployment. The GitHub App slug is the `GITHUB_APP_SLUG` value.
 - Request only repository **Metadata: read-only** and **Contents: read-only** permissions. Do not enable Issues, Pull Requests, or write permissions for this MVP.
-- The app's install-state cookie is short-lived, HttpOnly, SameSite=Lax, and Secure in HTTPS environments. The installation callback rejects missing or mismatched state.
+- The app's install-state cookie is short-lived, HttpOnly, SameSite=Lax, and Secure in HTTPS environments. Its state is bound to the authenticated Supabase user; the installation callback rejects missing, mismatched, or cross-session state.
 - The GitHub App setup callback is separate from the Supabase Auth callback. Do not point both callbacks at the same route.
 
 ### Running the web app

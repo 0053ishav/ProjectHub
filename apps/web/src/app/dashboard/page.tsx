@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { verifyInstallationAccess } from "@/lib/github-access";
 import { signOut } from "@/app/actions";
 
 type Props = { searchParams: Promise<{ installed?: string; github_error?: string }> };
@@ -23,15 +24,40 @@ export default async function DashboardPage({ searchParams }: Props) {
       .order("full_name", { ascending: true }),
   ]);
 
-  const selectedRepositories = repositories ?? [];
+  const installationRows = installations ?? [];
+  const selectedRows = repositories ?? [];
+
+  // Cached private snapshots are never shown until GitHub confirms the installation and repository access.
+  const accessChecks = await Promise.all(installationRows.map(async (installation) => {
+    try {
+      const verified = await verifyInstallationAccess(installation.installation_id);
+      return {
+        id: installation.id,
+        valid: true,
+        repositoryIds: new Set(verified.repositories.map((repository) => repository.id)),
+      };
+    } catch {
+      return { id: installation.id, valid: false, repositoryIds: new Set<number>() };
+    }
+  }));
+  const accessByInstallation = new Map(accessChecks.map((item) => [item.id, item] as const));
+  const verifiedInstallations = installationRows.filter((installation) =>
+    accessByInstallation.get(installation.id)?.valid,
+  );
+  const selectedRepositories = selectedRows.filter((repository) =>
+    accessByInstallation.get(repository.installation_id)?.repositoryIds.has(Number(repository.repository_id)),
+  );
+
   const { data: snapshots } = selectedRepositories.length
     ? await admin.from("project_snapshots")
       .select("repository_id, project_name, project_status, commit_sha, fetched_at, stale_after")
       .eq("user_id", user.id)
+      .in("repository_id", selectedRepositories.map((repository) => Number(repository.repository_id)))
     : { data: [] as { repository_id: number; project_name: string; project_status: string | null; commit_sha: string; fetched_at: string; stale_after: string | null }[] };
 
-  const snapshotByRepository = new Map((snapshots ?? []).map((snapshot) => [Number(snapshot.repository_id), snapshot]));
-  const hasConnection = (installations ?? []).length > 0;
+  const snapshotByRepository = new Map((snapshots ?? []).map((snapshot) => [Number(snapshot.repository_id), snapshot] as const));
+  const hasConnection = verifiedInstallations.length > 0;
+  const verificationFailed = installationRows.length !== verifiedInstallations.length;
 
   return (
     <main className="app-shell">
@@ -51,22 +77,23 @@ export default async function DashboardPage({ searchParams }: Props) {
         {params.installed ? <p className="notice success">GitHub App installation connected. Choose repositories to add to your workspace.</p> : null}
         {params.github_error ? <p className="notice error">GitHub App connection could not be completed ({params.github_error.replaceAll("_", " ")}).</p> : null}
         {installationError || repositoryError ? <p className="notice error">Workspace data could not be loaded. Refresh the page or try again.</p> : null}
+        {verificationFailed ? <p className="notice error">Some GitHub installations or repository permissions could not be verified. Their cached project data is hidden until access is restored.</p> : null}
 
         <div className="stats-grid">
-          <div className="stat-card"><span>Connected accounts</span><strong>{installations?.length ?? 0}</strong></div>
+          <div className="stat-card"><span>Verified accounts</span><strong>{verifiedInstallations.length}</strong></div>
           <div className="stat-card"><span>Selected repositories</span><strong>{selectedRepositories.length}</strong></div>
           <div className="stat-card"><span>Valid PHMS projects</span><strong>{snapshotByRepository.size}</strong></div>
         </div>
 
         <section className="section-block">
           <div className="section-heading"><div><h2>GitHub installations</h2><p className="muted">Connect a personal account or organization through the Project Hub App.</p></div></div>
-          {hasConnection ? (
+          {verifiedInstallations.length ? (
             <div className="installation-list">
-              {installations!.map((installation) => (
+              {verifiedInstallations.map((installation) => (
                 <div className="installation-card" key={installation.id}>
                   <div className="installation-avatar">{installation.account_login.slice(0, 1).toUpperCase()}</div>
                   <div className="installation-info"><strong>{installation.account_login}</strong><small>{installation.account_type ?? "GitHub account"} · {installation.repository_selection} repositories</small></div>
-                  <span className={installation.suspended_at ? "status-pill status-danger" : "status-pill"}>{installation.suspended_at ? "Suspended" : "Connected"}</span>
+                  <span className="status-pill">Connected</span>
                   <Link className="text-button" href={`/dashboard/repositories?installationId=${installation.installation_id}`}>Manage repositories →</Link>
                 </div>
               ))}
@@ -93,7 +120,7 @@ export default async function DashboardPage({ searchParams }: Props) {
               })}
             </div>
           ) : (
-            <div className="empty-state"><h3>No projects yet</h3><p className="muted">Connect GitHub, then select repositories that contain a valid root PROJECT_HUB.md manifest.</p>{hasConnection ? <Link className="button button-secondary" href={`/dashboard/repositories?installationId=${installations![0].installation_id}`}>Choose repositories</Link> : null}</div>
+            <div className="empty-state"><h3>No projects yet</h3><p className="muted">Connect GitHub, then select repositories that contain a valid root PROJECT_HUB.md manifest.</p>{hasConnection ? <Link className="button button-secondary" href={`/dashboard/repositories?installationId=${verifiedInstallations[0].installation_id}`}>Choose repositories</Link> : null}</div>
           )}
         </section>
       </div>

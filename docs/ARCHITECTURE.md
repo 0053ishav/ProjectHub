@@ -79,7 +79,7 @@ Use a GitHub App rather than collecting personal access tokens.
 - Use GitHub App installations to grant repository access. Support personal and organization installations.
 - Request the minimum permissions needed for the MVP: repository metadata read and repository contents read. Add read-only Issues and Pull Requests permissions only when the corresponding views are implemented.
 - Ask the user to select repositories explicitly. Installation access is not equivalent to user selection inside Project Hub.
-- Check the current user's authorization and the installation's repository access on every server-side operation. Never trust repository IDs, owner/name pairs, refs, or cached permissions supplied by the browser.
+- Check the current user's authorization and the installation's repository access on every server-side operation. The dashboard and project detail routes re-verify installation access with GitHub before reading cached snapshots, so revoked private access cannot continue through the cache. Never trust repository IDs, owner/name pairs, refs, or cached permissions supplied by the browser.
 - Keep App private keys, authorization tokens, and installation tokens on the server. Never expose them to client bundles, HTML, logs, or analytics.
 - Use short-lived installation access tokens and request only the repository scope needed for each operation. The adapter requests only `contents: read` and `metadata: read`, and can scope a token to explicit repository IDs.
 - Handle revoked installations, removed repositories, expired sessions, and permission changes by invalidating access and prompting the user to reconnect.

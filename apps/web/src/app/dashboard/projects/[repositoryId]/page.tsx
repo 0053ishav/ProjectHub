@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { verifyInstallationAccess } from "@/lib/github-access";
 
 type Props = { params: Promise<{ repositoryId: string }> };
 
@@ -24,22 +25,37 @@ export default async function ProjectPage({ params }: Props) {
   if (!Number.isSafeInteger(repositoryId) || repositoryId <= 0) notFound();
 
   const admin = createAdminClient();
-  const [{ data: repository }, { data: record }] = await Promise.all([
-    admin.from("selected_repositories")
-      .select("repository_id, full_name, default_branch, is_private")
-      .eq("user_id", user.id)
-      .eq("repository_id", repositoryId)
-      .maybeSingle(),
-    admin.from("project_snapshots")
-      .select("snapshot, commit_sha, fetched_at, stale_after, project_name, project_description, project_status")
-      .eq("user_id", user.id)
-      .eq("repository_id", repositoryId)
-      .order("fetched_at", { ascending: false })
-      .limit(1)
-      .maybeSingle(),
-  ]);
+  const { data: repository } = await admin.from("selected_repositories")
+    .select("repository_id, full_name, default_branch, is_private, installation_id")
+    .eq("user_id", user.id)
+    .eq("repository_id", repositoryId)
+    .maybeSingle();
 
   if (!repository) notFound();
+
+  const { data: installation } = await admin.from("github_installations")
+    .select("installation_id, suspended_at")
+    .eq("user_id", user.id)
+    .eq("id", repository.installation_id)
+    .maybeSingle();
+
+  if (!installation || installation.suspended_at) notFound();
+
+  try {
+    const verified = await verifyInstallationAccess(installation.installation_id);
+    if (!verified.repositories.some((item) => item.id === repositoryId)) notFound();
+  } catch {
+    notFound();
+  }
+
+  const { data: record } = await admin.from("project_snapshots")
+    .select("snapshot, commit_sha, fetched_at, stale_after, project_name, project_description, project_status")
+    .eq("user_id", user.id)
+    .eq("repository_id", repositoryId)
+    .order("fetched_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
   const snapshot = record?.snapshot as {
     project: { name: string; description?: string; status?: string };
     branch: string;

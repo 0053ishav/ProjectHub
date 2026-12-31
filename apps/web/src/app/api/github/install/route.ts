@@ -1,23 +1,21 @@
-import { randomBytes } from "node:crypto";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { serverEnv, publicEnv } from "@/lib/env";
-import { INSTALL_STATE_COOKIE } from "@/lib/install-state";
+import { createInstallState, INSTALL_STATE_COOKIE } from "@/lib/install-state";
 
 export const runtime = "nodejs";
 
-export async function GET(_request: NextRequest) {
-  await requireUser();
-
-  const state = randomBytes(32).toString("base64url");
+export async function GET() {
+  const user = await requireUser();
+  const { nonce, cookieValue } = createInstallState(user.id);
   const secure = publicEnv.siteUrl().startsWith("https://");
   const response = NextResponse.redirect(
     new URL(
-      `https://github.com/apps/${encodeURIComponent(serverEnv.githubAppSlug())}/installations/new?state=${encodeURIComponent(state)}`,
+      `https://github.com/apps/${encodeURIComponent(serverEnv.githubAppSlug())}/installations/new?state=${encodeURIComponent(nonce)}`,
     ),
   );
 
-  response.cookies.set(INSTALL_STATE_COOKIE, state, {
+  response.cookies.set(INSTALL_STATE_COOKIE, cookieValue, {
     httpOnly: true,
     secure,
     sameSite: "lax",

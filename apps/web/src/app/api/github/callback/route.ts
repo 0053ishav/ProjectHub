@@ -10,7 +10,7 @@ export const runtime = "nodejs";
 export async function GET(request: NextRequest) {
   const origin = publicEnv.siteUrl();
   const state = request.nextUrl.searchParams.get("state");
-  const expectedState = request.cookies.get(INSTALL_STATE_COOKIE)?.value;
+  const cookieValue = request.cookies.get(INSTALL_STATE_COOKIE)?.value;
   const installationId = Number(request.nextUrl.searchParams.get("installation_id"));
   const setupAction = request.nextUrl.searchParams.get("setup_action");
 
@@ -21,13 +21,13 @@ export async function GET(request: NextRequest) {
     return response;
   };
 
-  if (!isValidInstallState(expectedState, state)) return fail("invalid_state");
   if (!Number.isSafeInteger(installationId) || installationId <= 0) return fail("invalid_installation");
   if (setupAction !== "install" && setupAction !== "update") return fail("invalid_setup_action");
 
   const user = await requireUser();
-  const github = createGitHubApp();
+  if (!isValidInstallState(cookieValue, state, user.id)) return fail("invalid_state");
 
+  const github = createGitHubApp();
   try {
     const installation = await github.getInstallation(installationId);
     if (installation.suspendedAt) return fail("installation_suspended");

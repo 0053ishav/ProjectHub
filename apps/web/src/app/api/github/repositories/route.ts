@@ -5,7 +5,8 @@ import { createGitHubReadAdapter } from "@project-hub/github";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createGitHubApp } from "@/lib/github-app";
-import { isPositiveSafeInteger, jsonError } from "@/lib/http";
+import { isPositiveSafeInteger, jsonError, hasTrustedOrigin } from "@/lib/http";
+import { publicEnv } from "@/lib/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -57,6 +58,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const user = await requireUser();
+  if (!hasTrustedOrigin(request, publicEnv.siteUrl())) {
+    return jsonError("Request origin is not allowed.", 403);
+  }
+
   const contentType = request.headers.get("content-type") ?? "";
   if (!contentType.toLowerCase().includes("application/json")) {
     return jsonError("Content-Type must be application/json.", 415);

@@ -28,7 +28,21 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --no-frozen-lockfile
-      - name: Upload generated workspace lockfile\n        uses: actions/upload-artifact@v4\n        with:\n          name: generated-pnpm-lockfile\n          path: pnpm-lock.yaml\n          retention-days: 1\n      - name: Typecheck web application\n        run: pnpm --filter @project-hub/web typecheck\n      - name: Build web application\n        run: pnpm --filter @project-hub/web build\n      - name: Test core package
+      - name: Upload generated workspace lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-pnpm-lockfile
+          path: pnpm-lock.yaml
+          retention-days: 1
+      - name: Typecheck web application
+        run: pnpm --filter @project-hub/web typecheck
+      - name: Build web application
+        run: pnpm --filter @project-hub/web build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://project-hub-ci.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      - name: Test core package
         run: pnpm --filter @project-hub/core test
       - name: Typecheck core package
         run: pnpm --filter @project-hub/core typecheck

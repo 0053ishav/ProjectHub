@@ -125,3 +125,50 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
  .project-sidebar{grid-column:1;grid-row:1}
  .project-workspace-main{grid-column:1;grid-row:2}
 }
+
+
+/* Unified Vercel-style project sidebar */
+.project-sidebar{overflow-y:auto;overflow-x:hidden;gap:0;padding:15px 12px 12px;background:var(--surface)}
+.project-workspace-switcher{position:relative;margin-bottom:12px}
+.project-workspace-switcher summary{min-height:48px;display:flex;align-items:center;gap:10px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-raised);cursor:pointer;list-style:none}
+.project-workspace-switcher summary::-webkit-details-marker{display:none}
+.project-workspace-switcher summary>span:nth-child(2){display:grid;gap:1px;min-width:0;flex:1}
+.project-workspace-switcher summary strong{font-size:11px}
+.project-workspace-switcher summary small{color:var(--muted);font-size:9px}
+.project-workspace-switcher .workspace-avatar{width:29px;height:29px;font-size:11px}
+.project-workspace-switcher[open] summary{border-color:var(--line-strong)}
+.project-workspace-menu{position:absolute;z-index:12;top:calc(100% + 6px);left:0;right:0;padding:5px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-raised);box-shadow:0 12px 32px #0004}
+.project-workspace-menu a{display:flex;align-items:center;justify-content:space-between;padding:9px;border-radius:5px;color:var(--muted-strong);font-size:10px}
+.project-workspace-menu a:hover{background:var(--surface-hover);color:var(--text)}
+.project-workspace-menu a span{color:var(--accent)}
+.project-sidebar-search{position:relative;margin-bottom:16px}
+.project-search-field{height:35px;display:flex;align-items:center;gap:8px;padding:0 9px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--muted)}
+.project-search-field>span{font-size:17px;line-height:1}
+.project-search-field input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:10px}
+.project-search-field input::placeholder{color:var(--muted)}
+.project-search-field input:focus-visible{outline:0}
+.project-search-field:focus-within{border-color:var(--line-strong)}
+.project-search-field kbd{flex:0 0 auto;padding:2px 4px;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-family:var(--font-mono);font-size:8px}
+.project-search-results{position:absolute;z-index:11;top:calc(100% + 5px);left:0;right:0;max-height:260px;overflow:auto;padding:5px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface-raised);box-shadow:0 12px 32px #0004}
+.project-search-result{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-radius:5px;color:var(--text);font-size:10px}
+.project-search-result:hover{background:var(--surface-hover)}
+.project-search-result small{color:var(--muted);font-size:8px}
+.project-search-empty{margin:0;padding:10px;color:var(--muted);font-size:10px}
+.project-sidebar-repo{margin-bottom:4px}
+.project-sidebar-workspace-links{margin-top:20px;padding-top:2px}
+.project-sidebar-divider{height:1px;margin:0 2px 9px;background:var(--line)}
+.project-sidebar-workspace-links .project-nav-link{min-height:34px}
+.project-sidebar-user{position:sticky;bottom:-12px;z-index:2;flex:0 0 auto;margin-top:12px;padding:12px 3px 8px;background:var(--surface)}
+.project-sidebar-user-info{display:grid;gap:1px;min-width:0;flex:1}
+.project-sidebar-user-info strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text);font-size:10px}
+.project-sidebar-user-info small{color:var(--muted);font-size:9px}
+@media(max-width:680px){
+ .project-sidebar{height:auto;max-height:none;overflow:visible;padding:10px 12px}
+ .project-workspace-switcher{margin-bottom:9px}
+ .project-sidebar-search{margin-bottom:10px}
+ .project-sidebar-repo{margin-bottom:2px}
+ .project-sidebar-workspace-links{display:flex;gap:5px;margin-top:12px;padding-top:8px}
+ .project-sidebar-divider{display:none}
+ .project-sidebar-workspace-links .project-nav-link{flex:0 0 auto;padding:0 9px}
+ .project-sidebar-user{display:none}
+}

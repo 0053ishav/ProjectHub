@@ -1762,7 +1762,7 @@ body {
 }
 
 
-/* Command palette is portaled above the sidebar and can extend into the workspace. */
+/* Command palette: preserve the original modal styling, portal outside sidebar clipping. */
 .project-sidebar-search-trigger {
   display: flex;
   width: 100%;
@@ -1793,9 +1793,6 @@ body {
 }
 .project-sidebar-search-trigger > span {
   flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .project-sidebar-search-trigger kbd,
 .command-input-wrap kbd,
@@ -1820,33 +1817,32 @@ body {
 }
 .command-overlay {
   position: fixed;
-  z-index: 999;
+  z-index: 200;
   inset: 0;
   display: flex;
   align-items: flex-start;
-  justify-content: flex-start;
-  padding: 9px 15px;
-  background: transparent;
-  animation: command-overlay-in 100ms ease-out;
+  justify-content: center;
+  padding: min(17vh, 150px) 18px 24px;
+  background: rgb(0 0 0 / 48%);
+  backdrop-filter: blur(5px);
+  animation: command-overlay-in 120ms ease-out;
 }
 .command-dialog {
+  width: min(100%, 570px);
+  max-height: 50vh;
   display: flex;
-  width: min(560px, calc(100vw - 30px));
-  max-width: calc(100vw - 30px);
-  max-height: min(620px, calc(100dvh - 18px));
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--line-strong);
-  border-radius: 12px;
+  border-radius: 11px;
   background: var(--surface-raised);
   color: var(--text);
-  box-shadow: 0 16px 48px rgb(0 0 0 / 38%);
-  animation: command-dialog-in 140ms ease-out;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 32%);
+  animation: command-dialog-in 150ms ease-out;
 }
 .command-input-wrap {
   display: flex;
-  min-height: 54px;
-  flex: 0 0 auto;
+  height: 54px;
   align-items: center;
   gap: 12px;
   padding: 0 16px;
@@ -1874,21 +1870,13 @@ body {
 }
 .command-results {
   min-height: 0;
-  max-height: min(520px, 62vh);
-  flex: 1 1 auto;
+  max-height: calc(50vh - 110px);
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 7px;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
-}
-.command-results::-webkit-scrollbar {
-  width: 5px;
-}
-.command-results::-webkit-scrollbar-thumb {
-  border-radius: 99px;
-  background: var(--line-strong);
+  padding: 7px;
 }
 .command-result {
   display: flex;
@@ -1957,7 +1945,6 @@ body {
   gap: 7px;
   color: var(--muted);
   font-size: 11px;
-  text-align: center;
 }
 .command-empty > svg {
   width: 19px;
@@ -1971,10 +1958,9 @@ body {
 }
 .command-footer {
   display: flex;
-  flex: 0 0 auto;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 13px;
+  gap: 13px;
   padding: 9px 13px;
   border-top: 1px solid var(--line);
   color: var(--muted);
@@ -1995,19 +1981,15 @@ body {
   to { opacity: 1; }
 }
 @keyframes command-dialog-in {
-  from { opacity: 0; transform: translateY(-4px) scale(.99); }
+  from { opacity: 0; transform: translateY(-5px) scale(.99); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 @media (max-width: 600px) {
   .command-overlay {
-    padding: 9px 10px;
-  }
-  .command-dialog {
-    width: min(560px, calc(100vw - 20px));
-    max-width: calc(100vw - 20px);
+    padding: 10vh 10px 16px;
   }
   .command-footer {
-    gap: 7px 9px;
+    gap: 8px;
   }
   .command-footer-brand {
     display: none !important;

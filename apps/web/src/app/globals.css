@@ -2385,3 +2385,41 @@ body {
 .workspace-settings-links a,.workspace-settings-inline-link{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--accent);font-size:10px;font-weight:600}
 .workspace-settings-points{display:grid;gap:9px;margin:0;padding-left:17px;color:var(--muted-strong);font-size:10px;line-height:1.5}
 @media(max-width:760px){.workspace-settings-grid{grid-template-columns:1fr}}
+ 
+/* Planned workspace feature screens */
+.workspace-sidebar .sidebar-future-label{margin-top:2px}
+.workspace-sidebar .sidebar-future-nav{gap:2px}
+.workspace-sidebar .sidebar-future-nav .sidebar-link{min-height:33px}
+.sidebar-planned-indicator{margin-left:auto;padding:2px 5px;border:1px solid var(--line);border-radius:4px;color:var(--muted);font-family:var(--font-mono);font-size:7px;font-weight:650;letter-spacing:.04em;line-height:1.3}
+.workspace-future-heading{max-width:760px;margin-bottom:25px}
+.workspace-future-title-row{display:flex;align-items:center;gap:11px;margin-bottom:23px}
+.workspace-future-icon{display:grid;place-items:center;width:43px;height:43px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--accent)}
+.workspace-future-icon svg{width:20px;height:20px}
+.workspace-future-status{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border:1px solid var(--line);border-radius:5px;color:var(--muted-strong);font-family:var(--font-mono);font-size:8px;font-weight:650;letter-spacing:.06em}
+.workspace-future-status svg{width:11px;height:11px;color:var(--accent)}
+.workspace-future-heading .eyebrow{margin-bottom:9px}
+.workspace-future-heading h1{margin:0;color:var(--text);font-size:clamp(27px,4vw,38px);font-weight:680;letter-spacing:-.045em;line-height:1.15}
+.workspace-future-heading>p{max-width:650px;margin:12px 0 0;color:var(--muted-strong);font-size:13px;line-height:1.7}
+.workspace-future-purpose{padding:20px 22px;margin-bottom:13px}
+.workspace-future-kicker{color:var(--accent);font-family:var(--font-mono);font-size:8px;font-weight:700;letter-spacing:.1em}
+.workspace-future-purpose h2{margin:7px 0;color:var(--text);font-size:16px;font-weight:650}
+.workspace-future-purpose p{max-width:780px;margin:0;color:var(--muted-strong);font-size:12px;line-height:1.7}
+.workspace-future-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,.8fr);gap:13px}
+.workspace-future-card{min-width:0;padding:19px}
+.workspace-future-card-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
+.workspace-future-card-heading h2{margin:0;color:var(--text);font-size:13px;font-weight:650}
+.workspace-future-card-heading>span{color:var(--muted);font-family:var(--font-mono);font-size:9px}
+.workspace-future-capabilities{display:grid;gap:0}
+.workspace-future-capability{display:flex;gap:11px;padding:13px 0;border-top:1px solid var(--line)}
+.workspace-future-capability>span{display:grid;place-items:center;flex:0 0 24px;width:24px;height:24px;border:1px solid var(--line);border-radius:6px;color:var(--accent)}
+.workspace-future-capability>span svg{width:13px;height:13px}
+.workspace-future-capability h3{margin:0 0 4px;color:var(--text);font-size:11px;font-weight:650}
+.workspace-future-capability p{margin:0;color:var(--muted);font-size:10px;line-height:1.65}
+.workspace-future-foundations{display:grid;gap:13px;margin:0;padding:0;list-style:none}
+.workspace-future-foundations li{display:flex;align-items:flex-start;gap:9px;color:var(--muted-strong);font-size:10px;line-height:1.6}
+.workspace-future-foundations svg{flex:0 0 14px;width:14px;height:14px;margin-top:1px;color:var(--accent)}
+.workspace-future-boundary{display:flex;gap:9px;margin-top:22px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
+.workspace-future-boundary svg{flex:0 0 15px;width:15px;height:15px;margin-top:1px;color:var(--muted-strong)}
+.workspace-future-boundary p{margin:0;color:var(--muted-strong);font-size:9px;line-height:1.65}
+@media(max-width:900px){.workspace-future-grid{grid-template-columns:1fr}}
+@media(max-width:760px){.sidebar-planned-indicator{display:none}.workspace-future-purpose{padding:16px}.workspace-future-card{padding:15px}}

@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
+import { signOut } from "@/app/actions";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { MarkdownContent, MilestonesView, RoadmapView } from "@/components/phms-views";
 
 type StructuredBlock = { type: string; data: Record<string, unknown> };
@@ -66,6 +68,20 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <main className="project-workspace">
+      <aside className="workspace-sidebar project-global-sidebar">
+        <Link href="/" className="brand sidebar-brand">project<span>hub</span><span className="brand-mark">◈</span></Link>
+        <div className="workspace-switcher"><span className="workspace-avatar">W</span><span><strong>My workspace</strong><small>Personal</small></span><span className="switcher-chevron">⌄</span></div>
+        <div className="sidebar-label">WORKSPACE</div>
+        <nav className="sidebar-nav" aria-label="Main workspace navigation">
+          <Link className="sidebar-link" href="/dashboard"><span className="nav-icon">▦</span>Overview</Link>
+          <Link className="sidebar-link" href="/dashboard#projects"><span className="nav-icon">◇</span>Projects</Link>
+          <Link className="sidebar-link" href="/dashboard#connections"><span className="nav-icon">⌘</span>Connections</Link>
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="sidebar-help"><span className="help-icon">?</span><span><strong>Built on PHMS</strong><small>Structured project docs</small></span></div>
+          <div className="sidebar-user"><span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span><span className="sidebar-user-info"><strong>{user.user_metadata?.user_name ?? user.email ?? "Signed in"}</strong><small>Personal account</small></span><form action={signOut}><button className="signout-icon" aria-label="Sign out" title="Sign out">↗</button></form></div>
+        </div>
+      </aside>
       <aside className="project-sidebar">
         <Link href="/dashboard" className="project-sidebar-brand">← <span>Workspace</span></Link>
         <div className="project-sidebar-repo"><span className="project-repo-icon">⌘</span><div><strong>{snapshot?.project.name ?? repository.full_name.split("/").at(-1)}</strong><small>{repository.full_name}</small></div></div>
@@ -85,7 +101,7 @@ export default async function ProjectPage({ params }: Props) {
       <section className="project-workspace-main">
         <header className="project-workspace-topbar">
           <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>{snapshot?.project.name ?? "Project"}</strong></div>
-          <div className="project-top-meta"><span>{repository.default_branch}</span><span className="visibility-tag">{repository.is_private ? "Private" : "Public"}</span><a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer">Open repository ↗</a></div>
+          <div className="project-top-meta"><span>{repository.default_branch}</span><span className="visibility-tag">{repository.is_private ? "Private" : "Public"}</span><a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer">Open repository ↗</a><ThemeToggle /></div>
         </header>
 
         {!snapshot ? (

@@ -2367,3 +2367,16 @@ body {
   .workspace-sidebar .workspace-switcher>summary{min-height:40px}
   .workspace-sidebar .shadcn-sidebar-header{display:grid}
 }
+
+/* Workspace repository index */
+.repository-overview-list{display:grid;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.repository-overview-row{display:flex;align-items:center;gap:12px;min-width:0;padding:13px 15px}
+.repository-overview-row+.repository-overview-row{border-top:1px solid var(--line)}
+.repository-overview-icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--surface-raised);color:var(--accent)}
+.repository-overview-icon svg{width:16px;height:16px}
+.repository-overview-copy{display:grid;gap:2px;flex:1;min-width:0}
+.repository-overview-copy strong{overflow:hidden;color:var(--text);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+.repository-overview-copy small{color:var(--muted);font-size:10px}
+.repository-overview-open,.repository-overview-manage{flex:0 0 auto;color:var(--muted-strong);font-size:10px;font-weight:600}
+.repository-overview-open:hover,.repository-overview-manage:hover{color:var(--accent)}
+@media(max-width:760px){.repository-overview-row{flex-wrap:wrap;gap:9px}.repository-overview-copy{flex-basis:calc(100% - 48px)}.repository-overview-open{margin-left:45px}}

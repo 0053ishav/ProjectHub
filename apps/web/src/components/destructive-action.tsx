@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { LoaderCircle, Trash2 } from "lucide-react";
+import { LoaderCircle, LogOut, Trash2 } from "lucide-react";
 
 type Props = {
   endpoint: string;
@@ -17,6 +17,7 @@ type Props = {
   redirectTo?: string;
   variant?: "outline" | "destructive" | "ghost";
   size?: "default" | "sm";
+  icon?: "trash" | "logout";
 };
 
 export function DestructiveAction({
@@ -31,6 +32,7 @@ export function DestructiveAction({
   redirectTo,
   variant = "outline",
   size = "sm",
+  icon = "trash",
 }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -71,7 +73,7 @@ export function DestructiveAction({
   return (
     <span className="destructive-action">
       <Button type="button" size={size} variant={variant} onClick={run} disabled={busy}>
-        {busy ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : <Trash2 className="size-3.5" aria-hidden="true" />}
+        {busy ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : icon === "logout" ? <LogOut className="size-3.5" aria-hidden="true" /> : <Trash2 className="size-3.5" aria-hidden="true" />}
         {busy ? "Removing…" : label}
       </Button>
       {error ? <span className="destructive-action-error" role="alert">{error}</span> : null}

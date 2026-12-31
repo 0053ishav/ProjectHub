@@ -896,3 +896,69 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
     max-width: 155px;
   }
 }
+
+
+/* Match the project selector to the outlined workspace switcher. */
+.topbar-project-switcher {
+  flex: 0 1 190px;
+  width: 190px;
+  min-width: 128px;
+  max-width: 190px;
+}
+.topbar-project-switcher > summary {
+  min-height: 46px;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-raised);
+  transition: border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+.topbar-project-switcher > summary:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-hover);
+}
+.topbar-project-switcher[open] > summary,
+.topbar-project-switcher > summary:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.topbar-project-icon {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 7px;
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.topbar-project-copy strong {
+  font-size: 11px;
+  font-weight: 600;
+}
+.topbar-project-copy small {
+  font-size: 9px;
+}
+.topbar-project-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.topbar-project-menu {
+  border-color: var(--line-strong);
+  border-radius: 9px;
+  background: var(--surface-raised);
+}
+@media (max-width: 760px) {
+  .topbar-project-switcher > summary {
+    min-height: 40px;
+    padding: 4px 7px;
+    gap: 7px;
+  }
+  .topbar-project-icon {
+    width: 14px;
+    height: 14px;
+    padding: 5px;
+  }
+}

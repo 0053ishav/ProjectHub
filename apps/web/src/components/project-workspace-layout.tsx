@@ -24,7 +24,6 @@ type Props = {
 const sectionLinks = [
   { id: "overview", label: "Overview", href: "", Icon: LayoutDashboard },
   { id: "notes", label: "Notes", href: "/notes", Icon: NotebookPen },
-  { id: "notes", label: "Notes", href: "/notes", Icon: NotebookPen },
   { id: "roadmap", label: "Roadmap", href: "/roadmap", Icon: Route },
   { id: "milestones", label: "Milestones", href: "/milestones", Icon: Flag },
 ] as const;

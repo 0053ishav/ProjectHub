@@ -212,3 +212,23 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
 .project-search-field .project-search-input:focus-visible{outline:0;box-shadow:none}
 .theme-toggle.ui-button{min-height:31px}
 @media(prefers-reduced-motion:reduce){.ui-skeleton{animation:none}}
+
+
+.ui-checkbox{appearance:none;flex:none;width:16px;height:16px;margin:0;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface-raised);display:grid;place-content:center;cursor:pointer;transition:background .15s,border-color .15s}
+.ui-checkbox::before{content:"";width:8px;height:8px;transform:scale(0);transition:transform .12s ease;clip-path:polygon(14% 44%,0 65%,40% 100%,100% 18%,82% 0,38% 67%)}
+.ui-checkbox:checked{border-color:var(--accent);background:var(--accent)}
+.ui-checkbox:checked::before{transform:scale(1);background:var(--accent-ink)}
+.ui-checkbox:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.ui-checkbox:disabled{opacity:.45;cursor:not-allowed}
+.ui-textarea,.ui-select{width:100%;min-width:0;border:1px solid var(--line);border-radius:7px;background:var(--surface-raised);color:var(--text);font:inherit;font-size:12px;transition:border-color .15s,box-shadow .15s}
+.ui-textarea{min-height:96px;padding:10px 11px;resize:vertical;line-height:1.55}
+.ui-select{height:36px;padding:0 32px 0 11px}
+.ui-textarea::placeholder{color:var(--muted)}
+.ui-textarea:focus,.ui-select:focus{border-color:var(--line-strong);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent)}
+.ui-textarea:disabled,.ui-select:disabled{cursor:not-allowed;opacity:.5}
+.ui-button.button{border-radius:7px}
+.ui-button.button-primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.ui-button.button-secondary{background:var(--surface-hover);border-color:var(--line);color:var(--text)}
+.ui-button.signout-icon{display:inline-flex;align-items:center;justify-content:center;min-width:30px;min-height:30px;padding:0;border:0;background:transparent;color:var(--muted)}
+.ui-button.signout-icon:hover{background:var(--surface-hover);color:var(--text)}
+.repo-row .ui-checkbox{margin-right:2px}

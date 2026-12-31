@@ -64,8 +64,8 @@ export default async function DashboardPage({ searchParams }: Props) {
       <WorkspaceSidebar user={user} active="overview" />
 
       <section className="workspace-main">
-        <header className="workspace-topbar"><SidebarTrigger />
-          <div className="breadcrumbs"><span>Workspace</span><span className="breadcrumb-separator">/</span><strong>Overview</strong></div><ProjectSwitcher projects={projectSwitcherItems} />
+        <header className="workspace-topbar"><SidebarTrigger /><ProjectSwitcher projects={projectSwitcherItems} />
+          <div className="breadcrumbs"><span>Workspace</span><span className="breadcrumb-separator">/</span><strong>Overview</strong></div>
           <div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub sync active</span><ThemeToggle /></div>
         </header>
 

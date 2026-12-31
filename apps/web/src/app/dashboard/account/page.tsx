@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { DestructiveAction } from "@/components/destructive-action";
 import { AccountProfileForm } from "@/components/account-profile-form";
 import { AccountDataExport } from "@/components/account-data-export";
+import { AccountSessions } from "@/components/account-sessions";
 import { ArrowUpRight, Fingerprint, LockKeyhole, Palette, UserRound } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -80,8 +81,9 @@ export default async function AccountPage() {
                   <li>Sign-in is handled by the configured authentication provider.</li>
                   <li>Use the sign-out control in the sidebar to end your current session.</li>
                   <li>End all active Project Hub sessions across your devices when needed.</li>
-                  <li>Individual device sessions are not listed by the current Auth integration; global revocation is available below.</li>
+                  
                 </ul>
+                <AccountSessions />
                 <DestructiveAction
                   endpoint="/api/account/sessions"
                   method="POST"

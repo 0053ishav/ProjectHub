@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Card } from "@/components/ui/card";
 
 type Props = { searchParams: Promise<{ installed?: string; github_error?: string }> };
 
@@ -66,7 +68,7 @@ export default async function DashboardPage({ searchParams }: Props) {
         <div className="workspace-content">
           <div className="dashboard-intro">
             <div><div className="eyebrow">WORKSPACE OVERVIEW</div><h1>Good to see you.</h1><p>Here’s what’s happening across your projects.</p></div>
-            <a className="button button-primary" href="/api/github/install"><span aria-hidden="true">＋</span> Connect GitHub</a>
+            <ButtonLink href="/api/github/install" className="button button-primary"><span aria-hidden="true">＋</span> Connect GitHub</ButtonLink>
           </div>
 
           {params.installed ? <p className="notice success">GitHub App installation connected. Choose repositories to add to your workspace.</p> : null}
@@ -75,7 +77,7 @@ export default async function DashboardPage({ searchParams }: Props) {
           {verificationFailed ? <p className="notice error">Some GitHub installations or repository permissions could not be verified. Their cached project data is hidden until access is restored.</p> : null}
 
           <section className="overview-metrics" aria-label="Workspace summary">
-            <article className="metric-card metric-primary"><div className="metric-top"><span>PHMS projects</span><span className="metric-icon">◈</span></div><strong>{readyCount}</strong><small><i /> Validated project snapshots</small></article>
+            <Card className="metric-card metric-primary"><div className="metric-top"><span>PHMS projects</span><span className="metric-icon">◈</span></div><strong>{readyCount}</strong><small><i /> Validated project snapshots</small></article>
             <article className="metric-card"><div className="metric-top"><span>Repositories</span><span className="metric-icon">⌘</span></div><strong>{selectedRepositories.length}</strong><small>Selected for this workspace</small></article>
             <article className="metric-card"><div className="metric-top"><span>Connections</span><span className="metric-icon">↗</span></div><strong>{verifiedInstallations.length}</strong><small>Verified GitHub accounts</small></article>
           </section>

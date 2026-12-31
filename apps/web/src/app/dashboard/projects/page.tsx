@@ -21,7 +21,7 @@ export default async function ProjectsPage() {
     } catch { return { id: item.id, valid: false, repositoryIds: new Set<number>() }; }
   }));
   const accessById = new Map(checks.map((item) => [item.id, item] as const));
-  const visibleRepositories = (repositories ?? []).filter((repo) => accessById.get(repo.installation_id)?.repositoryIds.has(Number(repo.repository_id)));
+  const visibleRepositories = (repositories ?? []).filter((repo) => (accessById.get(repo.installation_id)?.valid && accessById.get(repo.installation_id)?.repositoryIds.has(Number(repo.repository_id))));
   const { data: snapshots } = visibleRepositories.length ? await admin.from("project_snapshots").select("repository_id, project_name").eq("user_id", user.id).in("repository_id", visibleRepositories.map((repo) => Number(repo.repository_id))) : { data: [] as { repository_id: number; project_name: string }[] };
   const snapshotById = new Map((snapshots ?? []).map((item) => [Number(item.repository_id), item] as const));
   const firstInstallation = (installations ?? []).find((item) => accessById.get(item.id)?.valid);

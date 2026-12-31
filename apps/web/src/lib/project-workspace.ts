@@ -61,7 +61,7 @@ export async function loadProjectWorkspace(repositoryId: number) {
 
   return {
     user,
-    userLabel: user.user_metadata?.user_name ?? user.email ?? "Signed in",
+    userLabel: user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.user_metadata?.user_name ?? user.email ?? "Signed in",
     repository,
     record,
     snapshot,

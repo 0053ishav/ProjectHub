@@ -1,29 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { signOut } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from "@/components/ui/sidebar";
 import { ProjectSidebarSearch } from "@/components/project-sidebar-search";
 import { WorkspaceSwitcher } from "@/components/workspace-switcher";
-import { ArrowLeft, Cable, CircleHelp, ExternalLink, FolderGit2, FolderKanban, LayoutDashboard, LogOut, Plus } from "lucide-react";
+import { ArrowLeft, Cable, CircleHelp, ExternalLink, FolderGit2, FolderKanban, LayoutDashboard, LogOut, Settings } from "lucide-react";
 
 type WorkspaceUser = {
   email?: string | null;
   user_metadata?: { user_name?: string | null } | null;
 };
 
-export function WorkspaceSidebar({ user, active, projectContext = false, projects = [] }: { user: WorkspaceUser; active: "overview" | "projects" | "repositories" | "connections"; projectContext?: boolean; projects?: { repositoryId: number; name: string; fullName: string }[] }) {
-  const pathname = usePathname();
+export function WorkspaceSidebar({ user, active, projectContext = false, projects = [] }: { user: WorkspaceUser; active: "overview" | "projects" | "repositories" | "connections" | "settings"; projectContext?: boolean; projects?: { repositoryId: number; name: string; fullName: string }[] }) {
   const label = user.user_metadata?.user_name ?? user.email ?? "Signed in";
   const items = [
     ...projects.map((project) => ({ label: project.name, href: "/dashboard/projects/" + project.repositoryId, group: "Projects", keywords: project.fullName })),
     { label: "Overview", href: "/dashboard", group: "Workspace" },
     { label: "Projects", href: "/dashboard/projects", group: "Workspace" },
-    { label: "Connections", href: "/dashboard/connections", group: "Workspace" },
-    { label: "PHMS specification", href: "https://github.com/0053ishav/phms", group: "Resources" },
+    { label: "GitHub Connections", href: "/dashboard/connections", group: "Integrations" },
+    { label: "Repositories", href: "/dashboard/repositories", group: "Integrations" },
+    { label: "Workspace Settings", href: "/dashboard/settings", group: "Preferences" },
+    { label: "PHMS Documentation", href: "https://github.com/0053ishav/phms", group: "Resources" },
   ];
+  const navLink = (key: "overview" | "projects" | "repositories" | "connections" | "settings", href: string, label: string, Icon: typeof LayoutDashboard) => (
+    <Link aria-current={active === key ? "page" : undefined} className={active === key ? "sidebar-link active" : "sidebar-link"} href={href}>
+      <Icon className="nav-icon size-4" aria-hidden="true" />{label}
+    </Link>
+  );
+
   return (
     <Sidebar className={projectContext ? "workspace-sidebar project-global-sidebar" : "workspace-sidebar"}>
       <SidebarHeader>
@@ -34,17 +40,25 @@ export function WorkspaceSidebar({ user, active, projectContext = false, project
       <SidebarContent>
         <div className="sidebar-label">WORKSPACE</div>
         <nav className="sidebar-nav" aria-label="Workspace navigation">
-          <Link aria-current={active === "overview" ? "page" : undefined} className={active === "overview" ? "sidebar-link active" : "sidebar-link"} href="/dashboard"><LayoutDashboard className="nav-icon size-4" aria-hidden="true" />Overview</Link>
-          <Link aria-current={active === "projects" ? "page" : undefined} className={active === "projects" ? "sidebar-link active" : "sidebar-link"} href="/dashboard/projects"><FolderKanban className="nav-icon size-4" aria-hidden="true" />All projects</Link>
-          <Link aria-current={active === "repositories" ? "page" : undefined} className={active === "repositories" ? "sidebar-link active" : "sidebar-link"} href="/dashboard/repositories"><FolderGit2 className="nav-icon size-4" aria-hidden="true" />Repositories</Link>
-          <Link aria-current={active === "connections" ? "page" : undefined} className={active === "connections" ? "sidebar-link active" : "sidebar-link"} href="/dashboard/connections"><Cable className="nav-icon size-4" aria-hidden="true" />Connections</Link>
+          {navLink("overview", "/dashboard", "Overview", LayoutDashboard)}
+          {navLink("projects", "/dashboard/projects", "Projects", FolderKanban)}
         </nav>
-        <div className="sidebar-label sidebar-resources-label">RESOURCES</div>
-        <nav className="sidebar-nav sidebar-resources-nav" aria-label="Project Hub resources">
-          <a className="sidebar-link" href="https://github.com/0053ishav/phms" target="_blank" rel="noreferrer"><FolderKanban className="nav-icon size-4" aria-hidden="true" />PHMS specification<ExternalLink className="external-nav-mark size-3" aria-hidden="true" /></a>
+        <div className="sidebar-label sidebar-resources-label">INTEGRATIONS</div>
+        <nav className="sidebar-nav" aria-label="Workspace integrations">
+          {navLink("connections", "/dashboard/connections", "GitHub Connections", Cable)}
+          {navLink("repositories", "/dashboard/repositories", "Repositories", FolderGit2)}
+        </nav>
+        <div className="sidebar-label sidebar-resources-label">PREFERENCES</div>
+        <nav className="sidebar-nav" aria-label="Workspace preferences">
+          {navLink("settings", "/dashboard/settings", "Workspace Settings", Settings)}
         </nav>
       </SidebarContent>
       <SidebarFooter className="sidebar-bottom">
+        <a className="sidebar-link sidebar-documentation-link" href="https://github.com/0053ishav/phms" target="_blank" rel="noreferrer">
+          <FolderKanban className="nav-icon size-4" aria-hidden="true" />
+          <span>PHMS Documentation</span>
+          <ExternalLink className="external-nav-mark size-3" aria-hidden="true" />
+        </a>
         <div className="sidebar-help"><span className="help-icon"><CircleHelp className="size-4" aria-hidden="true" /></span><span><strong>Built on PHMS</strong><small>Structured project docs</small></span></div>
         <div className="sidebar-user"><span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span><span className="sidebar-user-info"><strong>{label}</strong><small>Personal account</small></span><form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out"><LogOut className="size-4" /></Button></form></div>
       </SidebarFooter>

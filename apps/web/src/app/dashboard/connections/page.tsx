@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
+import { ProjectSwitcher } from "@/components/project-switcher";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card } from "@/components/ui/card";
@@ -23,11 +24,13 @@ export default async function ConnectionsPage() {
     } catch { return { installation: item, valid: false, repositoryCount: 0 }; }
   }));
   const connectedCount = results.filter((item) => item.valid).length;
+  const { data: selectedProjects } = await admin.from("selected_repositories").select("repository_id, full_name").eq("user_id", user.id).order("full_name", { ascending: true });
+  const projectSwitcherItems = (selectedProjects ?? []).map((repo) => ({ repositoryId: repo.repository_id, name: repo.full_name, fullName: repo.full_name }));
 
   return <SidebarProvider><main className="workspace-shell">
     <WorkspaceSidebar user={user} active="connections" />
     <section className="workspace-main">
-      <header className="workspace-topbar"><SidebarTrigger /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Connections</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> Live access checks</span><ThemeToggle /></div></header>
+      <header className="workspace-topbar"><SidebarTrigger /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Connections</strong></div><ProjectSwitcher projects={projectSwitcherItems} /><div className="workspace-top-actions"><span className="live-indicator"><i /> Live access checks</span><ThemeToggle /></div></header>
       <div className="workspace-content">
         <div className="dashboard-intro"><div><div className="eyebrow">ACCESS & PERMISSIONS</div><h1>Connections</h1><p>Manage the GitHub App installations that provide read-only project access.</p></div><ButtonLink className="button button-primary" href="/api/github/install">＋ Add connection <span>↗</span></ButtonLink></div>
         {error ? <p className="notice error">Connection records could not be loaded. Refresh the page and try again.</p> : null}

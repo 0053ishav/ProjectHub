@@ -11,6 +11,17 @@ export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
   const user = await requireUser();
+  const admin = createAdminClient();
+  const [{ data: repositories }, { data: snapshots }] = await Promise.all([
+    admin.from("selected_repositories").select("repository_id, full_name").eq("user_id", user.id).order("full_name", { ascending: true }),
+    admin.from("project_snapshots").select("repository_id, project_name").eq("user_id", user.id),
+  ]);
+  const projectNames = new Map((snapshots ?? []).map((item) => [Number(item.repository_id), item.project_name]));
+  const projectSwitcherItems = (repositories ?? []).map((item) => ({
+    repositoryId: item.repository_id,
+    name: projectNames.get(Number(item.repository_id)) ?? item.full_name,
+    fullName: item.full_name,
+  }));
   const metadata = user.user_metadata ?? {};
   const displayName = metadata.full_name ?? metadata.name ?? metadata.user_name ?? "Project Hub user";
   const providers = user.app_metadata?.providers ?? (user.app_metadata?.provider ? [user.app_metadata.provider] : []);
@@ -20,11 +31,11 @@ export default async function AccountPage() {
   return (
     <SidebarProvider>
       <main className="workspace-shell">
-        <WorkspaceSidebar user={user} active="account" projects={[]} />
+        <WorkspaceSidebar user={user} active="account" projects={projectSwitcherItems} />
         <section className="workspace-main">
           <header className="workspace-topbar">
             <SidebarTrigger />
-            <ProjectSwitcher projects={[]} />
+            <ProjectSwitcher projects={projectSwitcherItems} />
             <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Account</strong></div>
             <div className="workspace-top-actions"><span className="live-indicator"><i /> Personal account</span></div>
           </header>

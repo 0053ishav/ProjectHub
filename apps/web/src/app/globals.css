@@ -638,3 +638,54 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
     transition: none !important;
   }
 }
+
+
+/* Balance workspace top bars: navigation left, page context center-left, actions right */
+.workspace-topbar,
+.project-workspace-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  width: 100%;
+  padding-inline: clamp(18px, 2.4vw, 32px);
+}
+.workspace-topbar .sidebar-trigger,
+.project-workspace-topbar .sidebar-trigger {
+  flex: 0 0 32px;
+}
+.workspace-topbar .breadcrumbs,
+.project-workspace-topbar .breadcrumbs {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.workspace-topbar .workspace-top-actions,
+.project-workspace-topbar .project-top-meta {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-left: auto;
+}
+.workspace-topbar .workspace-top-actions {
+  padding-left: 20px;
+}
+.project-workspace-topbar .project-top-meta {
+  padding-left: 20px;
+}
+@media (max-width: 760px) {
+  .workspace-topbar,
+  .project-workspace-topbar {
+    gap: 10px;
+    padding-inline: 14px;
+  }
+  .workspace-topbar .workspace-top-actions,
+  .project-workspace-topbar .project-top-meta {
+    gap: 8px;
+    padding-left: 8px;
+  }
+}

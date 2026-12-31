@@ -63,6 +63,14 @@ export default async function ProjectDocumentationPage({ params }: Props) {
   const snapshot = record?.snapshot as Snapshot | null;
   if (!snapshot) notFound();
 
+  const { data: selectedProjects } = await admin.from("selected_repositories")
+    .select("repository_id, full_name").eq("user_id", user.id).order("full_name", { ascending: true });
+  const projectSwitcherItems = (selectedProjects ?? []).map((item) => ({
+    repositoryId: item.repository_id,
+    name: Number(item.repository_id) === repositoryId ? snapshot.project.name : item.full_name,
+    fullName: item.full_name,
+  }));
+
   const documents = snapshot.documents ?? [];
   const sections = Array.from(new Set(documents.map((document) => document.section?.trim() || "General")));
   const userLabel = user.user_metadata?.user_name ?? user.email ?? "Signed in";
@@ -115,7 +123,7 @@ export default async function ProjectDocumentationPage({ params }: Props) {
         <section className="project-workspace-main">
           <header className="project-workspace-topbar">
             <SidebarTrigger />
-            <ProjectSwitcher projects={[{ repositoryId, name: snapshot.project.name, fullName: repository.full_name }]} activeRepositoryId={repositoryId} />
+            <ProjectSwitcher projects={projectSwitcherItems} activeRepositoryId={repositoryId} />
             <div className="breadcrumbs"><Link href={`/dashboard/projects/${repositoryId}`}>{snapshot.project.name}</Link><ChevronRight aria-hidden="true" /><strong>Documentation</strong></div>
             <div className="project-top-meta"><span>{repository.default_branch}</span><span className="visibility-tag">{repository.is_private ? "Private" : "Public"}</span><a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer"><ExternalLink className="size-3" /> Open repository</a><ThemeToggle /></div>
           </header>

@@ -10,13 +10,13 @@ import { Activity, ArrowLeft, BarChart3, Cable, CircleHelp, CreditCard, External
 
 type WorkspaceUser = {
   email?: string | null;
-  user_metadata?: { user_name?: string | null } | null;
+  user_metadata?: { full_name?: string | null; name?: string | null; user_name?: string | null } | null;
 };
 
 type WorkspaceSection = "overview" | "projects" | "repositories" | "connections" | "settings" | "team" | "billing" | "analytics" | "activity" | "templates" | "account";
 
 export function WorkspaceSidebar({ user, active, projectContext = false, projects = [] }: { user: WorkspaceUser; active: WorkspaceSection; projectContext?: boolean; projects?: { repositoryId: number; name: string; fullName: string }[] }) {
-  const label = user.user_metadata?.user_name ?? user.email ?? "Signed in";
+  const label = user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.user_metadata?.user_name ?? user.email ?? "Signed in";
   const items = [
     ...projects.map((project) => ({ label: project.name, href: "/dashboard/projects/" + project.repositoryId, group: "Projects", keywords: project.fullName })),
     { label: "Overview", href: "/dashboard", group: "Workspace" },

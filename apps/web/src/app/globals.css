@@ -1507,8 +1507,9 @@ body {
 /* Return links use the same compact row geometry as sidebar navigation. */
 .workspace-back-link {
   min-height: 35px;
-  margin: 0;
-  padding: 0 10px;
+  margin: 0 0 6px;
+  padding: 0 10px 6px;
+  border-bottom: 1px solid var(--line);
   color: var(--muted-strong);
   font-size: 11px;
 }

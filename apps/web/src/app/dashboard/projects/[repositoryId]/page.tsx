@@ -69,6 +69,18 @@ export default async function ProjectPage({ params }: Props) {
   const activePhases = roadmapPhases.filter((phase) => phase.status === "in_progress").length;
   const completedMilestones = milestones.filter((milestone) => milestone.status === "completed").length;
   const blockedMilestones = milestones.filter((milestone) => milestone.status === "blocked").length;
+  const roadmapBreakdown = [
+    { key: "completed", label: "Completed", count: completedPhases },
+    { key: "in_progress", label: "In progress", count: activePhases },
+    { key: "planned", label: "Planned", count: roadmapPhases.filter((phase) => phase.status === "planned").length },
+    { key: "cancelled", label: "Cancelled", count: roadmapPhases.filter((phase) => phase.status === "cancelled").length },
+  ];
+  const milestoneBreakdown = [
+    { key: "completed", label: "Completed", count: completedMilestones },
+    { key: "in_progress", label: "In progress", count: milestones.filter((milestone) => milestone.status === "in_progress").length },
+    { key: "planned", label: "Planned", count: milestones.filter((milestone) => milestone.status === "planned").length },
+    { key: "blocked", label: "Blocked", count: blockedMilestones },
+  ];
   const criteria = milestones.flatMap((milestone) => milestone.exit_criteria ?? []);
   const metCriteria = criteria.filter((criterion) => criterion.status === "met").length;
   const upcomingMilestones = milestones
@@ -121,6 +133,36 @@ export default async function ProjectPage({ params }: Props) {
               <div className="project-kpi-foot">{unavailableCount ? unavailableCount + " unavailable" : "All registered files loaded"}</div>
               <div className="project-progress-track"><span style={{ width: percent(loadedDocuments.length, documents.length) + "%" }} /></div>
             </article>
+          </section>
+
+          <section className="project-dashboard-panel project-delivery-chart" aria-label="Delivery status charts">
+            <div className="project-panel-heading">
+              <div><span className="section-kicker">DELIVERY ANALYTICS</span><h2>Progress at a glance</h2><p>Status distribution from the structured roadmap and milestone data.</p></div>
+            </div>
+            <div className="project-chart-grid">
+              {[
+                { title: "Roadmap phases", items: roadmapBreakdown, total: roadmapPhases.length },
+                { title: "Milestones", items: milestoneBreakdown, total: milestones.length },
+              ].map((chart) => (
+                <div className="project-status-chart" key={chart.title}>
+                  <div className="project-chart-title"><strong>{chart.title}</strong><span>{chart.total} total</span></div>
+                  {chart.total ? (
+                    <>
+                      <div className="project-chart-bar" role="img" aria-label={chart.title + ": " + chart.items.map((item) => item.label + " " + item.count).join(", ")}>
+                        {chart.items.filter((item) => item.count > 0).map((item) => (
+                          <span key={item.key} className={"project-chart-segment " + item.key} style={{ width: percent(item.count, chart.total) + "%" }} title={item.label + ": " + item.count} />
+                        ))}
+                      </div>
+                      <div className="project-chart-legend">
+                        {chart.items.map((item) => (
+                          <span key={item.key}><i className={"project-chart-dot " + item.key} /><span>{item.label}</span><b>{item.count}</b></span>
+                        ))}
+                      </div>
+                    </>
+                  ) : <div className="project-chart-empty">No structured {chart.title.toLowerCase()} data available yet.</div>}
+                </div>
+              ))}
+            </div>
           </section>
 
           <div className="project-dashboard-grid">

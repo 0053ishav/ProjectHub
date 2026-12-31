@@ -6,7 +6,7 @@ import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { ProjectSwitcher } from "@/components/project-switcher";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Card } from "@/components/ui/card";
-import { Cable, FolderGit2, ShieldCheck, UserRound } from "lucide-react";
+import { Cable, ExternalLink, FolderGit2, ShieldCheck, UserRound } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -59,7 +59,7 @@ export default async function WorkspaceSettingsPage() {
                   <div><dt>GitHub connections</dt><dd>{connectionCount ?? 0}</dd></div>
                   <div><dt>Selected repositories</dt><dd>{repositoryCount ?? 0}</dd></div>
                 </dl>
-                <div className="workspace-settings-links"><Link href="/dashboard/connections">Manage GitHub connections <span>↗</span></Link><Link href="/dashboard/repositories">Manage repositories <span>↗</span></Link></div>
+                <div className="workspace-settings-links"><Link href="/dashboard/connections">Manage GitHub connections <ExternalLink className="external-nav-mark size-3" aria-hidden="true" /></Link><Link href="/dashboard/repositories">Manage repositories <ExternalLink className="external-nav-mark size-3" aria-hidden="true" /></Link></div>
               </Card>
 
               <Card className="workspace-settings-card">
@@ -74,7 +74,7 @@ export default async function WorkspaceSettingsPage() {
               <Card className="workspace-settings-card">
                 <div className="workspace-settings-card-heading"><span><FolderGit2 aria-hidden="true" /></span><div><h2>Project preferences</h2><p>Project display and workspace defaults.</p></div></div>
                 <p className="workspace-settings-note">Project-specific preferences are currently controlled by each repository's PHMS manifest and registered documents. Workspace-level overrides are not available.</p>
-                <Link className="workspace-settings-inline-link" href="/dashboard/projects">Browse projects <span>↗</span></Link>
+                <Link className="workspace-settings-inline-link" href="/dashboard/projects">Browse projects <ExternalLink className="external-nav-mark size-3" aria-hidden="true" /></Link>
               </Card>
             </section>
 

@@ -10,6 +10,7 @@ import { RepositoryPicker } from "@/components/repository-picker";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight, FolderGit2 } from "lucide-react";
 import { DestructiveAction } from "@/components/destructive-action";
+import { RepositoryBulkRemove } from "@/components/repository-bulk-remove";
 
 type Props = { searchParams: Promise<{ installationId?: string }> };
 
@@ -77,6 +78,7 @@ export default async function RepositoriesPage({ searchParams }: Props) {
                     </div>
                   </article>;
                 })}</div> : <div className="dashboard-empty"><div className="empty-illustration">⌘</div><h3>No repositories selected</h3><p>Connect a GitHub installation and choose repositories to add them to your workspace.</p><Button asChild variant="default"><Link href="/dashboard/connections">View GitHub connections</Link></Button></div>}
+                {selected?.length ? <RepositoryBulkRemove repositories={selected.map((item) => ({ repository_id: Number(item.repository_id), full_name: item.full_name }))} /> : null}
               </section>
               <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> REPOSITORIES</span><span>GitHub remains the source of truth.</span></footer>
             </div>

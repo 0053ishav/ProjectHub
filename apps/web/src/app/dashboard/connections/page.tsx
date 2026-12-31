@@ -38,7 +38,7 @@ export default async function ConnectionsPage() {
           <span className={valid ? "connection-status" : "connection-status connection-status-error"}><i />{valid ? "Access verified" : "Access unavailable"}</span>
           <div className="connection-repo-count"><strong>{repositoryCount}</strong><small>accessible repositories</small></div>
           <Link className="manage-link" href={"/dashboard/repositories?installationId=" + installation.installation_id}>Manage repositories <span>→</span></Link>
-        </article>)}</div> : <div className="dashboard-empty"><div className="empty-illustration">⌘</div><h3>No GitHub connections yet</h3><p>Install the Project Hub GitHub App to discover repositories. Project Hub requests read-only access.</p><ButtonLink className="button button-primary" href="/api/github/install">Connect GitHub App <span>↗</span></ButtonLink></div>}
+        </Card>)}</div> : <div className="dashboard-empty"><div className="empty-illustration">⌘</div><h3>No GitHub connections yet</h3><p>Install the Project Hub GitHub App to discover repositories. Project Hub requests read-only access.</p><ButtonLink className="button button-primary" href="/api/github/install">Connect GitHub App <span>↗</span></ButtonLink></div>}
         <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> CONNECTIONS</span><span>No repository write permissions are requested.</span></footer>
       </div>
     </section>

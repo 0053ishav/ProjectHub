@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 
 function safeHref(value: string): string | null {
   try {
@@ -101,14 +103,21 @@ type Criterion = { id: string; description: string; status: string };
 type Milestone = { id: string; title: string; status: string; target_date?: string; description?: string; goal?: string; deliverables?: string[]; exit_criteria?: Criterion[] };
 
 function Status({ value }: { value: string }) {
-  return <span className={"phms-status status-" + value}>{value.replaceAll("_", " ")}</span>;
+  const variant = value === "completed" || value === "met"
+    ? "success"
+    : value === "blocked" || value === "not_met"
+      ? "destructive"
+      : value === "in_progress"
+        ? "default"
+        : "secondary";
+  return <Badge className={"phms-status status-" + value} variant={variant}>{value.replaceAll("_", " ")}</Badge>;
 }
 
 export function RoadmapView({ data }: { data: { phases: Phase[] } }) {
   const phases = data.phases ?? [];
   return <div className="roadmap-list">{phases.map((phase, index) => <article className="roadmap-phase" key={phase.id}>
     <div className="roadmap-rail"><span>{String(index + 1).padStart(2, "0")}</span><i/></div>
-    <div className="roadmap-card"><div className="roadmap-card-top"><div><span className="phase-id">{phase.id}</span><h3>{phase.title}</h3></div><Status value={phase.status}/></div>
+    <Card className="roadmap-card"><div className="roadmap-card-top"><div><span className="phase-id">{phase.id}</span><h3>{phase.title}</h3></div><Status value={phase.status}/></div>
       {phase.description ? <p>{phase.description}</p> : null}
       {phase.start_date || phase.target_date ? <div className="phase-dates">{phase.start_date ? "Starts " + phase.start_date : ""}{phase.start_date && phase.target_date ? " · " : ""}{phase.target_date ? "Target " + phase.target_date : ""}</div> : null}
       {phase.outcomes?.length ? <ul className="phase-outcomes">{phase.outcomes.map((outcome, i) => <li key={i}>{outcome}</li>)}</ul> : null}
@@ -118,7 +127,7 @@ export function RoadmapView({ data }: { data: { phases: Phase[] } }) {
 
 export function MilestonesView({ data }: { data: { milestones: Milestone[] } }) {
   const milestones = data.milestones ?? [];
-  return <div className="milestone-list">{milestones.map((milestone) => <article className="milestone-card" key={milestone.id}>
+  return <div className="milestone-list">{milestones.map((milestone) => <Card className="milestone-card" key={milestone.id}>
     <div className="milestone-heading"><div><span className="phase-id">{milestone.id}</span><h3>{milestone.title}</h3></div><Status value={milestone.status}/></div>
     {milestone.goal ? <p className="milestone-goal">{milestone.goal}</p> : null}
     {milestone.description ? <p>{milestone.description}</p> : null}

@@ -80,8 +80,19 @@ export default async function AccountPage() {
                 <ul className="workspace-settings-points">
                   <li>Sign-in is handled by the configured authentication provider.</li>
                   <li>Use the sign-out control in the sidebar to end your current session.</li>
-                  <li>Account deletion and session management controls are not available yet.</li>
+                  <li>End all active Project Hub sessions across your devices when needed.</li>
                 </ul>
+                <DestructiveAction
+                  endpoint="/api/account/sessions"
+                  method="POST"
+                  label="Sign out all sessions"
+                  confirmTitle="Sign out of Project Hub on all devices?"
+                  confirmMessage="All active Project Hub sessions will be revoked, including this browser. You will need to sign in again."
+                  successMessage=""
+                  redirectTo="/login"
+                  icon="logout"
+                  variant="outline"
+                />
                 <Link className="workspace-settings-inline-link" href="/dashboard/settings">Review workspace access <ArrowUpRight className="size-3" aria-hidden="true" /></Link>
               </Card>
             </section>

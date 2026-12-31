@@ -1635,3 +1635,82 @@ body {
   color: var(--accent);
   background: var(--accent-soft);
 }
+
+/* Top navigation chrome follows the active theme, including menus and controls. */
+.workspace-topbar,
+.project-workspace-topbar {
+  color: var(--text);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-bottom-color: var(--line);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--line) 45%, transparent);
+}
+.workspace-topbar .breadcrumbs,
+.project-workspace-topbar .breadcrumbs {
+  color: var(--muted);
+}
+.workspace-topbar .breadcrumbs strong,
+.project-workspace-topbar .breadcrumbs strong,
+.workspace-topbar .breadcrumbs a,
+.project-workspace-topbar .breadcrumbs a {
+  color: var(--text);
+}
+.workspace-topbar .breadcrumb-separator,
+.project-workspace-topbar .breadcrumbs > svg {
+  color: var(--muted);
+}
+.workspace-topbar .live-indicator,
+.project-workspace-topbar .project-top-meta {
+  color: var(--muted-strong);
+}
+.workspace-topbar .sidebar-trigger,
+.project-workspace-topbar .sidebar-trigger,
+.workspace-topbar .theme-toggle,
+.project-workspace-topbar .theme-toggle {
+  color: var(--muted-strong);
+  background: var(--surface-raised);
+  border-color: var(--line);
+  box-shadow: none;
+}
+.workspace-topbar .sidebar-trigger:hover,
+.project-workspace-topbar .sidebar-trigger:hover,
+.workspace-topbar .theme-toggle:hover,
+.project-workspace-topbar .theme-toggle:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+.topbar-project-switcher > summary {
+  color: var(--text);
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+.topbar-project-switcher > summary:hover,
+.topbar-project-switcher[open] > summary {
+  color: var(--text);
+  background: var(--surface-hover);
+  border-color: var(--line-strong);
+}
+.topbar-project-menu {
+  color: var(--text);
+  background: var(--surface-raised);
+  border-color: var(--line-strong);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--text) 12%, transparent);
+}
+.topbar-project-menu > a {
+  color: var(--text);
+}
+.topbar-project-menu > a:hover,
+.topbar-project-menu > a[aria-current="page"] {
+  background: var(--surface-hover);
+}
+.project-top-meta .visibility-tag {
+  color: var(--muted-strong);
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+.project-top-meta > a {
+  color: var(--muted-strong);
+}
+.project-top-meta > a:hover {
+  color: var(--accent);
+}

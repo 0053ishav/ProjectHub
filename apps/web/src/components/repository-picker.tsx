@@ -66,10 +66,16 @@ export function RepositoryPicker({ installationId }: { installationId: number })
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Could not save repository selection.");
-      const failed = (payload.discovery as { ok: boolean }[]).filter((item) => !item.ok).length;
-      setNotice(failed
-        ? `Saved ${payload.saved} repositories. ${failed} need a valid PHMS manifest before they can appear as projects.`
-        : `Saved ${payload.saved} repositories. Project snapshots are ready.`);
+      const results = payload.discovery as { repositoryId: number; ok: boolean; projectName?: string; message?: string }[];
+      const failed = results.filter((item) => !item.ok);
+      const loaded = results.length - failed.length;
+      setNotice(
+        selected.size === 0
+          ? "Repository selection cleared. Cached snapshots for deselected repositories were removed."
+          : failed.length
+            ? `Saved ${payload.saved} repositories. ${loaded} PHMS snapshots loaded; ${failed.length} need a valid root PROJECT_HUB.md manifest or another discovery fix.`
+            : `Saved ${payload.saved} repositories. All ${loaded} PHMS snapshots loaded successfully.`,
+      );
       setRepositories((items) => items.map((item) => ({ ...item, selected: selected.has(item.id) })));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not save repository selection.");

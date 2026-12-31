@@ -72,7 +72,7 @@ export function DestructiveAction({
 
   return (
     <span className="destructive-action">
-      <Button type="button" size={size} variant={variant} onClick={run} disabled={busy}>
+      <Button type="button" size={size} variant={variant} onClick={run} disabled={busy} className="cursor-pointer disabled:cursor-not-allowed">
         {busy ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : icon === "logout" ? <LogOut className="size-3.5" aria-hidden="true" /> : <Trash2 className="size-3.5" aria-hidden="true" />}
         {busy ? "Removing…" : label}
       </Button>

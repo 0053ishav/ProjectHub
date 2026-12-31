@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
+import { ProjectSwitcher } from "@/components/project-switcher";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card } from "@/components/ui/card";
@@ -55,6 +56,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   const hasConnection = verifiedInstallations.length > 0;
   const verificationFailed = installationRows.length !== verifiedInstallations.length;
   const readyCount = selectedRepositories.filter((repository) => snapshotByRepository.has(Number(repository.repository_id))).length;
+  const projectSwitcherItems = selectedRepositories.map((repository) => ({ repositoryId: repository.repository_id, name: snapshotByRepository.get(Number(repository.repository_id))?.project_name ?? repository.name, fullName: repository.full_name }));
 
   return (
     <SidebarProvider>
@@ -63,7 +65,7 @@ export default async function DashboardPage({ searchParams }: Props) {
 
       <section className="workspace-main">
         <header className="workspace-topbar"><SidebarTrigger />
-          <div className="breadcrumbs"><span>Workspace</span><span className="breadcrumb-separator">/</span><strong>Overview</strong></div>
+          <div className="breadcrumbs"><span>Workspace</span><span className="breadcrumb-separator">/</span><strong>Overview</strong></div><ProjectSwitcher projects={projectSwitcherItems} />
           <div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub sync active</span><ThemeToggle /></div>
         </header>
 

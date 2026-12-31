@@ -34,6 +34,11 @@ jobs:
           name: generated-pnpm-lock
           path: pnpm-lock.yaml
           if-no-files-found: error
+      - name: Print generated lockfile for repository sync
+        run: |
+          echo "PNPM_LOCKFILE_BEGIN"
+          cat pnpm-lock.yaml
+          echo "PNPM_LOCKFILE_END"
       - name: Typecheck web application
         run: pnpm --filter @project-hub/web typecheck
       - name: Build web application

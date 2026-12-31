@@ -90,6 +90,7 @@ export default async function ProjectPage({ params }: Props) {
   const warnings = snapshot?.warnings ?? [];
   const base = `/dashboard/projects/${repositoryId}`;
   const snapshotIsStale = Boolean(record?.stale_after && new Date(record.stale_after) < new Date());
+  const hasHealthWarnings = warnings.length > 0 || unavailableCount > 0 || blockedMilestones > 0 || snapshotIsStale;
 
   return (
     <ProjectWorkspaceLayout repository={repository} snapshot={snapshot} projects={projects} userLabel={userLabel} email={user.email} activeSection="overview">
@@ -231,7 +232,7 @@ export default async function ProjectPage({ params }: Props) {
 
             <section className="project-dashboard-panel">
               <div className="project-panel-heading">
-                <div><span className="section-kicker">PROJECT HEALTH</span><h2>Project health</h2><p>Documentation coverage, validation and source freshness.</p></div>
+                <div><span className="section-kicker">PROJECT HEALTH</span><h2>Project health</h2><p>Documentation coverage, validation and source freshness.</p><span className={"project-health-status " + (hasHealthWarnings ? "needs-attention" : "healthy")} role="status">{hasHealthWarnings ? "Needs attention" : "Healthy"}</span></div>
                 <Link href={base + "/activity"}>Details <ArrowRight aria-hidden="true" /></Link>
               </div>
               <div className="project-health-list">

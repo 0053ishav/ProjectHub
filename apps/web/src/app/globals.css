@@ -1525,3 +1525,113 @@ body {
 .docs-workspace-back-link {
   flex: 0 0 auto;
 }
+
+/* Sidebar surfaces and typography follow the active light/dark theme tokens. */
+.shadcn-sidebar,
+.workspace-sidebar,
+.project-sidebar {
+  color: var(--text);
+  background: var(--surface);
+  border-color: var(--line);
+}
+.shadcn-sidebar .workspace-switcher,
+.shadcn-sidebar .project-workspace-switcher > summary,
+.shadcn-sidebar .sidebar-help {
+  color: var(--text);
+  background: var(--surface-raised);
+  border-color: var(--line);
+}
+.shadcn-sidebar .workspace-switcher strong,
+.shadcn-sidebar .project-workspace-switcher summary strong,
+.shadcn-sidebar .sidebar-user strong,
+.shadcn-sidebar .sidebar-user-info strong,
+.shadcn-sidebar .sidebar-help strong {
+  color: var(--text);
+}
+.shadcn-sidebar .workspace-switcher small,
+.shadcn-sidebar .project-workspace-switcher summary small,
+.shadcn-sidebar .sidebar-user small,
+.shadcn-sidebar .sidebar-user-info small,
+.shadcn-sidebar .sidebar-help small,
+.shadcn-sidebar .sidebar-label,
+.shadcn-sidebar .project-nav-label {
+  color: var(--muted);
+}
+.shadcn-sidebar .sidebar-link,
+.shadcn-sidebar .project-nav-link,
+.shadcn-sidebar .project-nav-link > span:first-child {
+  color: var(--muted-strong);
+}
+.shadcn-sidebar .sidebar-link:hover,
+.shadcn-sidebar .project-nav-link:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.shadcn-sidebar .sidebar-link.active,
+.shadcn-sidebar .project-nav-link.active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.shadcn-sidebar .project-nav-link small,
+.shadcn-sidebar .project-document-count,
+.shadcn-sidebar .switcher-chevron,
+.shadcn-sidebar .project-workspace-switcher summary > svg {
+  color: var(--muted);
+}
+.shadcn-sidebar .project-search-field {
+  color: var(--muted);
+  background: var(--bg);
+  border-color: var(--line);
+}
+.shadcn-sidebar .project-search-field input {
+  color: var(--text);
+}
+.shadcn-sidebar .project-search-field input::placeholder {
+  color: var(--muted);
+}
+.shadcn-sidebar .project-search-field kbd {
+  color: var(--muted);
+  border-color: var(--line);
+  background: var(--surface-raised);
+}
+.shadcn-sidebar .project-search-results,
+.shadcn-sidebar .project-workspace-menu {
+  color: var(--text);
+  background: var(--surface-raised);
+  border-color: var(--line-strong);
+}
+.shadcn-sidebar .project-search-result,
+.shadcn-sidebar .project-workspace-menu a {
+  color: var(--muted-strong);
+}
+.shadcn-sidebar .project-search-result:hover,
+.shadcn-sidebar .project-workspace-menu a:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.shadcn-sidebar .project-sidebar-footer,
+.shadcn-sidebar .project-sidebar-user,
+.shadcn-sidebar .sidebar-user {
+  border-color: var(--line);
+}
+.shadcn-sidebar .user-avatar,
+.shadcn-sidebar .workspace-avatar,
+.shadcn-sidebar .help-icon {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.shadcn-sidebar .signout-icon {
+  color: var(--muted-strong);
+}
+.shadcn-sidebar .signout-icon:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.shadcn-sidebar .workspace-back-link {
+  color: var(--muted-strong);
+  border-bottom-color: var(--line);
+}
+.shadcn-sidebar .workspace-back-link:hover {
+  color: var(--accent);
+  background: var(--accent-soft);
+}

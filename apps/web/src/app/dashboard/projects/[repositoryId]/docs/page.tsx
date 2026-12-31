@@ -77,6 +77,10 @@ export default async function ProjectDocumentationPage({ params }: Props) {
   const userLabel = user.user_metadata?.user_name ?? user.email ?? "Signed in";
   const searchItems = [
     ...projectSwitcherItems.map((project) => ({ label: project.name, href: "/dashboard/projects/" + project.repositoryId, group: "Projects", keywords: project.fullName })),
+    { label: "Project overview", href: "/dashboard/projects/" + repositoryId, group: "Project" },
+    { label: "Roadmap", href: "/dashboard/projects/" + repositoryId + "/roadmap", group: "Project" },
+    { label: "Milestones", href: "/dashboard/projects/" + repositoryId + "/milestones", group: "Project" },
+    { label: "Activity & snapshot", href: "/dashboard/projects/" + repositoryId + "/activity", group: "Project resources" },
     { label: "Connect GitHub", href: "/api/github/install", group: "Actions" },
     ...documents.map((document) => ({
     label: document.title,

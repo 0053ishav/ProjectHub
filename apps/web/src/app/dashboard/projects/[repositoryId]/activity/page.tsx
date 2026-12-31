@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ProjectWorkspaceLayout } from "@/components/project-workspace-layout";
 import { loadProjectWorkspace } from "@/lib/project-workspace";
+import { RefreshSnapshotButton } from "@/components/refresh-snapshot-button";
 
 type Props = { params: Promise<{ repositoryId: string }> };
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ export default async function ProjectActivityPage({ params }: Props) {
       {!snapshot ? <div className="workspace-empty compact"><h2>No snapshot available</h2><p>Project Hub has not stored a valid snapshot for this repository and branch yet.</p></div> : (
         <>
           <section className="project-section project-activity-section">
-            <div className="project-section-heading"><div><span className="section-kicker">LATEST SNAPSHOT</span><h2>Snapshot details</h2><p>All registered documents in this snapshot were read from one pinned commit.</p></div><span className={stale ? "status-pill status-warning" : "status-pill"}>{stale ? "May be stale" : "Within refresh window"}</span></div>
+            <div className="project-section-heading"><div><span className="section-kicker">LATEST SNAPSHOT</span><h2>Snapshot details</h2><p>All registered documents in this snapshot were read from one pinned commit.</p></div><div className="snapshot-heading-actions"><span className={stale ? "status-pill status-warning" : "status-pill"}>{stale ? "May be stale" : "Within refresh window"}</span><RefreshSnapshotButton repositoryId={repositoryId} /></div></div>
             <div className="snapshot-details">
               <div><span>LAST FETCHED</span><strong>{record?.fetched_at ? new Date(record.fetched_at).toLocaleString() : "Unknown"}</strong></div>
               <div><span>SNAPSHOT FRESHNESS</span><strong>{stale ? "May be stale" : "Within refresh window"}</strong></div>

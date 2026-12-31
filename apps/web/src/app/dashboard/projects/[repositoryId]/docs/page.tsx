@@ -6,6 +6,7 @@ import { verifyInstallationAccess } from "@/lib/github-access";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ProjectSidebarSearch } from "@/components/project-sidebar-search";
 import { ProjectSwitcher } from "@/components/project-switcher";
+import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import { signOut } from "@/app/actions";
 import { MarkdownContent } from "@/components/phms-views";
 import { Button } from "@/components/ui/button";
@@ -85,11 +86,9 @@ export default async function ProjectDocumentationPage({ params }: Props) {
     <SidebarProvider>
       <main className="project-workspace">
         <Sidebar className="project-sidebar docs-sidebar" collapsible="none">
-          <details className="project-workspace-switcher">
-            <summary><span className="workspace-avatar">W</span><span><strong>My workspace</strong><small>Personal</small></span></summary>
-            <div className="project-workspace-menu"><Link href="/dashboard">Personal workspace <span>✓</span></Link></div>
-          </details>
+          <WorkspaceSwitcher className="project-workspace-switcher" />
           <ProjectSidebarSearch items={searchItems} />
+          <Link className="project-nav-link workspace-back-link docs-workspace-back-link" href="/dashboard"><ArrowLeft aria-hidden="true" />Back to workspace</Link>
           <div className="project-sidebar-scroll-area">
             <Link href={`/dashboard/projects/${repositoryId}`} className="project-nav-link docs-back-link">
               <ArrowLeft aria-hidden="true" /> Back to project

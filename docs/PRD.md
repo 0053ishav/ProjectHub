@@ -3,7 +3,7 @@ phms_version: "0.1"
 type: "prd"
 title: "Project Hub Product Requirements"
 status: "draft"
-updated_at: "2026-12-31"
+updated_at: "2027-01-01"
 ---
 
 # Product Requirements

@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
 
   const supabase = await createClient();
   const attributes: { data: Record<string, unknown>; email?: string } = {
-    data: { ...user.user_metadata, full_name: displayName },
+    data: { ...user.user_metadata, full_name: displayName, name: displayName },
   };
   if (emailChanged) attributes.email = requestedEmail;
   const { error } = await supabase.auth.updateUser(attributes);

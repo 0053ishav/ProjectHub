@@ -4,6 +4,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Card } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +33,7 @@ export default async function ProjectsPage() {
     <section className="workspace-main">
       <header className="workspace-topbar"><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Projects</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub access verified</span><ThemeToggle /></div></header>
       <div className="workspace-content">
-        <div className="dashboard-intro"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>Projects</h1><p>Repositories selected for your Project Hub workspace.</p></div><Link className="button button-primary" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}>{firstInstallation ? "＋ Add repository" : "Connect GitHub"} <span>↗</span></Link></div>
+        <div className="dashboard-intro"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>Projects</h1><p>Repositories selected for your Project Hub workspace.</p></div><ButtonLink className="button button-primary" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}>{firstInstallation ? "＋ Add repository" : "Connect GitHub"} <span>↗</span></ButtonLink></div>
         {installationError || repositoryError ? <p className="notice error">Project data could not be loaded. Refresh the page and try again.</p> : null}
         <div className="dashboard-section-heading projects-page-heading"><div><div className="section-kicker">PROJECT DIRECTORY</div><h2>All projects</h2><p>{visibleRepositories.length} selected {visibleRepositories.length === 1 ? "repository" : "repositories"}</p></div><span className="section-counter">{snapshotById.size} PHMS READY</span></div>
         {visibleRepositories.length ? <div className="project-grid">{visibleRepositories.map((repo) => {
@@ -41,7 +43,7 @@ export default async function ProjectsPage() {
             <h3>{snapshot?.project_name ?? repo.full_name}</h3><p className="muted project-repo-name">{repo.full_name}</p>
             <div className="project-card-bottom"><span className={snapshot ? "status-pill" : "status-pill status-warning"}><i />{snapshot ? "PHMS ready" : "Manifest required"}</span><span className="project-branch">{repo.default_branch}</span></div>
           </Link>;
-        })}<Link className="project-add-card" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}><span>＋</span><strong>Add a project</strong><small>Select another repository</small></Link></div> : <div className="dashboard-empty"><div className="empty-illustration">◈</div><h3>No projects in your workspace</h3><p>Connect GitHub and select repositories with a valid root <code>PROJECT_HUB.md</code> manifest.</p><Link className="button button-primary" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}>{firstInstallation ? "Choose repositories" : "Connect GitHub"} <span>↗</span></Link></div>}
+        })}<Link className="project-add-card" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}><span>＋</span><strong>Add a project</strong><small>Select another repository</small></Link></div> : <div className="dashboard-empty"><div className="empty-illustration">◈</div><h3>No projects in your workspace</h3><p>Connect GitHub and select repositories with a valid root <code>PROJECT_HUB.md</code> manifest.</p><ButtonLink className="button button-primary" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}>{firstInstallation ? "Choose repositories" : "Connect GitHub"} <span>↗</span></ButtonLink></div>}
         <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> PROJECT DIRECTORY</span><span>GitHub repositories remain the source of truth.</span></footer>
       </div>
     </section>

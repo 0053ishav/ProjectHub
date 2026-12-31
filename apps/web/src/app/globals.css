@@ -1371,3 +1371,134 @@ body {
     gap: 7px 12px;
   }
 }
+
+
+/* Dedicated pages within a project workspace. */
+.project-page-heading {
+  padding: 18px 0 24px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.project-page-heading h1 {
+  margin: 7px 0 8px;
+  font-size: clamp(28px, 4vw, 38px);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+.project-page-heading > p {
+  max-width: 680px;
+  margin: 0;
+  color: var(--muted-strong);
+  font-size: 14px;
+}
+.project-page-heading .docs-page-meta {
+  margin-top: 18px;
+}
+.project-overview-destinations {
+  margin-top: 34px;
+}
+.project-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.project-overview-card {
+  display: flex;
+  min-width: 0;
+  min-height: 104px;
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+.project-overview-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--line-strong);
+  background: var(--surface-raised);
+}
+.project-overview-card > svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  color: var(--accent);
+}
+.project-overview-card > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  flex: 1;
+}
+.project-overview-card strong {
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.project-overview-card small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.overview-card-arrow {
+  color: var(--muted);
+  font-size: 15px;
+}
+.project-overview-footnote {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 11px;
+}
+.roadmap-page-section,
+.milestones-page-section {
+  margin-bottom: 24px;
+}
+.snapshot-commit-detail {
+  grid-column: 1 / -1;
+}
+.snapshot-commit-detail code {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 5px;
+}
+.activity-document-list {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.activity-document-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 15px;
+  border-bottom: 1px solid var(--line);
+}
+.activity-document-row:last-child {
+  border-bottom: 0;
+}
+.activity-document-row > span:first-child {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+.activity-document-row strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 550;
+}
+.activity-document-row small {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 10px;
+}
+@media (max-width: 680px) {
+  .project-overview-grid {
+    grid-template-columns: 1fr;
+  }
+  .project-page-heading {
+    padding-top: 8px;
+  }
+}

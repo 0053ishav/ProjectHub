@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card } from "@/components/ui/card";
@@ -100,7 +101,14 @@ export function RepositoryPicker({ installationId }: { installationId: number })
         <span className="count">{selectedCount} selected</span>
       </div>
       {error ? <p className="notice error">{error}</p> : null}
-      {notice ? <p className="notice success">{notice}</p> : null}
+      {notice ? (
+        <div className="repository-save-success">
+          <p className="notice success">{notice}</p>
+          <Button asChild variant="outline" className="button button-secondary">
+            <Link href="/dashboard/connections">← Back to connections</Link>
+          </Button>
+        </div>
+      ) : null}
       {visibleRepositories.length === 0 ? (
         <div className="empty-state"><h3>No repositories available</h3><p className="muted">Grant this GitHub App access to repositories, then reload.</p></div>
       ) : (

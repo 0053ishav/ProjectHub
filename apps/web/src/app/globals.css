@@ -1195,3 +1195,52 @@ body {
     margin-top: auto;
   }
 }
+
+
+/* Fixed sidebar header/footer; all project navigation below the search scrolls. */
+@media (min-width: 681px) {
+  .project-sidebar.shadcn-sidebar {
+    overflow: hidden;
+  }
+  .project-sidebar .project-sidebar-scroll-area {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .project-sidebar .project-sidebar-scroll-area::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .project-sidebar .project-sidebar-user {
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+}
+.project-document-dropdown > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.project-document-dropdown > summary::-webkit-details-marker {
+  display: none;
+}
+.project-document-dropdown > summary svg {
+  flex: 0 0 auto;
+  color: var(--muted);
+  transition: transform 160ms ease;
+}
+.project-document-dropdown[open] > summary svg {
+  transform: rotate(180deg);
+}
+.project-document-dropdown-content {
+  padding-bottom: 4px;
+}

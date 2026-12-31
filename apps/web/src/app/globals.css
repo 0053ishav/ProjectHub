@@ -2510,3 +2510,27 @@ body {
     gap: 8px 14px;
   }
 }
+
+/* Account profile, data export and operational controls */
+.account-profile-form{display:grid;gap:11px}
+.account-profile-form label{display:grid;gap:6px;color:var(--muted);font-size:10px;font-weight:600}
+.account-profile-form-footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.account-form-success,.snapshot-refresh-control>span[role="status"]{color:var(--accent);font-size:10px}
+.account-form-error{color:var(--danger);font-size:10px;line-height:1.5}
+.account-export-card{margin-top:14px}
+.account-export-control{display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.repository-bulk-panel{display:grid;gap:12px;margin-top:14px;padding:15px;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.repository-bulk-heading,.repository-bulk-footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.repository-bulk-heading>div{display:grid;gap:3px}
+.repository-bulk-heading strong{color:var(--text);font-size:11px}
+.repository-bulk-heading small,.repository-bulk-footer>span{color:var(--muted);font-size:10px}
+.repository-bulk-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 14px}
+.repository-bulk-list label{display:flex;align-items:center;gap:8px;min-width:0;color:var(--muted-strong);font-size:10px}
+.repository-bulk-list input{accent-color:var(--accent)}
+.repository-bulk-list label span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.connection-health-check{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.connection-health-check small{max-width:240px;color:var(--muted);font-size:9px;line-height:1.4}
+.snapshot-heading-actions{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:9px}
+.snapshot-refresh-control{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.snapshot-refresh-control>span{font-size:9px}
+@media(max-width:760px){.repository-bulk-list{grid-template-columns:1fr}.snapshot-heading-actions{justify-content:flex-start}.repository-bulk-heading,.repository-bulk-footer{align-items:flex-start}}

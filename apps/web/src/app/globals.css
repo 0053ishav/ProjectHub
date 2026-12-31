@@ -2362,3 +2362,8 @@ body {
   .workspace-sidebar .sidebar-resources-nav{display:none}
   .workspace-sidebar .sidebar-bottom{display:none}
 }
+@media(max-width:760px){
+  .workspace-sidebar .workspace-switcher{display:block}
+  .workspace-sidebar .workspace-switcher>summary{min-height:40px}
+  .workspace-sidebar .shadcn-sidebar-header{display:grid}
+}

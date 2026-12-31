@@ -20,7 +20,7 @@ The first deployable application is a web application. The monorepo keeps deploy
 
 Current and planned workspace responsibilities:
 
-- `apps/web`: Next.js App Router application, server-rendered routes, user interface, and server-side request orchestration.
+- `apps/web` (initial implementation): Next.js 16 App Router application, Supabase cookie sessions, GitHub App installation flow, repository selection, PHMS snapshot discovery, and the dashboard.
 - `packages/core` (implemented): framework-independent repository identity and commit-pinned project snapshot use cases. It composes the PHMS parser and GitHub read adapter.
 - `packages/github` (GitHub adapters implemented): GitHub App authorization primitives, installation-token creation, installation/repository discovery, commit resolution, and read-only repository file access. It verifies Git tree modes before reading files so symlinks and non-regular paths are rejected.
 - `packages/phms` (initial PHMS 0.1 parser implemented): YAML/frontmatter parsing, manifest and typed-block validation, and roadmap/milestone extraction.
@@ -75,11 +75,11 @@ A repository without a valid manifest is not treated as a PHMS project. Show a u
 
 Use a GitHub App rather than collecting personal access tokens.
 
-- Use GitHub's user authorization flow to establish the user's identity and a secure server-side session. The GitHub adapter exchanges authorization codes, reads the authenticated user, lists the user's App installations, creates short-lived installation tokens, and lists repositories accessible to an installation. The web application remains responsible for OAuth state verification, callback/session handling, persistence, and user-to-installation authorization.
+- Use Supabase Auth with GitHub as the identity provider to establish the user's Project Hub session. The GitHub App's OAuth client ID/secret are configured in Supabase Auth; the OAuth callback returns to Supabase, which redirects to the web app's `/auth/callback` route. Separately, users install the GitHub App through its installation URL. The web app validates a one-time state cookie on the App setup callback, verifies the installation using an App JWT, and stores the installation-to-user relationship. Do not persist the temporary installation token.
 - Use GitHub App installations to grant repository access. Support personal and organization installations.
 - Request the minimum permissions needed for the MVP: repository metadata read and repository contents read. Add read-only Issues and Pull Requests permissions only when the corresponding views are implemented.
 - Ask the user to select repositories explicitly. Installation access is not equivalent to user selection inside Project Hub.
-- Check the current user's authorization and the installation's repository access on every server-side operation. Never trust repository IDs, owner/name pairs, refs, or cached permissions supplied by the browser.
+- Check the current user's authorization and the installation's repository access on every server-side operation. The dashboard and project detail routes re-verify installation access with GitHub before reading cached snapshots, so revoked private access cannot continue through the cache. Never trust repository IDs, owner/name pairs, refs, or cached permissions supplied by the browser.
 - Keep App private keys, authorization tokens, and installation tokens on the server. Never expose them to client bundles, HTML, logs, or analytics.
 - Use short-lived installation access tokens and request only the repository scope needed for each operation. The adapter requests only `contents: read` and `metadata: read`, and can scope a token to explicit repository IDs.
 - Handle revoked installations, removed repositories, expired sessions, and permission changes by invalidating access and prompting the user to reconnect.
@@ -185,7 +185,7 @@ Adapters implement interfaces; domain logic does not import application code.
 
 - Deploy the web application to a server-capable hosting platform. GitHub App credentials and session secrets must be configured as server-side environment secrets.
 - Use a managed PostgreSQL-compatible database for durable user, installation, repository-selection, and cache metadata.
-- Use HTTPS only, secure HttpOnly session cookies, CSRF protection for state-changing requests, and strict redirect URI validation.
+- Use HTTPS only, Supabase SSR cookie-based sessions, CSRF protection for state-changing requests, one-time state validation for the GitHub App setup callback, and strict redirect URI validation. Follow Supabase SSR's cookie requirements rather than forcing HttpOnly on cookies that the browser client must refresh.
 - Apply per-user and per-installation rate limits in addition to GitHub's own API limits.
 - Record operational errors and request correlation IDs, but never log tokens, private keys, or private document contents.
 - Separate development, preview, and production GitHub App credentials and callback URLs.

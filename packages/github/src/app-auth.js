@@ -298,6 +298,31 @@ export function createGitHubAppAuthAdapter({
       }));
     },
 
+    async getInstallation(installationId) {
+      const id = requirePositiveId(installationId, "Installation ID");
+      const { data } = await requestJson(
+        normalizedApiRoot.origin + "/app/installations/" + id,
+        {
+          operation: "reading a GitHub App installation",
+          token: createAppJwt(),
+        },
+      );
+      if (!Number.isSafeInteger(data.id) || data.id !== id ||
+          typeof data.account?.login !== "string" ||
+          !["all", "selected"].includes(data.repository_selection)) {
+        throw new GitHubAppAuthError("GitHub returned an invalid installation.", {
+          code: "INVALID_GITHUB_RESPONSE",
+        });
+      }
+      return Object.freeze({
+        id: data.id,
+        accountLogin: data.account.login,
+        accountType: data.target_type ?? null,
+        repositorySelection: data.repository_selection,
+        suspendedAt: data.suspended_at ?? null,
+      });
+    },
+
     async createInstallationToken(installationId, { repositoryIds } = {}) {
       const id = requirePositiveId(installationId, "Installation ID");
       if (repositoryIds !== undefined &&

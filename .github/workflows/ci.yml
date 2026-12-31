@@ -28,6 +28,14 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Typecheck web application
+        run: pnpm --filter @project-hub/web typecheck
+      - name: Build web application
+        run: pnpm --filter @project-hub/web build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://project-hub-ci.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
       - name: Test core package
         run: pnpm --filter @project-hub/core test
       - name: Typecheck core package

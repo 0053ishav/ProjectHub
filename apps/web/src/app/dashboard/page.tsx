@@ -10,8 +10,39 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Card } from "@/components/ui/card";
 
 type Props = { searchParams: Promise<{ installed?: string; github_error?: string }> };
+type WorkspaceMilestone = { id?: string; title?: string; status?: string; target_date?: string };
+type WorkspacePhase = { id?: string; title?: string; status?: string };
+type WorkspaceSnapshot = {
+  project?: { name?: string; description?: string; status?: string };
+  documents?: Array<{ id?: string; title?: string; status?: string; parsed?: { structuredBlocks?: Array<{ type?: string; data?: Record<string, unknown> }> } | null }>;
+  warnings?: unknown[];
+};
+type ProjectRow = {
+  repository_id: number | string;
+  owner: string;
+  name: string;
+  full_name: string;
+  is_private: boolean;
+  default_branch: string;
+  installation_id: string;
+};
+type SnapshotRow = {
+  repository_id: number | string;
+  project_name: string;
+  project_status: string | null;
+  commit_sha: string;
+  fetched_at: string;
+  stale_after: string | null;
+  snapshot: WorkspaceSnapshot | null;
+};
 
 export const dynamic = "force-dynamic";
+
+const countStatuses = (items: Array<{ status?: string }>, status: string) => items.filter((item) => item.status === status).length;
+const dateLabel = (value: string) => {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf()) ? value : date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+};
 
 export default async function DashboardPage({ searchParams }: Props) {
   const user = await requireUser();
@@ -30,11 +61,11 @@ export default async function DashboardPage({ searchParams }: Props) {
   ]);
 
   const installationRows = installations ?? [];
-  const selectedRows = repositories ?? [];
+  const selectedRows = (repositories ?? []) as ProjectRow[];
   const accessChecks = await Promise.all(installationRows.map(async (installation) => {
     try {
       const verified = await verifyInstallationAccess(installation.installation_id);
-      return { id: installation.id, valid: true, repositoryIds: new Set(verified.repositories.map((repository) => repository.id)) };
+      return { id: installation.id, valid: !installation.suspended_at, repositoryIds: new Set(verified.repositories.map((repository) => repository.id)) };
     } catch {
       return { id: installation.id, valid: false, repositoryIds: new Set<number>() };
     }
@@ -42,55 +73,144 @@ export default async function DashboardPage({ searchParams }: Props) {
   const accessByInstallation = new Map(accessChecks.map((item) => [item.id, item] as const));
   const verifiedInstallations = installationRows.filter((installation) => accessByInstallation.get(installation.id)?.valid);
   const selectedRepositories = selectedRows.filter((repository) =>
-    (accessByInstallation.get(repository.installation_id)?.valid && accessByInstallation.get(repository.installation_id)?.repositoryIds.has(Number(repository.repository_id))),
+    accessByInstallation.get(repository.installation_id)?.valid && accessByInstallation.get(repository.installation_id)?.repositoryIds.has(Number(repository.repository_id)),
   );
 
-  const { data: snapshots } = selectedRepositories.length
+  const { data: snapshotData } = selectedRepositories.length
     ? await admin.from("project_snapshots")
-      .select("repository_id, project_name, project_status, commit_sha, fetched_at, stale_after")
+      .select("repository_id, project_name, project_status, commit_sha, fetched_at, stale_after, snapshot")
       .eq("user_id", user.id)
       .in("repository_id", selectedRepositories.map((repository) => Number(repository.repository_id)))
-    : { data: [] as { repository_id: number; project_name: string; project_status: string | null; commit_sha: string; fetched_at: string; stale_after: string | null }[] };
-
-  const snapshotByRepository = new Map((snapshots ?? []).map((snapshot) => [Number(snapshot.repository_id), snapshot] as const));
+    : { data: [] as SnapshotRow[] };
+  const snapshots = (snapshotData ?? []) as SnapshotRow[];
+  const snapshotByRepository = new Map(snapshots.map((snapshot) => [Number(snapshot.repository_id), snapshot] as const));
   const hasConnection = verifiedInstallations.length > 0;
   const verificationFailed = installationRows.length !== verifiedInstallations.length;
   const readyCount = selectedRepositories.filter((repository) => snapshotByRepository.has(Number(repository.repository_id))).length;
   const projectSwitcherItems = selectedRepositories.map((repository) => ({ repositoryId: repository.repository_id, name: snapshotByRepository.get(Number(repository.repository_id))?.project_name ?? repository.name, fullName: repository.full_name }));
 
+  const projects = selectedRepositories.map((repository) => {
+    const record = snapshotByRepository.get(Number(repository.repository_id));
+    const snapshot = record?.snapshot ?? null;
+    const documents = snapshot?.documents ?? [];
+    const loadedDocuments = documents.filter((document) => document.status === "loaded" && document.parsed);
+    const unavailableDocuments = documents.length - loadedDocuments.length;
+    const blocks = loadedDocuments.flatMap((document) => document.parsed?.structuredBlocks ?? []);
+    const phases: WorkspacePhase[] = blocks.filter((block) => block.type === "roadmap" && Array.isArray(block.data.phases)).flatMap((block) => block.data.phases as WorkspacePhase[]);
+    const milestones: WorkspaceMilestone[] = blocks.filter((block) => block.type === "milestones" && Array.isArray(block.data.milestones)).flatMap((block) => block.data.milestones as WorkspaceMilestone[]);
+    const blockedMilestones = countStatuses(milestones, "blocked");
+    const stale = Boolean(record?.stale_after && new Date(record.stale_after).valueOf() < Date.now());
+    const warnings = snapshot?.warnings?.length ?? 0;
+    const reasons = [
+      ...(stale ? ["Snapshot is stale"] : []),
+      ...(warnings ? [warnings + " PHMS warning" + (warnings === 1 ? "" : "s")] : []),
+      ...(unavailableDocuments ? [unavailableDocuments + " unavailable document" + (unavailableDocuments === 1 ? "" : "s")] : []),
+      ...(blockedMilestones ? [blockedMilestones + " blocked milestone" + (blockedMilestones === 1 ? "" : "s")] : []),
+      ...(!record ? ["No validated snapshot"] : []),
+    ];
+    return {
+      repository,
+      record,
+      name: snapshot?.project?.name ?? record?.project_name ?? repository.name,
+      status: snapshot?.project?.status ?? record?.project_status ?? "unknown",
+      description: snapshot?.project?.description ?? "",
+      documents: documents.length,
+      phases,
+      milestones,
+      blockedMilestones,
+      attention: reasons.length > 0,
+      reasons,
+    };
+  });
+
+  const attentionProjects = projects.filter((project) => project.attention);
+  const allPhases = projects.flatMap((project) => project.phases);
+  const allMilestones = projects.flatMap((project) => project.milestones);
+  const phaseCounts = [
+    { key: "completed", label: "Completed", count: countStatuses(allPhases, "completed") },
+    { key: "in_progress", label: "In progress", count: countStatuses(allPhases, "in_progress") },
+    { key: "planned", label: "Planned", count: countStatuses(allPhases, "planned") },
+    { key: "cancelled", label: "Cancelled", count: countStatuses(allPhases, "cancelled") },
+  ];
+  const milestoneCounts = [
+    { key: "completed", label: "Completed", count: countStatuses(allMilestones, "completed") },
+    { key: "in_progress", label: "In progress", count: countStatuses(allMilestones, "in_progress") },
+    { key: "planned", label: "Planned", count: countStatuses(allMilestones, "planned") },
+    { key: "blocked", label: "Blocked", count: countStatuses(allMilestones, "blocked") },
+  ];
+  const upcomingMilestones = projects.flatMap((project) => project.milestones
+    .filter((milestone) => milestone.target_date && milestone.status !== "completed" && milestone.status !== "blocked")
+    .map((milestone) => ({ ...milestone, projectName: project.name, href: "/dashboard/projects/" + project.repository.repository_id + "/milestones" })))
+    .sort((a, b) => (a.target_date ?? "").localeCompare(b.target_date ?? ""))
+    .slice(0, 5);
+  const latestSnapshots = projects.filter((project) => project.record)
+    .sort((a, b) => new Date(b.record?.fetched_at ?? 0).valueOf() - new Date(a.record?.fetched_at ?? 0).valueOf())
+    .slice(0, 5);
+  const registeredDocuments = projects.reduce((total, project) => total + project.documents, 0);
+  const activeProjects = projects.filter((project) => project.status === "active" || project.status === "in_progress").length;
+  const dataLoadFailed = Boolean(installationError || repositoryError);
+
   return (
     <SidebarProvider>
-    <main className="workspace-shell">
-      <WorkspaceSidebar user={user} active="overview" projects={projectSwitcherItems} />
+      <main className="workspace-shell">
+        <WorkspaceSidebar user={user} active="overview" projects={projectSwitcherItems} />
+        <section className="workspace-main">
+          <header className="workspace-topbar"><SidebarTrigger /><ProjectSwitcher projects={projectSwitcherItems} />
+            <div className="breadcrumbs"><span>Workspace</span><span className="breadcrumb-separator">/</span><strong>Overview</strong></div>
+            <div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub access verified</span><ThemeToggle /></div>
+          </header>
 
-      <section className="workspace-main">
-        <header className="workspace-topbar"><SidebarTrigger /><ProjectSwitcher projects={projectSwitcherItems} />
-          <div className="breadcrumbs"><span>Workspace</span><span className="breadcrumb-separator">/</span><strong>Overview</strong></div>
-          <div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub sync active</span><ThemeToggle /></div>
-        </header>
+          <div className="workspace-content workspace-overview">
+            <div className="dashboard-intro">
+              <div><div className="eyebrow">WORKSPACE OVERVIEW</div><h1>Your project portfolio.</h1><p>A live view of project health, delivery progress, and what needs attention.</p></div>
+              <ButtonLink href="/api/github/install" className="button button-primary"><span aria-hidden="true">＋</span> Connect GitHub</ButtonLink>
+            </div>
 
-        <div className="workspace-content">
-          <div className="dashboard-intro">
-            <div><div className="eyebrow">WORKSPACE OVERVIEW</div><h1>Good to see you.</h1><p>Here’s what’s happening across your projects.</p></div>
-            <ButtonLink href="/api/github/install" className="button button-primary"><span aria-hidden="true">＋</span> Connect GitHub</ButtonLink>
+            {params.installed ? <p className="notice success">GitHub App installation connected. Choose repositories to add to your workspace.</p> : null}
+            {params.github_error ? <p className="notice error">GitHub App connection could not be completed ({params.github_error.replaceAll("_", " ")}).</p> : null}
+            {dataLoadFailed ? <p className="notice error">Workspace data could not be loaded completely. Refresh the page or try again.</p> : null}
+            {verificationFailed ? <p className="notice error">Some GitHub installations or repository permissions could not be verified. Their cached project data is hidden until access is restored.</p> : null}
+
+            <section className="overview-metrics workspace-metrics" aria-label="Workspace summary">
+              <Card className="metric-card metric-primary"><div className="metric-top"><span>Selected projects</span><span className="metric-icon">◈</span></div><strong>{selectedRepositories.length}</strong><small>Repositories in this workspace</small></Card>
+              <Card className="metric-card"><div className="metric-top"><span>Active projects</span><span className="metric-icon">↗</span></div><strong>{activeProjects}</strong><small>Explicitly marked active or in progress</small></Card>
+              <Card className="metric-card"><div className="metric-top"><span>Registered documents</span><span className="metric-icon">▤</span></div><strong>{registeredDocuments}</strong><small>{readyCount} validated project snapshots</small></Card>
+              <Card className="metric-card"><div className="metric-top"><span>Needs attention</span><span className="metric-icon">!</span></div><strong>{attentionProjects.length}</strong><small>{attentionProjects.length ? "Projects with reported issues" : "No reported project issues"}</small></Card>
+            </section>
+
+            <section className="workspace-overview-section workspace-attention-section">
+              <div className="dashboard-section-heading"><div><div className="section-kicker">PRIORITY</div><h2>Attention required</h2><p>Issues detected from repository access and structured PHMS snapshots.</p></div><span className="section-counter">{attentionProjects.length} PROJECTS</span></div>
+              {attentionProjects.length ? <div className="workspace-attention-list">{attentionProjects.map((project) => <Link href={"/dashboard/projects/" + project.repository.repository_id} className="workspace-attention-row" key={project.repository.repository_id}><span className="workspace-attention-mark">!</span><span className="workspace-attention-copy"><strong>{project.name}</strong><small>{project.reasons.join(" · ")}</small></span><span className="workspace-attention-action">Review <span aria-hidden="true">↗</span></span></Link>)}</div> : <div className="workspace-clear-state"><span>✓</span><div><strong>All selected projects look healthy</strong><small>No stale snapshots, PHMS warnings, unavailable documents, or blocked milestones were found.</small></div></div>}
+            </section>
+
+            <section className="workspace-overview-section">
+              <div className="dashboard-section-heading"><div><div className="section-kicker">PORTFOLIO</div><h2>All projects</h2><p>Project status and snapshot health across connected repositories.</p></div><Link className="workspace-section-link" href="/dashboard/projects">View all projects ↗</Link></div>
+              {projects.length ? <div className="workspace-portfolio-table-wrap"><table className="workspace-portfolio-table"><thead><tr><th>PROJECT</th><th>STATUS</th><th>DOCUMENTS</th><th>SNAPSHOT</th><th>HEALTH</th><th /></tr></thead><tbody>{projects.map((project) => <tr key={project.repository.repository_id}><td><Link href={"/dashboard/projects/" + project.repository.repository_id} className="workspace-portfolio-name"><strong>{project.name}</strong><small>{project.repository.full_name}</small></Link></td><td><span className="workspace-status-text">{project.status.replaceAll("_", " ")}</span></td><td>{project.documents}</td><td><span className="workspace-snapshot-date">{project.record ? dateLabel(project.record.fetched_at) : "Not synced"}</span></td><td><span className={"workspace-health-pill " + (project.attention ? "attention" : "healthy")}>{project.attention ? "Review" : "Healthy"}</span></td><td><Link className="workspace-row-arrow" href={"/dashboard/projects/" + project.repository.repository_id} aria-label={"Open " + project.name}>↗</Link></td></tr>)}</tbody></table></div> : <div className="dashboard-empty"><div className="empty-illustration">◈</div><h3>No projects in your workspace</h3><p>Connect GitHub and select repositories with a valid root <code>PROJECT_HUB.md</code> manifest.</p><ButtonLink className="button button-primary" href="/api/github/install">Connect GitHub <span>↗</span></ButtonLink></div>}
+            </section>
+
+            <section className="workspace-overview-section">
+              <div className="dashboard-section-heading"><div><div className="section-kicker">DELIVERY</div><h2>Cross-project progress</h2><p>Aggregated status counts from structured PHMS roadmap and milestone blocks. These are counts, not an overall completion score.</p></div></div>
+              <div className="workspace-delivery-grid">
+                {[{ title: "Roadmap phases", items: phaseCounts, total: allPhases.length }, { title: "Milestones", items: milestoneCounts, total: allMilestones.length }].map((chart) => <div className="workspace-delivery-card" key={chart.title}><div className="workspace-delivery-heading"><strong>{chart.title}</strong><span>{chart.total} total</span></div>{chart.total ? <><div className="project-chart-bar" role="img" aria-label={chart.title + ": " + chart.items.map((item) => item.label + " " + item.count).join(", ")}>{chart.items.filter((item) => item.count > 0).map((item) => <span key={item.key} className={"project-chart-segment " + item.key} style={{ width: (item.count / chart.total * 100) + "%" }} title={item.label + ": " + item.count} />)}</div><div className="project-chart-legend">{chart.items.map((item) => <span key={item.key}><i className={"project-chart-dot " + item.key} /><span>{item.label}</span><b>{item.count}</b></span>)}</div></> : <div className="workspace-overview-empty">No structured {chart.title.toLowerCase()} data found in selected projects.</div>}</div>)}
+              </div>
+            </section>
+
+            <div className="workspace-overview-bottom-grid">
+              <section className="workspace-overview-section workspace-overview-panel">
+                <div className="dashboard-section-heading"><div><div className="section-kicker">UP NEXT</div><h2>Upcoming milestones</h2><p>Only milestones with an explicit target date are shown.</p></div></div>
+                {upcomingMilestones.length ? <div className="workspace-overview-list">{upcomingMilestones.map((milestone) => <Link href={milestone.href} key={(milestone.id ?? milestone.title ?? "") + milestone.projectName} className="workspace-overview-list-row"><span className="workspace-overview-date">{dateLabel(milestone.target_date ?? "")}</span><span className="workspace-overview-list-copy"><strong>{milestone.title ?? milestone.id ?? "Untitled milestone"}</strong><small>{milestone.projectName}</small></span><span className={"project-inline-status " + (milestone.status ?? "planned")}>{(milestone.status ?? "unknown").replaceAll("_", " ")}</span></Link>)}</div> : <div className="workspace-overview-empty">No upcoming milestones with target dates are recorded.</div>}
+              </section>
+              <section className="workspace-overview-section workspace-overview-panel">
+                <div className="dashboard-section-heading"><div><div className="section-kicker">SNAPSHOT PROVENANCE</div><h2>Latest snapshots</h2><p>Most recently fetched project snapshots.</p></div></div>
+                {latestSnapshots.length ? <div className="workspace-overview-list">{latestSnapshots.map((project) => <Link href={"/dashboard/projects/" + project.repository.repository_id + "/activity"} key={project.repository.repository_id} className="workspace-overview-list-row"><span className="workspace-snapshot-icon">↻</span><span className="workspace-overview-list-copy"><strong>{project.name}</strong><small>{project.record?.commit_sha.slice(0, 7)} · {project.repository.default_branch}</small></span><span className="workspace-snapshot-date">{dateLabel(project.record?.fetched_at ?? "")}</span></Link>)}</div> : <div className="workspace-overview-empty">No successful project snapshots yet.</div>}
+                <p className="workspace-overview-note">Snapshot refreshes are shown here; this is not a Git commit or document activity feed.</p>
+              </section>
+            </div>
+
+            <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> POWERED BY PHMS</span><span>Repositories remain the source of truth.</span></footer>
           </div>
-
-          {params.installed ? <p className="notice success">GitHub App installation connected. Choose repositories to add to your workspace.</p> : null}
-          {params.github_error ? <p className="notice error">GitHub App connection could not be completed ({params.github_error.replaceAll("_", " ")}).</p> : null}
-          {installationError || repositoryError ? <p className="notice error">Workspace data could not be loaded. Refresh the page or try again.</p> : null}
-          {verificationFailed ? <p className="notice error">Some GitHub installations or repository permissions could not be verified. Their cached project data is hidden until access is restored.</p> : null}
-
-          <section className="overview-metrics" aria-label="Workspace summary">
-            <Card className="metric-card metric-primary"><div className="metric-top"><span>PHMS projects</span><span className="metric-icon">◈</span></div><strong>{readyCount}</strong><small><i /> Validated project snapshots</small></Card>
-            <Card className="metric-card"><div className="metric-top"><span>Repositories</span><span className="metric-icon">⌘</span></div><strong>{selectedRepositories.length}</strong><small>Selected for this workspace</small></Card>
-            <Card className="metric-card"><div className="metric-top"><span>Connections</span><span className="metric-icon">↗</span></div><strong>{verifiedInstallations.length}</strong><small>Verified GitHub accounts</small></Card>
-          </section>
-
-          <section className="dashboard-section overview-destinations"><div className="dashboard-section-heading"><div><div className="section-kicker">WORKSPACE</div><h2>Pick up where you left off</h2><p>Jump into a focused view of your workspace.</p></div></div><div className="destination-grid"><Link className="destination-card" href="/dashboard/projects"><span className="destination-icon">◇</span><div><strong>Explore projects</strong><p>Browse selected repositories, PHMS status, and project workspaces.</p></div><span className="destination-arrow">↗</span></Link><Link className="destination-card" href="/dashboard/connections"><span className="destination-icon">⌘</span><div><strong>Manage connections</strong><p>Review GitHub App installations and repository access.</p></div><span className="destination-arrow">↗</span></Link></div></section>
-          <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> POWERED BY PHMS</span><span>Repositories remain the source of truth.</span></footer>
-        </div>
-      </section>
-    </main>
+        </section>
+      </main>
     </SidebarProvider>
   );
 }

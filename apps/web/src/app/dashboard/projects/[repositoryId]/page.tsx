@@ -174,6 +174,4 @@ export default async function ProjectPage({ params }: Props) {
           </div>
         )}
       </section>
-    </main>
-  );
-}
+    </main>\n    </SidebarProvider>\n  );\n}

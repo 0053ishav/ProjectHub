@@ -1762,7 +1762,7 @@ body {
 }
 
 
-/* Compact command palette: portal it above sidebar overflow and keep it anchored to the left. */
+/* Command palette is portaled above the sidebar and can extend into the workspace. */
 .project-sidebar-search-trigger {
   display: flex;
   width: 100%;
@@ -1831,9 +1831,9 @@ body {
 }
 .command-dialog {
   display: flex;
-  width: 214px;
-  max-width: calc(100vw - 20px);
-  max-height: calc(100dvh - 18px);
+  width: min(560px, calc(100vw - 30px));
+  max-width: calc(100vw - 30px);
+  max-height: min(620px, calc(100dvh - 18px));
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--line-strong);
@@ -1845,16 +1845,16 @@ body {
 }
 .command-input-wrap {
   display: flex;
-  min-height: 52px;
+  min-height: 54px;
   flex: 0 0 auto;
   align-items: center;
-  gap: 10px;
-  padding: 0 13px;
+  gap: 12px;
+  padding: 0 16px;
   border-bottom: 1px solid var(--line);
 }
 .command-input-wrap > svg {
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   flex: 0 0 auto;
   color: var(--muted);
 }
@@ -1867,23 +1867,19 @@ body {
   background: transparent;
   color: var(--text);
   font: inherit;
-  font-size: 11px;
+  font-size: 13px;
 }
 .command-input-wrap input::placeholder {
   color: var(--muted);
 }
-.command-input-wrap kbd {
-  flex: 0 0 auto;
-  font-size: 9px;
-}
 .command-results {
   min-height: 0;
-  max-height: none;
+  max-height: min(520px, 62vh);
   flex: 1 1 auto;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 6px;
+  padding: 7px;
   scrollbar-width: thin;
   scrollbar-color: var(--line-strong) transparent;
 }
@@ -1898,8 +1894,8 @@ body {
   display: flex;
   min-height: 49px;
   align-items: center;
-  gap: 9px;
-  padding: 7px 8px;
+  gap: 11px;
+  padding: 7px 9px;
   border-radius: 7px;
   color: var(--muted-strong);
   text-decoration: none;
@@ -1934,18 +1930,18 @@ body {
 .command-result-copy strong {
   overflow: hidden;
   color: inherit;
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 550;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .command-result-copy small {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 10px;
 }
 .command-result-arrow {
-  width: 13px;
-  height: 13px;
+  width: 14px;
+  height: 14px;
   flex: 0 0 auto;
   color: var(--muted);
   opacity: 0;
@@ -1955,44 +1951,39 @@ body {
 }
 .command-empty {
   display: grid;
-  min-height: 130px;
+  min-height: 150px;
   align-content: center;
   justify-items: center;
   gap: 7px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   text-align: center;
 }
 .command-empty > svg {
-  width: 18px;
-  height: 18px;
+  width: 19px;
+  height: 19px;
   margin-bottom: 4px;
 }
 .command-empty strong {
   color: var(--text);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 550;
 }
 .command-footer {
   display: flex;
   flex: 0 0 auto;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px 10px;
-  padding: 8px 10px;
+  gap: 8px 13px;
+  padding: 9px 13px;
   border-top: 1px solid var(--line);
   color: var(--muted);
-  font-size: 9px;
+  font-size: 10px;
 }
 .command-footer > span {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-}
-.command-footer kbd {
-  min-width: 17px;
-  padding: 1px 4px;
-  font-size: 9px;
 }
 .command-footer-brand {
   margin-left: auto;
@@ -2012,10 +2003,11 @@ body {
     padding: 9px 10px;
   }
   .command-dialog {
-    width: min(214px, calc(100vw - 20px));
+    width: min(560px, calc(100vw - 20px));
+    max-width: calc(100vw - 20px);
   }
   .command-footer {
-    gap: 7px;
+    gap: 7px 9px;
   }
   .command-footer-brand {
     display: none !important;

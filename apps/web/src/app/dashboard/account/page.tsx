@@ -6,6 +6,7 @@ import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { ProjectSwitcher } from "@/components/project-switcher";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Card } from "@/components/ui/card";
+import { DestructiveAction } from "@/components/destructive-action";
 import { ArrowUpRight, Fingerprint, LockKeyhole, Palette, UserRound } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -84,6 +85,29 @@ export default async function AccountPage() {
                 <Link className="workspace-settings-inline-link" href="/dashboard/settings">Review workspace access <ArrowUpRight className="size-3" aria-hidden="true" /></Link>
               </Card>
             </section>
+
+            <Card className="workspace-settings-card account-danger-zone">
+              <div className="workspace-settings-card-heading"><span><LockKeyhole aria-hidden="true" /></span><div><h2>Danger zone</h2><p>Permanent actions affecting your personal Project Hub account.</p></div></div>
+              <div className="account-danger-content">
+                <div>
+                  <strong>Delete account</strong>
+                  <p>Permanently delete your Project Hub account, GitHub connection records, selected repositories, and cached project snapshots. This does not delete GitHub repositories or uninstall the GitHub App from GitHub.</p>
+                </div>
+                <DestructiveAction
+                  endpoint="/api/account/delete"
+                  method="POST"
+                  body={{ confirmation: "DELETE" }}
+                  label="Delete account"
+                  confirmTitle="Permanently delete your Project Hub account?"
+                  confirmMessage="This removes your account and all Project Hub data associated with it. This cannot be undone."
+                  confirmationText="DELETE"
+                  successMessage=""
+                  redirectTo="/login?deleted=1"
+                  variant="destructive"
+                />
+              </div>
+              <p className="workspace-settings-note">For security, deletion is allowed only within 10 minutes of your latest sign-in. If your sign-in is older, sign out and sign in again before retrying.</p>
+            </Card>
 
             <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> ACCOUNT</span><span>Personal account settings are separate from workspace configuration.</span></footer>
           </div>

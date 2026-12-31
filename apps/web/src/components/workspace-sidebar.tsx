@@ -13,7 +13,7 @@ type WorkspaceUser = {
   user_metadata?: { user_name?: string | null } | null;
 };
 
-type WorkspaceSection = "overview" | "projects" | "repositories" | "connections" | "settings" | "team" | "billing" | "analytics" | "activity" | "templates";
+type WorkspaceSection = "overview" | "projects" | "repositories" | "connections" | "settings" | "team" | "billing" | "analytics" | "activity" | "templates" | "account";
 
 export function WorkspaceSidebar({ user, active, projectContext = false, projects = [] }: { user: WorkspaceUser; active: WorkspaceSection; projectContext?: boolean; projects?: { repositoryId: number; name: string; fullName: string }[] }) {
   const label = user.user_metadata?.user_name ?? user.email ?? "Signed in";
@@ -29,6 +29,7 @@ export function WorkspaceSidebar({ user, active, projectContext = false, project
     { label: "Analytics", href: "/dashboard/analytics", group: "Future releases" },
     { label: "Activity feed", href: "/dashboard/activity", group: "Future releases" },
     { label: "Templates", href: "/dashboard/templates", group: "Future releases" },
+    { label: "Account", href: "/dashboard/account", group: "Personal" },
     { label: "PHMS Documentation", href: "https://github.com/0053ishav/phms", group: "Resources" },
   ];
   const navLink = (key: WorkspaceSection, href: string, label: string, Icon: typeof LayoutDashboard, planned = false) => (
@@ -77,7 +78,13 @@ export function WorkspaceSidebar({ user, active, projectContext = false, project
           <ExternalLink className="external-nav-mark size-3" aria-hidden="true" />
         </a>
         <div className="sidebar-help"><span className="help-icon"><CircleHelp className="size-4" aria-hidden="true" /></span><span><strong>Built on PHMS</strong><small>Structured project docs</small></span></div>
-        <div className="sidebar-user"><span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span><span className="sidebar-user-info"><strong>{label}</strong><small>Personal account</small></span><form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out"><LogOut className="size-4" /></Button></form></div>
+        <div className="sidebar-user">
+          <Link className={active === "account" ? "sidebar-user-link active" : "sidebar-user-link"} href="/dashboard/account" aria-current={active === "account" ? "page" : undefined}>
+            <span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span>
+            <span className="sidebar-user-info"><strong>{label}</strong><small>Personal account</small></span>
+          </Link>
+          <form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out"><LogOut className="size-4" /></Button></form>
+        </div>
       </SidebarFooter>
     </Sidebar>
   );

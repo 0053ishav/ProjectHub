@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
 
 type Theme = "dark" | "light";
 
@@ -21,16 +22,19 @@ export function ThemeToggle() {
     window.localStorage.setItem("project-hub-theme", next);
   }
 
+  const label = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+
   return (
-    <button
+    <Button
+      variant="outline"
+      size="sm"
       className="theme-toggle"
-      type="button"
       onClick={toggleTheme}
-      aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-      title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      aria-label={label}
+      title={label}
     >
       <span className="theme-toggle-icon" aria-hidden="true">{theme === "dark" ? "☼" : "☾"}</span>
       <span className="theme-toggle-label">{theme === "dark" ? "Light" : "Dark"}</span>
-    </button>
+    </Button>
   );
 }

@@ -115,24 +115,66 @@ function Status({ value }: { value: string }) {
 
 export function RoadmapView({ data }: { data: { phases: Phase[] } }) {
   const phases = data.phases ?? [];
-  return <div className="roadmap-list">{phases.map((phase, index) => <article className="roadmap-phase" key={phase.id}>
-    <div className="roadmap-rail"><span>{String(index + 1).padStart(2, "0")}</span><i/></div>
-    <Card className="roadmap-card"><div className="roadmap-card-top"><div><span className="phase-id">{phase.id}</span><h3>{phase.title}</h3></div><Status value={phase.status}/></div>
-      {phase.description ? <p>{phase.description}</p> : null}
-      {phase.start_date || phase.target_date ? <div className="phase-dates">{phase.start_date ? "Starts " + phase.start_date : ""}{phase.start_date && phase.target_date ? " · " : ""}{phase.target_date ? "Target " + phase.target_date : ""}</div> : null}
-      {phase.outcomes?.length ? <ul className="phase-outcomes">{phase.outcomes.map((outcome, i) => <li key={i}>{outcome}</li>)}</ul> : null}
-    </Card>
-  </Card>)}</div>;
+  return (
+    <div className="roadmap-list">
+      {phases.map((phase, index) => (
+        <article className="roadmap-phase" key={phase.id}>
+          <div className="roadmap-rail"><span>{String(index + 1).padStart(2, "0")}</span><i /></div>
+          <Card className="roadmap-card">
+            <div className="roadmap-card-top">
+              <div><span className="phase-id">{phase.id}</span><h3>{phase.title}</h3></div>
+              <Status value={phase.status} />
+            </div>
+            {phase.description ? <p>{phase.description}</p> : null}
+            {phase.start_date || phase.target_date ? (
+              <div className="phase-dates">
+                {phase.start_date ? "Starts " + phase.start_date : ""}
+                {phase.start_date && phase.target_date ? " · " : ""}
+                {phase.target_date ? "Target " + phase.target_date : ""}
+              </div>
+            ) : null}
+            {phase.outcomes?.length ? (
+              <ul className="phase-outcomes">{phase.outcomes.map((outcome, i) => <li key={i}>{outcome}</li>)}</ul>
+            ) : null}
+          </Card>
+        </article>
+      ))}
+    </div>
+  );
 }
 
 export function MilestonesView({ data }: { data: { milestones: Milestone[] } }) {
   const milestones = data.milestones ?? [];
-  return <div className="milestone-list">{milestones.map((milestone) => <Card className="milestone-card" key={milestone.id}>
-    <div className="milestone-heading"><div><span className="phase-id">{milestone.id}</span><h3>{milestone.title}</h3></div><Status value={milestone.status}/></div>
-    {milestone.goal ? <p className="milestone-goal">{milestone.goal}</p> : null}
-    {milestone.description ? <p>{milestone.description}</p> : null}
-    {milestone.target_date ? <div className="phase-dates">Target {milestone.target_date}</div> : null}
-    {milestone.deliverables?.length ? <div className="milestone-subsection"><h4>Deliverables</h4><ul>{milestone.deliverables.map((item, i) => <li key={i}>{item}</li>)}</ul></div> : null}
-    {milestone.exit_criteria?.length ? <div className="milestone-subsection"><h4>Exit criteria</h4><ul className="criteria-list">{milestone.exit_criteria.map((item) => <li key={item.id}><span className={"criteria-mark criteria-" + item.status}>{item.status === "met" ? "✓" : item.status === "not_met" ? "!" : "·"}</span><span>{item.description}</span><Status value={item.status}/></li>)}</ul></div> : null}
-  </article>)}</div>;
+  return (
+    <div className="milestone-list">
+      {milestones.map((milestone) => (
+        <Card className="milestone-card" key={milestone.id}>
+          <div className="milestone-heading">
+            <div><span className="phase-id">{milestone.id}</span><h3>{milestone.title}</h3></div>
+            <Status value={milestone.status} />
+          </div>
+          {milestone.goal ? <p className="milestone-goal">{milestone.goal}</p> : null}
+          {milestone.description ? <p>{milestone.description}</p> : null}
+          {milestone.target_date ? <div className="phase-dates">Target {milestone.target_date}</div> : null}
+          {milestone.deliverables?.length ? (
+            <div className="milestone-subsection"><h4>Deliverables</h4><ul>{milestone.deliverables.map((item, i) => <li key={i}>{item}</li>)}</ul></div>
+          ) : null}
+          {milestone.exit_criteria?.length ? (
+            <div className="milestone-subsection">
+              <h4>Exit criteria</h4>
+              <ul className="criteria-list">
+                {milestone.exit_criteria.map((item) => (
+                  <li key={item.id}>
+                    <span className={"criteria-mark criteria-" + item.status}>{item.status === "met" ? "✓" : item.status === "not_met" ? "!" : "·"}</span>
+                    <span>{item.description}</span>
+                    <Status value={item.status} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </Card>
+      ))}
+    </div>
+  );
 }

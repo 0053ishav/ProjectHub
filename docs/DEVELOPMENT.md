@@ -46,7 +46,7 @@ pnpm --version
 | `pnpm typecheck` | Run package typecheck tasks |
 | `pnpm test` | Run package test tasks |
 
-A command may have no package tasks to execute while the workspace is still a foundation. Add a task to a package when that package is introduced; do not add fake placeholder scripts merely to make the command appear active.
+Workspace checks currently cover `@project-hub/core`, `@project-hub/phms`, and `@project-hub/github`. Run an individual package with `pnpm --filter @project-hub/<name> test` or `pnpm --filter @project-hub/<name> typecheck`.
 
 ## Adding a workspace package
 
@@ -73,8 +73,16 @@ PHMS 0.1 is mandatory for maintained project documentation:
 
 Do not invent a new metadata format or bypass PHMS for convenience.
 
+## Core adapter boundaries
+
+- Keep the PHMS schema snapshots aligned with the pinned PHMS 0.1.0 release. The PHMS package tests against the published sample-project fixtures.
+- The GitHub adapter receives a short-lived installation token from its caller; it does not issue, persist, or expose credentials.
+- Resolve a branch once, then read the manifest and every registered document at that immutable commit SHA.
+- Verify Git tree entries before reading file contents. Reject symbolic links, non-regular files, truncated trees, unsafe paths, oversized files, and invalid UTF-8.
+- Keep GitHub transport separate from PHMS parsing. Compose the two through `discoverProject` in `@project-hub/core`.
+
 ## CI expectations
 
 Pull requests targeting `main` and pushes to `main` run a frozen-lockfile dependency installation and PHMS validation. The PHMS check uses the published reusable validator at the pinned `v0.1.0` tag.
 
-As packages are added, CI should run their real build, typecheck, and test tasks. Required branch protection should depend on one stable aggregate check, not individual component jobs.
+CI runs tests and syntax checks for the core, PHMS, and GitHub packages, plus the published PHMS documentation validator. Required branch protection should depend on one stable aggregate check, not individual component jobs.

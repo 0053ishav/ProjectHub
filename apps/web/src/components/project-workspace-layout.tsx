@@ -59,7 +59,7 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
                 </Link>
               ))}
             </nav>
-            <Link href={base + "/docs"} className={"project-nav-link project-document-entry" + (activeSection === ("docs" as Section) ? " active" : "")}>
+            <Link href={base + "/docs"} className="project-nav-link project-document-entry">
               <FileText aria-hidden="true" /><span>Documentation</span><span className="project-document-count">{documents.length}</span><ChevronRight className="project-document-arrow" aria-hidden="true" />
             </Link>
             <div className="project-nav-label project-activity-label">PROJECT RESOURCES</div>

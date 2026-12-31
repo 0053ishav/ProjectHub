@@ -1,6 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Card } from "@/components/ui/card";
 
 type Repository = {
   id: number;
@@ -88,7 +91,7 @@ export function RepositoryPicker({ installationId }: { installationId: number })
   if (error && repositories.length === 0) return <p className="notice error">{error}</p>;
 
   return (
-    <section className="panel">
+    <Card className="panel">
       <div className="panel-heading">
         <div>
           <h2>Choose repositories</h2>
@@ -103,7 +106,7 @@ export function RepositoryPicker({ installationId }: { installationId: number })
       ) : (
         <>
           <div className="repo-toolbar">
-            <button className="text-button" onClick={() => setSelected(allSelected ? new Set() : new Set(repositories.map((item) => item.id)))}>
+            <Button variant="ghost" size="sm" className="text-button" onClick={() => setSelected(allSelected ? new Set() : new Set(repositories.map((item) => item.id)))}>
               {allSelected ? "Clear selection" : "Select all"}
             </button>
             <span className="muted small">{repositories.length} accessible</span>
@@ -111,7 +114,7 @@ export function RepositoryPicker({ installationId }: { installationId: number })
           <div className="repo-list">
             {visibleRepositories.map((repository) => (
               <label className="repo-row" key={repository.id}>
-                <input type="checkbox" checked={selected.has(repository.id)} onChange={() => toggle(repository.id)} />
+                <Checkbox checked={selected.has(repository.id)} onChange={() => toggle(repository.id)} aria-label={"Select " + repository.fullName} />
                 <span className="repo-symbol" aria-hidden="true">⌘</span>
                 <span className="repo-details">
                   <strong>{repository.fullName}</strong>
@@ -123,7 +126,7 @@ export function RepositoryPicker({ installationId }: { installationId: number })
           </div>
           <div className="panel-footer">
             <span className="muted small">Project Hub requests read-only repository access.</span>
-            <button className="button button-primary" onClick={save} disabled={saving}>
+            <Button className="button button-primary" onClick={save} disabled={saving}>
               {saving ? "Saving…" : "Save selection"}
             </button>
           </div>

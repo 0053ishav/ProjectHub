@@ -2534,3 +2534,132 @@ body {
 .snapshot-refresh-control{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .snapshot-refresh-control>span{font-size:9px}
 @media(max-width:760px){.repository-bulk-list{grid-template-columns:1fr}.snapshot-heading-actions{justify-content:flex-start}.repository-bulk-heading,.repository-bulk-footer{align-items:flex-start}}
+
+/* Active account sessions: keep labels, metadata, and actions clearly separated. */
+.account-sessions {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  width: 100%;
+}
+.account-sessions-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+.account-sessions-heading > div {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.account-sessions-heading > div > strong {
+  display: block;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.account-sessions-heading > div > small {
+  display: block;
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
+}
+.account-sessions-heading > button {
+  flex: 0 0 auto;
+  gap: 7px;
+}
+.account-session-list {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.account-session-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.account-session-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted-strong);
+}
+.account-session-icon svg {
+  width: 17px;
+  height: 17px;
+}
+.account-session-copy {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.account-session-copy > strong {
+  display: block;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.account-session-copy > small {
+  display: block;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.account-session-current {
+  justify-self: end;
+  padding: 4px 7px;
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--line));
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.account-session-row > button {
+  justify-self: end;
+  gap: 6px;
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .account-sessions-heading {
+    align-items: flex-start;
+  }
+  .account-sessions-heading > div > small {
+    max-width: none;
+  }
+  .account-session-row {
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 9px;
+    padding: 10px;
+  }
+  .account-session-icon {
+    width: 30px;
+    height: 30px;
+  }
+  .account-session-current,
+  .account-session-row > button {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

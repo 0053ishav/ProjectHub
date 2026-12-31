@@ -74,7 +74,7 @@ export default async function ProjectPage({ params }: Props) {
         <div className="sidebar-label">WORKSPACE</div>
         <nav className="sidebar-nav" aria-label="Main workspace navigation">
           <Link className="sidebar-link" href="/dashboard"><span className="nav-icon">▦</span>Overview</Link>
-          <Link className="sidebar-link" href="/dashboard#projects"><span className="nav-icon">◇</span>Projects</Link>
+          <Link className="sidebar-link active" href="/dashboard#projects"><span className="nav-icon">◇</span>Projects</Link>
           <Link className="sidebar-link" href="/dashboard#connections"><span className="nav-icon">⌘</span>Connections</Link>
         </nav>
         <div className="sidebar-bottom">
@@ -83,7 +83,7 @@ export default async function ProjectPage({ params }: Props) {
         </div>
       </aside>
       <aside className="project-sidebar">
-        <Link href="/dashboard" className="project-sidebar-brand">← <span>Workspace</span></Link>
+        <Link href="/dashboard#projects" className="project-sidebar-brand">← <span>All projects</span></Link>
         <div className="project-sidebar-repo"><span className="project-repo-icon">⌘</span><div><strong>{snapshot?.project.name ?? repository.full_name.split("/").at(-1)}</strong><small>{repository.full_name}</small></div></div>
         <div className="project-nav-label">PROJECT</div>
         <nav className="project-nav" aria-label="Project navigation">

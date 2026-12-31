@@ -114,7 +114,7 @@ export function RepositoryPicker({ installationId }: { installationId: number })
           <div className="repo-list">
             {visibleRepositories.map((repository) => (
               <label className="repo-row" key={repository.id}>
-                <Checkbox checked={selected.has(repository.id)} onChange={() => toggle(repository.id)} aria-label={"Select " + repository.fullName} />
+                <Checkbox checked={selected.has(repository.id)} onCheckedChange={() => toggle(repository.id)} aria-label={"Select " + repository.fullName} />
                 <span className="repo-symbol" aria-hidden="true">⌘</span>
                 <span className="repo-details">
                   <strong>{repository.fullName}</strong>

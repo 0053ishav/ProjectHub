@@ -139,14 +139,18 @@ export default async function DashboardPage({ searchParams }: Props) {
     { key: "planned", label: "Planned", count: countStatuses(allMilestones, "planned") },
     { key: "blocked", label: "Blocked", count: countStatuses(allMilestones, "blocked") },
   ];
-  const upcomingMilestones = projects.flatMap((project) => project.milestones
-    .filter((milestone) => milestone.target_date && milestone.status !== "completed" && milestone.status !== "blocked")
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const datedMilestones = projects.flatMap((project) => project.milestones
+    .filter((milestone) => milestone.target_date && milestone.status !== "completed")
     .map((milestone) => ({ ...milestone, projectName: project.name, href: "/dashboard/projects/" + project.repository.repository_id + "/milestones" })))
-    .sort((a, b) => (a.target_date ?? "").localeCompare(b.target_date ?? ""))
-    .slice(0, 5);
+    .filter((milestone) => !Number.isNaN(new Date((milestone.target_date ?? "") + "T00:00:00").valueOf()))
+    .sort((a, b) => (a.target_date ?? "").localeCompare(b.target_date ?? ""));
+  const overdueMilestones = datedMilestones.filter((milestone) => new Date((milestone.target_date ?? "") + "T00:00:00") < today);
+  const upcomingMilestones = datedMilestones.filter((milestone) => new Date((milestone.target_date ?? "") + "T00:00:00") >= today).slice(0, 6);
   const latestSnapshots = projects.filter((project) => project.record)
     .sort((a, b) => new Date(b.record?.fetched_at ?? 0).valueOf() - new Date(a.record?.fetched_at ?? 0).valueOf())
-    .slice(0, 5);
+    .slice(0, 8);
   const registeredDocuments = projects.reduce((total, project) => total + project.documents, 0);
   const activeProjects = projects.filter((project) => project.status === "active" || project.status === "in_progress").length;
   const dataLoadFailed = Boolean(installationError || repositoryError);
@@ -196,17 +200,29 @@ export default async function DashboardPage({ searchParams }: Props) {
               </div>
             </section>
 
-            <div className="workspace-overview-bottom-grid">
+            <div className="workspace-overview-bottom-grid workspace-overview-command-grid">
               <section className="workspace-overview-section workspace-overview-panel">
-                <div className="dashboard-section-heading"><div><div className="section-kicker">UP NEXT</div><h2>Upcoming milestones</h2><p>Only milestones with an explicit target date are shown.</p></div></div>
-                {upcomingMilestones.length ? <div className="workspace-overview-list">{upcomingMilestones.map((milestone) => <Link href={milestone.href} key={(milestone.id ?? milestone.title ?? "") + milestone.projectName} className="workspace-overview-list-row"><span className="workspace-overview-date">{dateLabel(milestone.target_date ?? "")}</span><span className="workspace-overview-list-copy"><strong>{milestone.title ?? milestone.id ?? "Untitled milestone"}</strong><small>{milestone.projectName}</small></span><span className={"project-inline-status " + (milestone.status ?? "planned")}>{(milestone.status ?? "unknown").replaceAll("_", " ")}</span></Link>)}</div> : <div className="workspace-overview-empty">No upcoming milestones with target dates are recorded.</div>}
+                <div className="dashboard-section-heading"><div><div className="section-kicker">DELIVERY SCHEDULE</div><h2>Milestone timeline</h2><p>Explicit PHMS target dates across your projects.</p></div><Link className="workspace-section-link" href="/dashboard/projects">All projects ↗</Link></div>
+                {overdueMilestones.length ? <div className="workspace-timeline-group"><div className="workspace-timeline-label overdue">Overdue <span>{overdueMilestones.length}</span></div><div className="workspace-overview-list">{overdueMilestones.slice(0, 4).map((milestone) => <Link href={milestone.href} key={(milestone.id ?? milestone.title ?? "") + milestone.projectName} className="workspace-overview-list-row"><span className="workspace-overview-date overdue-date">{dateLabel(milestone.target_date ?? "")}</span><span className="workspace-overview-list-copy"><strong>{milestone.title ?? milestone.id ?? "Untitled milestone"}</strong><small>{milestone.projectName}</small></span><span className={"project-inline-status " + (milestone.status ?? "planned")}>{(milestone.status ?? "unknown").replaceAll("_", " ")}</span></Link>)}</div></div> : null}
+                {upcomingMilestones.length ? <div className="workspace-timeline-group"><div className="workspace-timeline-label">Upcoming <span>{upcomingMilestones.length}</span></div><div className="workspace-overview-list">{upcomingMilestones.map((milestone) => <Link href={milestone.href} key={(milestone.id ?? milestone.title ?? "") + milestone.projectName} className="workspace-overview-list-row"><span className="workspace-overview-date">{dateLabel(milestone.target_date ?? "")}</span><span className="workspace-overview-list-copy"><strong>{milestone.title ?? milestone.id ?? "Untitled milestone"}</strong><small>{milestone.projectName}</small></span><span className={"project-inline-status " + (milestone.status ?? "planned")}>{(milestone.status ?? "unknown").replaceAll("_", " ")}</span></Link>)}</div></div> : null}
+                {!overdueMilestones.length && !upcomingMilestones.length ? <div className="workspace-overview-empty">No outstanding milestones with valid target dates are recorded.</div> : null}
               </section>
               <section className="workspace-overview-section workspace-overview-panel">
-                <div className="dashboard-section-heading"><div><div className="section-kicker">SNAPSHOT PROVENANCE</div><h2>Latest snapshots</h2><p>Most recently fetched project snapshots.</p></div></div>
-                {latestSnapshots.length ? <div className="workspace-overview-list">{latestSnapshots.map((project) => <Link href={"/dashboard/projects/" + project.repository.repository_id + "/activity"} key={project.repository.repository_id} className="workspace-overview-list-row"><span className="workspace-snapshot-icon">↻</span><span className="workspace-overview-list-copy"><strong>{project.name}</strong><small>{project.record?.commit_sha.slice(0, 7)} · {project.repository.default_branch}</small></span><span className="workspace-snapshot-date">{dateLabel(project.record?.fetched_at ?? "")}</span></Link>)}</div> : <div className="workspace-overview-empty">No successful project snapshots yet.</div>}
-                <p className="workspace-overview-note">Snapshot refreshes are shown here; this is not a Git commit or document activity feed.</p>
+                <div className="dashboard-section-heading"><div><div className="section-kicker">PROJECT ACTIVITY</div><h2>Recent snapshot activity</h2><p>Latest successful reads from connected repositories.</p></div></div>
+                {latestSnapshots.length ? <div className="workspace-overview-list workspace-activity-list">{latestSnapshots.map((project) => <Link href={"/dashboard/projects/" + project.repository.repository_id + "/activity"} key={project.repository.repository_id} className="workspace-overview-list-row"><span className="workspace-snapshot-icon">↻</span><span className="workspace-overview-list-copy"><strong>{project.name}</strong><small>Snapshot refreshed · {project.repository.default_branch} · {project.record?.commit_sha.slice(0, 7)}</small></span><span className="workspace-snapshot-date">{project.record?.fetched_at ? new Date(project.record.fetched_at).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "Unknown"}</span></Link>)}</div> : <div className="workspace-overview-empty">No successful snapshot activity yet.</div>}
+                <p className="workspace-overview-note">This feed reports Project Hub snapshot reads only. It does not imply Git commits or individual document edits.</p>
               </section>
             </div>
+
+            <section className="workspace-overview-section workspace-quick-actions">
+              <div className="dashboard-section-heading"><div><div className="section-kicker">SHORTCUTS</div><h2>Quick actions</h2><p>Jump straight into common workspace workflows.</p></div></div>
+              <div className="workspace-quick-action-grid">
+                <Link href="/dashboard/projects" className="workspace-quick-action"><span className="workspace-quick-action-icon">◈</span><span><strong>Browse projects</strong><small>Open your project portfolio</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
+                <Link href="/dashboard/repositories" className="workspace-quick-action"><span className="workspace-quick-action-icon">⌘</span><span><strong>Manage repositories</strong><small>Choose connected repositories</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
+                <Link href="/dashboard/connections" className="workspace-quick-action"><span className="workspace-quick-action-icon">⇄</span><span><strong>GitHub connections</strong><small>Review installation access</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
+                <Link href="/api/github/install" className="workspace-quick-action"><span className="workspace-quick-action-icon">＋</span><span><strong>Connect GitHub</strong><small>Add another GitHub account</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
+              </div>
+            </section>
 
             <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> POWERED BY PHMS</span><span>Repositories remain the source of truth.</span></footer>
           </div>

@@ -164,7 +164,7 @@ The following capabilities are intentionally deferred until the product has the 
 - **Activity:** a genuine event feed for relevant GitHub and Project Hub events. Snapshot refresh timestamps are provenance metadata, not an activity feed.
 - **Templates:** reusable project/document templates with a defined creation and application workflow. Defer until that workflow exists.
 
-These capabilities must not appear as active navigation destinations until their corresponding features are implemented.
+These capabilities may appear as clearly labeled planned destinations that explain intended scope and prerequisites, but must not expose non-functional controls or imply that the capabilities are available.
 
 ## Success measures
 

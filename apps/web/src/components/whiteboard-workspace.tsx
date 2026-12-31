@@ -14,7 +14,7 @@ type Project = { repository_id: number; full_name: string };
 const emptyScene: Scene = { elements: [], appState: { viewBackgroundColor: "#ffffff" } };
 const colors = ["#20242b", "#2563eb", "#16a34a", "#e87928", "#dc4776"];
 
-export function WhiteboardWorkspace({ initialBoards, projects }: { initialBoards: Board[]; projects: Project[] }) {
+export function WhiteboardWorkspace({ initialBoards, projects, user }: { initialBoards: Board[]; projects: Project[]; user?: { email?: string | null; user_metadata?: { full_name?: string | null; name?: string | null; user_name?: string | null } | null } }) {
   const [boards, setBoards] = useState(initialBoards);
   const [activeId, setActiveId] = useState(initialBoards[0]?.id ?? "");
   const [tool, setTool] = useState<Element["type"] | "select">("draw");
@@ -25,10 +25,13 @@ export function WhiteboardWorkspace({ initialBoards, projects }: { initialBoards
   const [saveState, setSaveState] = useState("Saved");
   const [error, setError] = useState("");
   const [draft, setDraft] = useState<Element | null>(null);
+  const [selectedId, setSelectedId] = useState("");
+  const [dragOrigin, setDragOrigin] = useState<{ id: string; x: number; y: number; originX: number; originY: number } | null>(null);
   const svgRef = useRef<SVGSVGElement>(null);
   const active = boards.find((board) => board.id === activeId) ?? null;
 
   useEffect(() => {
+    setSelectedId(""); setDragOrigin(null);
     if (!active) { setScene(emptyScene); setTitle(""); setRepositoryId(""); return; }
     setScene(active.scene ?? emptyScene); setTitle(active.title); setRepositoryId(active.repository_id?.toString() ?? ""); setSaveState("Saved");
   }, [activeId]);
@@ -66,9 +69,21 @@ export function WhiteboardWorkspace({ initialBoards, projects }: { initialBoards
     return [(event.clientX - bounds.left) * 1200 / bounds.width, (event.clientY - bounds.top) * 720 / bounds.height] as [number, number];
   }
   function start(event: PointerEvent<SVGSVGElement>) {
-    if (!active || tool === "select") return;
+    if (!active) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const [x, y] = point(event);
+    if (tool === "select") {
+      const found = [...scene.elements].reverse().find((element) => {
+        const left = Math.min(element.x, element.x + element.w) - 8;
+        const top = Math.min(element.y, element.y + element.h) - 8;
+        const right = Math.max(element.x, element.x + element.w) + 8;
+        const bottom = Math.max(element.y, element.y + element.h) + 8;
+        return element.type === "draw" ? (element.points ?? []).some(([px, py]) => Math.hypot(px - x, py - y) < 14) : x >= left && x <= right && y >= top && y <= bottom;
+      });
+      setSelectedId(found?.id ?? "");
+      if (found) setDragOrigin({ id: found.id, x, y, originX: found.x, originY: found.y });
+      return;
+    }
     if (tool === "text") {
       const value = window.prompt("Text for this object");
       if (value) setScene((current) => ({ ...current, elements: [...current.elements, { id: crypto.randomUUID(), type: "text", x, y, w: 0, h: 0, text: value }] }));
@@ -77,16 +92,34 @@ export function WhiteboardWorkspace({ initialBoards, projects }: { initialBoards
     setDraft({ id: crypto.randomUUID(), stroke: color, type: tool, x, y, w: 0, h: 0, points: tool === "draw" ? [[x, y]] : undefined });
   }
   function move(event: PointerEvent<SVGSVGElement>) {
-    if (!draft) return;
     const [x, y] = point(event);
+    if (dragOrigin) {
+      const dx = x - dragOrigin.x, dy = y - dragOrigin.y;
+      setScene((current) => ({ ...current, elements: current.elements.map((element) => element.id !== dragOrigin.id ? element : { ...element, x: dragOrigin.originX + dx, y: dragOrigin.originY + dy, points: element.points?.map(([px, py]) => [px + dx, py + dy] as [number, number]) }) }));
+      return;
+    }
+    if (!draft) return;
     setDraft((current) => current ? current.type === "draw"
       ? { ...current, points: [...(current.points ?? []), [x, y]] }
       : { ...current, w: x - current.x, h: y - current.y } : null);
   }
   function finish() {
+    setDragOrigin(null);
     if (!draft) return;
     setScene((current) => ({ ...current, elements: [...current.elements, draft] })); setDraft(null);
   }
+  useEffect(() => {
+    if (!selectedId) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Delete" && event.key !== "Backspace") return;
+      const target = event.target as HTMLElement | null;
+      if (target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable) return;
+      setScene((current) => ({ ...current, elements: current.elements.filter((element) => element.id !== selectedId) }));
+      setSelectedId("");
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedId]);
   function exportScene(format: "excalidraw" | "svg" | "png") {
     if (!active) return;
     const markup = svgRef.current?.outerHTML ?? "";
@@ -122,13 +155,13 @@ export function WhiteboardWorkspace({ initialBoards, projects }: { initialBoards
     return <polyline key={key} points={(element.points ?? []).map(([px,py]) => px+","+py).join(" ")} fill="none" stroke={element.stroke ?? color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"/>;
   };
 
-  return <SidebarProvider><main className="workspace-shell"><WorkspaceSidebar user={{}} active="whiteboard"/><section className="workspace-main"><header className="workspace-topbar"><SidebarTrigger/><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>Whiteboard</strong></div><ThemeToggle/></header>
+  return <SidebarProvider><main className="workspace-shell"><WorkspaceSidebar user={user ?? {}} active="whiteboard" projects={projects.map((project) => ({ repositoryId: project.repository_id, name: project.full_name, fullName: project.full_name }))}/><section className="workspace-main"><header className="workspace-topbar"><SidebarTrigger/><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>Whiteboard</strong></div><ThemeToggle/></header>
     <div className="whiteboard-page"><header className="whiteboard-heading"><div><span className="eyebrow">VISUAL THINKING SPACE</span><h1>Whiteboard</h1><p>Sketch flows, map ideas and connect concepts. Boards are private to your account.</p></div><button className="button button-primary" onClick={() => createBoard()}><FilePlus2 size={15}/> New board</button></header>
       <div className="whiteboard-layout"><aside className="whiteboard-list"><strong>Your boards</strong>{boards.map((board) => <button key={board.id} onClick={() => setActiveId(board.id)} className={"whiteboard-list-item"+(activeId===board.id?" active":"")}><span>{board.title}</span><small>{board.repository_id ? projects.find((p)=>p.repository_id===board.repository_id)?.full_name ?? "Project linked" : "Workspace board"}</small></button>)}{!boards.length?<p>No boards yet.</p>:null}</aside>
       <section className="whiteboard-editor">{active ? <>
         <div className="whiteboard-editor-heading"><input aria-label="Board title" value={title} onChange={(e)=>setTitle(e.target.value)}/><div><span>{saveState}</span><select aria-label="Link to project" value={repositoryId} onChange={(e)=>setRepositoryId(e.target.value)}><option value="">Workspace board</option>{projects.map((p)=><option key={p.repository_id} value={p.repository_id}>{p.full_name}</option>)}</select><button className="icon-button" title="Duplicate board" onClick={()=>createBoard(active)}><Copy size={15}/></button><button className="icon-button danger" title="Delete board" onClick={deleteBoard}><Trash2 size={15}/></button><div className="whiteboard-export"><button className="icon-button" title="Export" onClick={()=>exportScene("excalidraw")}><ArrowDownToLine size={15}/></button><div><button onClick={()=>exportScene("png")}>PNG</button><button onClick={()=>exportScene("svg")}>SVG</button><button onClick={()=>exportScene("excalidraw")}>.excalidraw</button></div></div></div></div>
         <div className="whiteboard-tools">{tools.map(({id,label,Icon})=><button key={id} title={label} aria-pressed={tool===id} className={tool===id?"active":""} onClick={()=>setTool(id)}><Icon size={16}/><span>{label}</span></button>)}<span className="whiteboard-tool-divider"/>{colors.map((value)=><button key={value} aria-label={"Color "+value} aria-pressed={color===value} className={"whiteboard-color"+(color===value?" active":"")} style={{background:value}} onClick={()=>setColor(value)}/>)}</div>
-        <div className="whiteboard-canvas-wrap"><svg ref={svgRef} className="whiteboard-canvas" viewBox="0 0 1200 720" role="img" aria-label="Whiteboard drawing canvas" onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish}><defs><pattern id="board-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#9aa2ad" opacity=".3"/></pattern></defs><rect width="1200" height="720" fill="#fff"/><rect width="1200" height="720" fill="url(#board-grid)"/>{scene.elements.map((element)=>renderElement(element,element.id))}{draft?renderElement(draft,"draft"):null}</svg></div>
+        <div className="whiteboard-canvas-wrap"><svg ref={svgRef} className="whiteboard-canvas" viewBox="0 0 1200 720" role="img" aria-label="Whiteboard drawing canvas" onPointerDown={start} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish}><defs><pattern id="board-grid" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="1" fill="#9aa2ad" opacity=".3"/></pattern></defs><rect width="1200" height="720" fill="#fff"/><rect width="1200" height="720" fill="url(#board-grid)"/>{scene.elements.map((element)=>renderElement(element,element.id))}{scene.elements.filter((element)=>element.id===selectedId).map((element)=><rect key="selection" x={Math.min(element.x,element.x+element.w)-7} y={Math.min(element.y,element.y+element.h)-7} width={Math.max(14,Math.abs(element.w)+14)} height={Math.max(14,Math.abs(element.h)+14)} fill="none" stroke="#2563eb" strokeDasharray="6 4" strokeWidth="1.5" pointerEvents="none"/>)}{draft?renderElement(draft,"draft"):null}</svg></div>
         <div className="whiteboard-footer"><span>Autosaves as you work</span><span>{scene.elements.length} objects · {tool==="draw"?"Freehand selected":tool+" selected"}</span></div>
       </> : <div className="notes-empty-state"><FilePlus2 size={25}/><strong>Create a board to start sketching</strong><span>Draw, add shapes, arrows and text. Export your work at any time.</span><button className="button button-primary" onClick={()=>createBoard()}>Create board</button></div>}</section></div>{error?<p className="notes-error">{error}</p>:null}</div>
   </section></main></SidebarProvider>;

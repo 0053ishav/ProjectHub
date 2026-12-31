@@ -115,5 +115,5 @@ export function NotesWorkspace(props: Props) {
   );
 
   if (scope === "project" && props.repository) return <ProjectWorkspaceLayout repository={props.repository} snapshot={props.snapshot ?? null} projects={props.projects ?? []} userLabel={props.userLabel ?? "Signed in"} email={props.email ?? undefined} activeSection="notes">{editor}</ProjectWorkspaceLayout>;
-  return <SidebarProvider><main className="workspace-shell"><WorkspaceSidebar user={{ email: props.email, user_metadata: { full_name: props.userLabel } }} active="notes"/><section className="workspace-main"><header className="workspace-topbar"><SidebarTrigger/><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>Notes</strong></div><ThemeToggle/></header><div className="workspace-content">{editor}</div></section></main></SidebarProvider>;
+  return <SidebarProvider><main className="workspace-shell"><WorkspaceSidebar user={{ email: props.email, user_metadata: { full_name: props.userLabel } }} active="notes" projects={props.projects ?? []}/><section className="workspace-main"><header className="workspace-topbar"><SidebarTrigger/><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>Notes</strong></div><ThemeToggle/></header><div className="workspace-content">{editor}</div></section></main></SidebarProvider>;
 }

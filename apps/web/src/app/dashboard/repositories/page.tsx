@@ -8,7 +8,8 @@ import { ProjectSwitcher } from "@/components/project-switcher";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { RepositoryPicker } from "@/components/repository-picker";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ExternalLink, FolderGit2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, FolderGit2 } from "lucide-react";
+import { DestructiveAction } from "@/components/destructive-action";
 
 type Props = { searchParams: Promise<{ installationId?: string }> };
 
@@ -53,7 +54,7 @@ export default async function RepositoriesPage({ searchParams }: Props) {
             <div className="workspace-content">
               <div className="dashboard-intro">
                 <div><div className="eyebrow">SOURCE REPOSITORIES</div><h1>Repositories</h1><p>Manage which GitHub repositories are included in your workspace.</p></div>
-                <Button asChild variant="secondary" size="sm"><Link href="/dashboard/connections">Manage connections <ExternalLink aria-hidden="true" className="size-3" /></Link></Button>
+                <Button asChild variant="secondary" size="sm"><Link href="/dashboard/connections">Manage connections <ArrowRight aria-hidden="true" className="size-3" /></Link></Button>
               </div>
               <section className="dashboard-section">
                 <div className="dashboard-section-heading"><div><div className="section-kicker">SELECTED SOURCES</div><h2>{selected?.length ?? 0} repositories</h2><p>Each repository remains the source of truth for its project documents.</p></div></div>

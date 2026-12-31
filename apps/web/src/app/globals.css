@@ -560,3 +560,81 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
     grid-template-columns: minmax(0, 1fr) !important;
   }
 }
+
+
+/* Sidebar motion and trigger placement */
+.workspace-shell,
+.project-workspace {
+  transition: grid-template-columns 240ms cubic-bezier(.2,.8,.2,1);
+}
+.shadcn-sidebar {
+  transition:
+    width 240ms cubic-bezier(.2,.8,.2,1),
+    min-width 240ms cubic-bezier(.2,.8,.2,1),
+    padding 240ms cubic-bezier(.2,.8,.2,1),
+    transform 240ms cubic-bezier(.2,.8,.2,1);
+  will-change: width, transform;
+}
+.workspace-topbar,
+.project-workspace-topbar {
+  justify-content: flex-start;
+  gap: 10px;
+  padding-left: 10px;
+}
+.sidebar-trigger {
+  flex: 0 0 32px;
+  margin: 0;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+.sidebar-trigger:active {
+  transform: scale(.94);
+}
+.workspace-shell:has(.workspace-sidebar[data-icon-collapsed="true"]) {
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+.workspace-shell:has(.workspace-sidebar[data-icon-collapsed="false"]) {
+  grid-template-columns: 250px minmax(0, 1fr);
+}
+.project-workspace:has(.project-sidebar[data-icon-collapsed="true"]) {
+  grid-template-columns: 64px minmax(0, 1fr);
+}
+.project-workspace:has(.project-sidebar[data-icon-collapsed="false"]) {
+  grid-template-columns: 250px minmax(0, 1fr);
+}
+.workspace-sidebar .shadcn-sidebar-header,
+.workspace-sidebar .shadcn-sidebar-content,
+.workspace-sidebar .shadcn-sidebar-footer,
+.project-sidebar > * {
+  transition: opacity 160ms ease, transform 200ms ease;
+}
+.workspace-sidebar[data-icon-collapsed="true"] .shadcn-sidebar-header,
+.workspace-sidebar[data-icon-collapsed="true"] .shadcn-sidebar-content,
+.workspace-sidebar[data-icon-collapsed="true"] .shadcn-sidebar-footer,
+.project-sidebar[data-icon-collapsed="true"] > * {
+  transition: opacity 100ms ease, transform 180ms ease;
+}
+@media (max-width: 760px) {
+  .workspace-shell,
+  .project-workspace {
+    transition: none;
+  }
+  .workspace-topbar,
+  .project-workspace-topbar {
+    justify-content: flex-start;
+    padding-left: 12px;
+  }
+  .shadcn-sidebar[data-mobile="true"] {
+    transition: transform 260ms cubic-bezier(.2,.8,.2,1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workspace-shell,
+  .project-workspace,
+  .shadcn-sidebar,
+  .workspace-sidebar .shadcn-sidebar-header,
+  .workspace-sidebar .shadcn-sidebar-content,
+  .workspace-sidebar .shadcn-sidebar-footer,
+  .project-sidebar > * {
+    transition: none !important;
+  }
+}

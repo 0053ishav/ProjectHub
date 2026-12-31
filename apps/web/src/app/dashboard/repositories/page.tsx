@@ -79,8 +79,8 @@ export default async function RepositoriesPage({ searchParams }: Props) {
                 </p>
               </div>
               <Button asChild variant="secondary" size="sm">
-                <Link href="/dashboard/connections" aria-label="Back to connections">
-                  <span aria-hidden="true">←</span> Back
+                <Link href="/dashboard/projects" aria-label="Back to projects">
+                  <span aria-hidden="true">←</span> Back to projects
                 </Link>
               </Button>
             </div>

@@ -2168,3 +2168,6 @@ body {
   .project-timeline-item { grid-template-columns: 12px 66px minmax(0, 1fr); gap: 7px; }
   .project-timeline-item .project-inline-status { grid-column: 3; justify-self: start; }
 }
+
+.project-health-status { display: inline-flex; align-items: center; width: fit-content; margin-top: 9px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 5px; color: var(--success); background: var(--success-bg); font-size: 9px; font-weight: 600; }
+.project-health-status.needs-attention { color: var(--warning); background: var(--warning-bg); border-color: color-mix(in srgb, var(--warning) 28%, var(--line)); }

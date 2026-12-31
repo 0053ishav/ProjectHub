@@ -90,6 +90,19 @@ Pull requests targeting `main` and pushes to `main` run a frozen-lockfile depend
 CI runs tests and syntax checks for the core, PHMS, and GitHub packages, including GitHub App JWT signing, OAuth code exchange, installation token scoping, pagination, and API error classification, plus the published PHMS documentation validator. Required branch protection should depend on one stable aggregate check, not individual component jobs.
 
 
+## Web UI conventions
+
+The web application uses Geist typography, semantic light/dark theme tokens, and shared primitives in `apps/web/src/components/ui`.
+
+- Use the shared Button, ButtonLink, Input, Textarea, Select, Checkbox, Badge, Card, Separator, and Skeleton primitives before introducing one-off controls.
+- Prefer semantic component variants over page-specific color declarations.
+- Keep interactive controls accessible: use native semantics, explicit labels, visible focus states, disabled states, and reduced-motion support.
+- Keep theme-aware styling tied to the CSS custom properties in `globals.css`; do not hardcode theme colors in component markup.
+- Use the `data-slot` attributes as stable component styling and inspection hooks.
+- Keep application-specific layout styles in the page or feature stylesheet sections; shared primitive styles belong in the shared UI section of `globals.css`.
+- Do not add UI dependencies without updating the pnpm lockfile and validating a frozen install.
+- Components currently follow shadcn/ui composition and variant conventions while remaining dependency-free. A full Tailwind/Radix shadcn installation is a separate migration and must not be represented as already installed.
+
 ## Supabase persistence
 
 The hosted Supabase project is `project-hub` in the Mumbai region. Its schema is versioned in `supabase/migrations/`; the initial migration creates the installation, selected-repository, and project-snapshot tables.

@@ -99,9 +99,13 @@ The web application uses Geist typography, semantic light/dark theme tokens, and
 - Keep interactive controls accessible: use native semantics, explicit labels, visible focus states, disabled states, and reduced-motion support.
 - Keep theme-aware styling tied to the CSS custom properties in `globals.css`; do not hardcode theme colors in component markup.
 - Use the `data-slot` attributes as stable component styling and inspection hooks.
-- Keep application-specific layout styles in the page or feature stylesheet sections; shared primitive styles belong in the shared UI section of `globals.css`.
-- Do not add UI dependencies without updating the pnpm lockfile and validating a frozen install.
-- Components currently follow shadcn/ui composition and variant conventions while remaining dependency-free. A full Tailwind/Radix shadcn installation is a separate migration and must not be represented as already installed.
+- Tailwind CSS 4 is compiled through `@tailwindcss/postcss`; do not add a Tailwind v3 configuration or `@tailwind` directives.
+- `apps/web/components.json` is the shadcn/ui CLI configuration. Keep its aliases aligned with `tsconfig.json` and keep the global stylesheet path accurate.
+- Use `cn` from `@/lib/utils` to combine utility classes safely. Use `buttonVariants` when a link should visually behave like a Button.
+- Use Radix primitives for controls that need keyboard navigation, focus management, and accessible state (for example Checkbox, Select, and Separator). Keep their wrappers in `components/ui`.
+- Use Lucide icons from `lucide-react`; avoid Unicode symbols for functional navigation or actions.
+- Keep application-specific layout and PHMS document-rendering styles in `globals.css`; shared primitive styling should use Tailwind utilities and semantic CSS variables.
+- Add UI dependencies to `apps/web/package.json`, regenerate `pnpm-lock.yaml` with pnpm 10, and verify `pnpm install --frozen-lockfile` before opening a pull request.
 
 ## Supabase persistence
 

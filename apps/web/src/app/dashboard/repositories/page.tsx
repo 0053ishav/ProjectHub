@@ -77,8 +77,8 @@ export default async function RepositoriesPage({ searchParams }: Props) {
                   of your Project Hub workspace.
                 </p>
               </div>
-              <Link className="button button-secondary" href="/dashboard/connections">
-                <span aria-hidden="true">←</span> Connections
+              <Link className="button button-secondary" href="/dashboard/connections" aria-label="Back to connections">
+                <span aria-hidden="true">←</span> Back
               </Link>
             </div>
 

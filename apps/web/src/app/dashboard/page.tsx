@@ -97,8 +97,16 @@ export default async function DashboardPage({ searchParams }: Props) {
     const loadedDocuments = documents.filter((document) => document.status === "loaded" && document.parsed);
     const unavailableDocuments = documents.length - loadedDocuments.length;
     const blocks = loadedDocuments.flatMap((document) => document.parsed?.structuredBlocks ?? []);
-    const phases: WorkspacePhase[] = blocks.filter((block) => block.type === "roadmap" && Array.isArray(block.data.phases)).flatMap((block) => block.data.phases as WorkspacePhase[]);
-    const milestones: WorkspaceMilestone[] = blocks.filter((block) => block.type === "milestones" && Array.isArray(block.data.milestones)).flatMap((block) => block.data.milestones as WorkspaceMilestone[]);
+    const phases: WorkspacePhase[] = blocks.flatMap((block) =>
+      block.type === "roadmap" && Array.isArray(block.data?.phases)
+        ? block.data.phases as WorkspacePhase[]
+        : [],
+    );
+    const milestones: WorkspaceMilestone[] = blocks.flatMap((block) =>
+      block.type === "milestones" && Array.isArray(block.data?.milestones)
+        ? block.data.milestones as WorkspaceMilestone[]
+        : [],
+    );
     const blockedMilestones = countStatuses(milestones, "blocked");
     const stale = Boolean(record?.stale_after && new Date(record.stale_after).valueOf() < Date.now());
     const warnings = snapshot?.warnings?.length ?? 0;

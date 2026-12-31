@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ArrowRight, Command, FileText, FolderKanban, LayoutDashboard, Search, Cable, Route, Flag, Activity, Plus } from "lucide-react";
 
 export type SearchItem = { label: string; href: string; group: string; keywords?: string };
@@ -29,7 +28,6 @@ const icons = {
 } as const;
 
 export function ProjectSidebarSearch({ items = [] }: { items?: SearchItem[] }) {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -63,7 +61,7 @@ export function ProjectSidebarSearch({ items = [] }: { items?: SearchItem[] }) {
     }
   }, [open]);
 
-  function handleInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
+  function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActiveIndex((index) => Math.min(index + 1, results.length - 1));

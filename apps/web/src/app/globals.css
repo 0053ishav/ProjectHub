@@ -111,3 +111,17 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
 .connection-repo-count strong{font-family:var(--font-display);font-size:15px}
 .connection-repo-count small{color:var(--muted);font-size:8px}
 @media(max-width:760px){.destination-grid{grid-template-columns:1fr}.connection-summary{grid-template-columns:1fr}.connection-summary>div+div{border-left:0;border-top:1px solid var(--line)}.connection-row-detailed{gap:10px}.connection-repo-count{margin-left:auto}.connection-row-detailed .manage-link{margin-left:46px}}
+
+
+/* Project context replaces the workspace sidebar entirely */
+.project-workspace{grid-template-columns:258px minmax(0,1fr)}
+.project-sidebar{grid-column:1;grid-row:1}
+.project-workspace-main{grid-column:2;grid-row:1}
+@media(max-width:900px) and (min-width:681px){
+ .project-workspace{grid-template-columns:220px minmax(0,1fr)}
+}
+@media(max-width:680px){
+ .project-workspace{display:grid;grid-template-columns:minmax(0,1fr)}
+ .project-sidebar{grid-column:1;grid-row:1}
+ .project-workspace-main{grid-column:1;grid-row:2}
+}

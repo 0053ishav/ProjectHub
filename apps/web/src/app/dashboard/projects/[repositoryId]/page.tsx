@@ -90,6 +90,7 @@ export default async function ProjectPage({ params }: Props) {
           <div className="project-workspace-menu"><Link href="/dashboard">Personal workspace <span>✓</span></Link></div>
         </details>
         <ProjectSidebarSearch items={searchItems}/>
+        <div className="project-sidebar-scroll-area">
         <div className="project-nav-label">PROJECT</div>
         <nav className="project-nav" aria-label="Project navigation">
           <a href="#overview" className="project-nav-link active"><LayoutDashboard aria-hidden="true" />Overview</a>
@@ -111,6 +112,7 @@ export default async function ProjectPage({ params }: Props) {
             </nav>
           </div>
         ))}
+        </div>
         <div className="project-nav-label project-activity-label">PROJECT RESOURCES</div>
         <nav className="project-nav" aria-label="Project resources">
           <a href="#activity" className="project-nav-link"><Activity aria-hidden="true" />Activity & snapshot</a>

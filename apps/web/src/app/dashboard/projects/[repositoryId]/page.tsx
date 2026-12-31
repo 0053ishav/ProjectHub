@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ProjectWorkspaceLayout } from "@/components/project-workspace-layout";
 import { loadProjectWorkspace } from "@/lib/project-workspace";
 import {
-  Activity, AlertTriangle, ArrowRight, CalendarDays, CheckCircle2,
+  Activity, AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, GitBranch,
   CircleDashed, Clock3, FileCheck2, FileText, Flag, Layers3, Route, Target,
 } from "lucide-react";
 
@@ -83,10 +83,10 @@ export default async function ProjectPage({ params }: Props) {
   ];
   const criteria = milestones.flatMap((milestone) => milestone.exit_criteria ?? []);
   const metCriteria = criteria.filter((criterion) => criterion.status === "met").length;
-  const upcomingMilestones = milestones
-    .filter((milestone) => milestone.status !== "completed" && milestone.target_date)
+  const timelineMilestones = milestones
+    .filter((milestone) => milestone.target_date)
     .sort((a, b) => (a.target_date ?? "").localeCompare(b.target_date ?? ""))
-    .slice(0, 4);
+    .slice(0, 6);
   const warnings = snapshot?.warnings ?? [];
   const base = `/dashboard/projects/${repositoryId}`;
   const snapshotIsStale = Boolean(record?.stale_after && new Date(record.stale_after) < new Date());
@@ -210,19 +210,28 @@ export default async function ProjectPage({ params }: Props) {
               ) : <div className="project-data-empty"><Flag aria-hidden="true" /><strong>No milestones defined</strong><span>Add a `yaml phms:milestones` block to a registered document.</span></div>}
             </section>
 
-            <section className="project-dashboard-panel">
+            <section className="project-dashboard-panel project-milestone-timeline">
               <div className="project-panel-heading">
-                <div><span className="section-kicker">WHAT'S NEXT</span><h2>Upcoming milestones</h2><p>Open milestones with a target date, ordered by date.</p></div>
-                <CalendarDays aria-hidden="true" className="project-panel-heading-icon" />
+                <div><span className="section-kicker">DELIVERY SCHEDULE</span><h2>Milestone timeline</h2><p>Target dates recorded in structured PHMS milestones.</p></div>
+                <Link href={base + "/milestones"}>View all <ArrowRight aria-hidden="true" /></Link>
               </div>
-              {upcomingMilestones.length ? <div className="project-upcoming-list">{upcomingMilestones.map((milestone) => (
-                <div className="project-upcoming-row" key={milestone.id}><span className="project-upcoming-date">{dateLabel(milestone.target_date)}</span><span><strong>{milestone.title}</strong><small>{milestone.id}</small></span><span className={"project-inline-status " + milestone.status}>{statusLabel(milestone.status)}</span></div>
-              ))}</div> : <div className="project-data-empty compact"><CalendarDays aria-hidden="true" /><strong>No dated upcoming milestones</strong><span>Target dates are optional in PHMS.</span></div>}
+              {timelineMilestones.length ? (
+                <div className="project-timeline-list">
+                  {timelineMilestones.map((milestone) => (
+                    <div className="project-timeline-item" key={milestone.id}>
+                      <span className={"project-timeline-marker " + milestone.status} />
+                      <span className="project-timeline-date">{dateLabel(milestone.target_date)}</span>
+                      <span className="project-timeline-copy"><strong>{milestone.title}</strong><small>{milestone.id}</small></span>
+                      <span className={"project-inline-status " + milestone.status}>{statusLabel(milestone.status)}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : <div className="project-data-empty compact"><CalendarDays aria-hidden="true" /><strong>No milestone dates recorded</strong><span>Add target dates to PHMS milestones to build a delivery timeline.</span></div>}
             </section>
 
             <section className="project-dashboard-panel">
               <div className="project-panel-heading">
-                <div><span className="section-kicker">PROJECT HEALTH</span><h2>Documentation & snapshot</h2><p>Source integrity and snapshot freshness.</p></div>
+                <div><span className="section-kicker">PROJECT HEALTH</span><h2>Project health</h2><p>Documentation coverage, validation and source freshness.</p></div>
                 <Link href={base + "/activity"}>Details <ArrowRight aria-hidden="true" /></Link>
               </div>
               <div className="project-health-list">
@@ -234,6 +243,30 @@ export default async function ProjectPage({ params }: Props) {
               <div className="project-health-footer"><span>PHMS {snapshot.phmsVersion}</span><span>{repository.is_private ? "Private repository" : "Public repository"}</span><Link href={base + "/docs"}>Browse docs <ArrowRight aria-hidden="true" /></Link></div>
             </section>
           </div>
+          <section className="project-dashboard-panel project-snapshot-activity">
+            <div className="project-panel-heading">
+              <div><span className="section-kicker">LATEST ACTIVITY</span><h2>Snapshot activity</h2><p>What Project Hub knows about the latest successful repository read.</p></div>
+              <Link href={base + "/activity"}>View details <ArrowRight aria-hidden="true" /></Link>
+            </div>
+            <div className="project-activity-feed">
+              <div className="project-activity-item">
+                <span className="project-activity-icon"><CheckCircle2 aria-hidden="true" /></span>
+                <span><strong>Repository snapshot stored</strong><small>{record?.fetched_at ? new Date(record.fetched_at).toLocaleString() : "Fetch time unavailable"}</small></span>
+                <b className="health-good">Saved</b>
+              </div>
+              <div className="project-activity-item">
+                <span className="project-activity-icon"><GitBranch aria-hidden="true" /></span>
+                <span><strong>Source revision pinned</strong><small>{snapshot.branch} · {snapshot.commitSha.slice(0, 12)}</small></span>
+                <b>GitHub</b>
+              </div>
+              <div className="project-activity-item">
+                <span className="project-activity-icon"><AlertTriangle aria-hidden="true" /></span>
+                <span><strong>Snapshot validation</strong><small>{warnings.length ? "Review the recorded warnings in snapshot details" : "No snapshot warnings recorded"}</small></span>
+                <b className={warnings.length ? "health-warning" : "health-good"}>{warnings.length ? warnings.length + " warnings" : "Clean"}</b>
+              </div>
+            </div>
+            <p className="project-activity-disclaimer">This is snapshot provenance, not a Git commit history or a record of individual document edits.</p>
+          </section>
           <div className="project-dashboard-footer-note">Dashboard metrics are calculated only from structured PHMS data in registered repository files. No task, owner or sprint data is inferred.</div>
         </div>
       )}

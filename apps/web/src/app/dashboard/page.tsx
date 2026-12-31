@@ -8,6 +8,7 @@ import { ProjectSwitcher } from "@/components/project-switcher";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card } from "@/components/ui/card";
+import { WorkspacePortfolioTable } from "@/components/workspace-portfolio-table";
 
 type Props = { searchParams: Promise<{ installed?: string; github_error?: string }> };
 type WorkspaceMilestone = { id?: string; title?: string; status?: string; target_date?: string };
@@ -185,7 +186,7 @@ export default async function DashboardPage({ searchParams }: Props) {
 
             <section className="workspace-overview-section">
               <div className="dashboard-section-heading"><div><div className="section-kicker">PORTFOLIO</div><h2>All projects</h2><p>Project status and snapshot health across connected repositories.</p></div><Link className="workspace-section-link" href="/dashboard/projects">View all projects ↗</Link></div>
-              {projects.length ? <div className="workspace-portfolio-table-wrap"><table className="workspace-portfolio-table"><thead><tr><th>PROJECT</th><th>STATUS</th><th>DOCUMENTS</th><th>SNAPSHOT</th><th>HEALTH</th><th /></tr></thead><tbody>{projects.map((project) => <tr key={project.repository.repository_id}><td><Link href={"/dashboard/projects/" + project.repository.repository_id} className="workspace-portfolio-name"><strong>{project.name}</strong><small>{project.repository.full_name}</small></Link></td><td><span className="workspace-status-text">{project.status.replaceAll("_", " ")}</span></td><td>{project.documents}</td><td><span className="workspace-snapshot-date">{project.record ? dateLabel(project.record.fetched_at) : "Not synced"}</span></td><td><span className={"workspace-health-pill " + (project.attention ? "attention" : "healthy")}>{project.attention ? "Review" : "Healthy"}</span></td><td><Link className="workspace-row-arrow" href={"/dashboard/projects/" + project.repository.repository_id} aria-label={"Open " + project.name}>↗</Link></td></tr>)}</tbody></table></div> : <div className="dashboard-empty"><div className="empty-illustration">◈</div><h3>No projects in your workspace</h3><p>Connect GitHub and select repositories with a valid root <code>PROJECT_HUB.md</code> manifest.</p><ButtonLink className="button button-primary" href="/api/github/install">Connect GitHub <span>↗</span></ButtonLink></div>}
+              {projects.length ? <WorkspacePortfolioTable projects={projects.map((project) => ({ id: String(project.repository.repository_id), name: project.name, fullName: project.repository.full_name, status: project.status, documents: project.documents, fetchedAt: project.record?.fetched_at ?? null, attention: project.attention }))} /> : <div className="dashboard-empty"><div className="empty-illustration">◈</div><h3>No projects in your workspace</h3><p>Connect GitHub and select repositories with a valid root <code>PROJECT_HUB.md</code> manifest.</p><ButtonLink className="button button-primary" href="/api/github/install">Connect GitHub <span>↗</span></ButtonLink></div>}
             </section>
 
             <section className="workspace-overview-section">

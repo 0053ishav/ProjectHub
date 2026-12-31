@@ -230,3 +230,5 @@ export function createGitHubReadAdapter({
     },
   });
 }
+
+export { createGitHubAppAuthAdapter, GitHubAppAuthError } from "./app-auth.js";

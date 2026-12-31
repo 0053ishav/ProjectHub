@@ -2325,25 +2325,12 @@ body {
 .workspace-sidebar .sidebar-nav{gap:3px}
 .workspace-sidebar .sidebar-link{min-height:36px;padding:0 10px;gap:10px;font-size:11px}
 .workspace-sidebar .sidebar-link.active{font-weight:650}
-.workspace-sidebar .sidebar-projects-heading{display:flex;align-items:center;justify-content:space-between}
-.workspace-sidebar .sidebar-projects-heading .sidebar-label{padding-bottom:7px}
-.workspace-sidebar .sidebar-projects-heading>a{display:grid;place-items:center;width:25px;height:25px;margin:8px 5px 0 0;border:1px solid transparent;border-radius:6px;color:var(--muted)}
-.workspace-sidebar .sidebar-projects-heading>a:hover{border-color:var(--line);background:var(--surface-hover);color:var(--text)}
-.workspace-sidebar .sidebar-projects-heading>a svg{width:14px;height:14px}
-.workspace-sidebar .sidebar-project-link{min-width:0}
-.workspace-sidebar .sidebar-project-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.workspace-sidebar .sidebar-project-link.active{background:var(--accent-soft);color:var(--accent)}
-.workspace-sidebar .sidebar-project-empty{margin:2px 9px 8px;color:var(--muted);font-size:10px}
 .workspace-sidebar .sidebar-resources-label{padding-top:17px}
 .workspace-sidebar .sidebar-bottom{padding:10px 4px 2px}
 .workspace-sidebar .sidebar-help{margin-bottom:10px;padding:10px}
 .workspace-sidebar .sidebar-user{padding:10px 2px 0}
 .workspace-sidebar .sidebar-user strong{font-size:11px}
 .workspace-sidebar .sidebar-user small{font-size:9px}
-.workspace-sidebar[data-icon-collapsed="true"] .sidebar-projects-heading,
-.workspace-sidebar[data-icon-collapsed="true"] .sidebar-project-nav,
-.workspace-sidebar[data-icon-collapsed="true"] .sidebar-resources-label,
-.workspace-sidebar[data-icon-collapsed="true"] .sidebar-resources-nav{display:none}
 .workspace-sidebar[data-icon-collapsed="true"] .workspace-switcher>summary{justify-content:center;padding:7px 0}
 .workspace-sidebar[data-icon-collapsed="true"] .workspace-switcher>summary>span:nth-child(2),
 .workspace-sidebar[data-icon-collapsed="true"] .workspace-switcher>summary>svg{display:none}
@@ -2357,9 +2344,7 @@ body {
   .workspace-sidebar .sidebar-label{display:none}
   .workspace-sidebar .sidebar-nav{display:flex;gap:5px;overflow-x:auto;padding:0 0 2px}
   .workspace-sidebar .sidebar-link{flex:0 0 auto;min-height:34px;padding:0 10px;font-size:10px}
-  .workspace-sidebar .sidebar-projects-heading{display:none}
-  .workspace-sidebar .sidebar-project-nav{display:flex}
-  .workspace-sidebar .sidebar-resources-nav{display:none}
+      .workspace-sidebar .sidebar-resources-nav{display:none}
   .workspace-sidebar .sidebar-bottom{display:none}
 }
 @media(max-width:760px){

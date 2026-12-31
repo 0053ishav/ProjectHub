@@ -1,0 +1,44 @@
+import Link from "next/link";
+import { requireUser } from "@/lib/auth";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { verifyInstallationAccess } from "@/lib/github-access";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { WorkspaceSidebar } from "@/components/workspace-sidebar";
+
+export const dynamic = "force-dynamic";
+
+export default async function ConnectionsPage() {
+  const user = await requireUser();
+  const admin = createAdminClient();
+  const { data: installations, error } = await admin.from("github_installations")
+    .select("id, installation_id, account_login, account_type, repository_selection, suspended_at")
+    .eq("user_id", user.id).order("created_at", { ascending: false });
+  const results = await Promise.all((installations ?? []).map(async (item) => {
+    try {
+      const access = await verifyInstallationAccess(item.installation_id);
+      return { installation: item, valid: !item.suspended_at, repositoryCount: access.repositories.length };
+    } catch { return { installation: item, valid: false, repositoryCount: 0 }; }
+  }));
+  const connectedCount = results.filter((item) => item.valid).length;
+
+  return <main className="workspace-shell">
+    <WorkspaceSidebar user={user} active="connections" />
+    <section className="workspace-main">
+      <header className="workspace-topbar"><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Connections</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> Live access checks</span><ThemeToggle /></div></header>
+      <div className="workspace-content">
+        <div className="dashboard-intro"><div><div className="eyebrow">ACCESS & PERMISSIONS</div><h1>Connections</h1><p>Manage the GitHub App installations that provide read-only project access.</p></div><Link className="button button-primary" href="/api/github/install">＋ Add connection <span>↗</span></Link></div>
+        {error ? <p className="notice error">Connection records could not be loaded. Refresh the page and try again.</p> : null}
+        <section className="connection-summary"><div><span>ACTIVE CONNECTIONS</span><strong>{connectedCount}</strong></div><div><span>INSTALLATIONS</span><strong>{results.length}</strong></div><div><span>ACCESS MODEL</span><strong>Read-only</strong></div></section>
+        <div className="dashboard-section-heading projects-page-heading"><div><div className="section-kicker">GITHUB APP</div><h2>Installed accounts</h2><p>Access is checked against GitHub before cached private project data is displayed.</p></div></div>
+        {results.length ? <div className="connection-list">{results.map(({ installation, valid, repositoryCount }) => <article className="connection-row connection-row-detailed" key={installation.id}>
+          <div className="connection-avatar">{installation.account_login.slice(0, 1).toUpperCase()}</div>
+          <div className="connection-copy"><strong>{installation.account_login}</strong><small>{installation.account_type ?? "GitHub account"} · {installation.repository_selection} repository selection</small></div>
+          <span className={valid ? "connection-status" : "connection-status connection-status-error"}><i />{valid ? "Access verified" : "Access unavailable"}</span>
+          <div className="connection-repo-count"><strong>{repositoryCount}</strong><small>accessible repositories</small></div>
+          <Link className="manage-link" href={"/dashboard/repositories?installationId=" + installation.installation_id}>Manage repositories <span>→</span></Link>
+        </article>)}</div> : <div className="dashboard-empty"><div className="empty-illustration">⌘</div><h3>No GitHub connections yet</h3><p>Install the Project Hub GitHub App to discover repositories. Project Hub requests read-only access.</p><Link className="button button-primary" href="/api/github/install">Connect GitHub App <span>↗</span></Link></div>}
+        <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> CONNECTIONS</span><span>No repository write permissions are requested.</span></footer>
+      </div>
+    </section>
+  </main>;
+}

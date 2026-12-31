@@ -2450,3 +2450,63 @@ body {
 .repository-overview-row>.destructive-action{margin-left:2px}
 @media(max-width:980px){.connection-row{flex-wrap:wrap}.connection-row-actions{flex:1 0 100%;justify-content:flex-start;padding-left:46px}.repository-overview-row{flex-wrap:wrap}.repository-overview-row>.destructive-action{margin-left:45px}}
 @media(max-width:560px){.account-danger-content{align-items:flex-start;flex-direction:column}.connection-row-actions{flex-wrap:wrap;padding-left:0}.repository-overview-row>.destructive-action{margin-left:45px}}
+
+
+/* Keep repository and connection row actions on a shared alignment line. */
+.repository-overview-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+.repository-overview-actions > a,
+.connection-row-actions > a {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 0;
+  line-height: 1;
+  white-space: nowrap;
+}
+.repository-overview-actions > a svg,
+.connection-row-actions > a svg {
+  display: block;
+  flex: 0 0 auto;
+}
+.repository-overview-actions > .destructive-action,
+.connection-row-actions > .destructive-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+}
+.connection-row-actions {
+  gap: 14px;
+}
+@media (max-width: 980px) {
+  .repository-overview-actions {
+    flex: 1 0 100%;
+    justify-content: flex-start;
+    margin-left: 46px;
+  }
+  .connection-row-actions {
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+}
+@media (max-width: 560px) {
+  .repository-overview-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px 14px;
+    margin-left: 45px;
+  }
+  .connection-row-actions {
+    gap: 8px 14px;
+  }
+}

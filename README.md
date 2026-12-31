@@ -16,12 +16,12 @@ Project Hub is designed as a monorepo so that user-facing applications can share
 
 | Path | Responsibility |
 | --- | --- |
-| `apps/` | User-facing applications (for example, the future web app) |
+| `apps/web/` | Next.js App Router web application |
 | `packages/` | Reusable libraries shared by applications |
 | `docs/` | Architecture, decisions, and development guidance |
 | `.github/workflows/` | Continuous integration |
 
-The shared packages now provide the first end-to-end discovery slice:
+The initial Next.js application lives in `apps/web`. It provides Supabase-backed GitHub sign-in, GitHub App installation verification, repository selection, PHMS snapshot discovery, and a project dashboard. The shared packages provide the underlying discovery capabilities:
 
 - `@project-hub/core`: repository identity and immutable project snapshot orchestration.
 - `@project-hub/phms`: PHMS 0.1 YAML/frontmatter and structured-block parsing and validation.
@@ -60,6 +60,6 @@ pnpm typecheck
 pnpm test
 ```
 
-Build, development, typecheck, and test tasks are orchestrated by Turborepo. The core, PHMS, and GitHub packages define their own tests and typecheck tasks; CI runs each package's checks.
+Build, development, typecheck, and test tasks are orchestrated by Turborepo. The core, PHMS, and GitHub packages define their own tests and typecheck tasks; the web app defines build and typecheck tasks.
 
 See [Development](docs/DEVELOPMENT.md) and [Architecture](docs/ARCHITECTURE.md).

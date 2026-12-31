@@ -184,3 +184,44 @@ test("classifies GitHub rate limits without leaking response bodies", async () =
       !error.message.includes("sensitive upstream body"),
   );
 });
+
+test("reads and normalizes an installation using an App JWT", async () => {
+  let request;
+  const auth = adapter(async (url, options) => {
+    request = { url, options };
+    return jsonResponse({
+      id: 987,
+      account: { login: "octo-org" },
+      target_type: "Organization",
+      repository_selection: "selected",
+      suspended_at: null,
+    });
+  });
+
+  const installation = await auth.getInstallation(987);
+  const jwt = request.options.headers.Authorization.slice("Bearer ".length);
+  const payload = JSON.parse(Buffer.from(jwt.split(".")[1], "base64url").toString("utf8"));
+
+  assert.equal(request.url, "https://api.github.com/app/installations/987");
+  assert.equal(payload.iss, "12345");
+  assert.deepEqual(installation, {
+    id: 987,
+    accountLogin: "octo-org",
+    accountType: "Organization",
+    repositorySelection: "selected",
+    suspendedAt: null,
+  });
+  assert.equal(Object.isFrozen(installation), true);
+});
+
+test("rejects an installation response with an invalid identity", async () => {
+  const auth = adapter(async () => jsonResponse({
+    id: 123,
+    account: { login: "octo-org" },
+    repository_selection: "unknown",
+  }));
+  await assert.rejects(
+    auth.getInstallation(987),
+    (error) => error instanceof GitHubAppAuthError && error.code === "INVALID_GITHUB_RESPONSE",
+  );
+});

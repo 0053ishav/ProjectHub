@@ -100,3 +100,35 @@ The hosted Supabase project is `project-hub` in the Mumbai region. Its schema is
 - Perform writes only in trusted server code with a server-only Supabase secret/service-role key. Never prefix that key with `NEXT_PUBLIC_`.
 - Do not persist GitHub user access tokens, installation tokens, or App private keys in these tables.
 - After schema changes, inspect table definitions, verify RLS and grants, and run Supabase security advisors.
+
+## Web application setup
+
+The Next.js application lives in `apps/web` and uses Next.js 16 App Router, React, TypeScript, `@supabase/ssr`, and the existing GitHub/PHMS packages.
+
+1. Copy `apps/web/.env.example` to `apps/web/.env.local`.
+2. Fill in the Supabase project URL and publishable key from the Supabase Connect dialog.
+3. Add the server-only Supabase service-role key. Never expose it with a `NEXT_PUBLIC_` prefix.
+4. Configure the GitHub App values: App ID, slug, client ID, client secret, and PEM private key. Store the private key as a server-only environment variable; use literal `\\n` separators if the hosting UI requires a single-line value.
+5. Set `NEXT_PUBLIC_SITE_URL` to the canonical origin (for local development, `http://localhost:3000`).
+
+### GitHub and Supabase Auth configuration
+
+- In Supabase Dashboard → Authentication → Sign In / Providers → GitHub, enable GitHub and use the GitHub App's OAuth client ID and client secret.
+- Set the GitHub App's **Callback URL** to the Supabase Auth callback: `https://<project-ref>.supabase.co/auth/v1/callback`.
+- Add `http://localhost:3000/auth/callback` and the production `/auth/callback` URL to Supabase Auth's redirect URL allow-list.
+- Set the GitHub App's **Setup URL** to `http://localhost:3000/api/github/callback` for local testing, then use the production app URL after deployment. The GitHub App slug is the `GITHUB_APP_SLUG` value.
+- Request only repository **Metadata: read-only** and **Contents: read-only** permissions. Do not enable Issues, Pull Requests, or write permissions for this MVP.
+- The app's install-state cookie is short-lived, HttpOnly, SameSite=Lax, and Secure in HTTPS environments. The installation callback rejects missing or mismatched state.
+- The GitHub App setup callback is separate from the Supabase Auth callback. Do not point both callbacks at the same route.
+
+### Running the web app
+
+From the repository root:
+
+```powershell
+pnpm --filter @project-hub/web dev
+```
+
+Open `http://localhost:3000`. Sign in with GitHub, install the Project Hub GitHub App for a personal account or organization, then select repositories. Repository discovery resolves the default branch to one commit SHA and reads only the paths registered in `PROJECT_HUB.md`. The selected repository remains saved even if its manifest is invalid; it will not be counted as a valid PHMS project until discovery succeeds.
+
+For production, configure the same variables in the hosting provider's server-side environment settings. Keep the Supabase service-role key and GitHub App private key out of browser-visible variables and preview deployments that do not need them.

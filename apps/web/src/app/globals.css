@@ -1058,3 +1058,101 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
   color: #929b96;
   opacity: 1;
 }
+
+
+/* Global typography and contrast pass — Vercel-inspired, across the whole app. */
+:root {
+  --muted: #9aa6b2;
+  --muted-strong: #c0c9d2;
+}
+:root[data-theme="light"] {
+  --muted: #64717d;
+  --muted-strong: #43515d;
+}
+body {
+  font-size: 14px;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+h1,h2,h3,h4,h5,h6 {
+  color: var(--text);
+  letter-spacing: -0.025em;
+}
+p { color: var(--muted-strong); }
+small { line-height: 1.45; }
+label { color: var(--muted-strong); }
+input,textarea,select {
+  color: var(--text);
+  font-size: 13px;
+}
+input::placeholder,textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+button:disabled { opacity: .55; }
+:where(.dashboard-intro p,.dashboard-section-heading p,.dashboard-empty p,
+.connection-copy small,.connection-empty small,.project-card>p,
+.project-card small,.project-branch,.metric-card>small,.metric-top,
+.snapshot-meta,.document-heading small,.document-type,.project-repo-name,
+.repo-details small,.panel-heading p,.section-heading p,.fine-print,
+.hero-footnote,.feature-strip p,.landing-footer,.auth-card>p) {
+  color: var(--muted);
+}
+:where(.dashboard-intro h1,.dashboard-section-heading h2,.dashboard-empty h3,
+.connection-copy strong,.connection-empty strong,.project-card h3,
+.metric-card>strong,.document-heading h3,.panel-heading h2,
+.section-heading h2,.page-heading h1,.feature-strip h3,.auth-card h1) {
+  color: var(--text);
+}
+:where(.sidebar-link,.project-nav-link,.subtle-link,.manage-link,
+.connection-empty a,.project-add-card,.back-link,.text-button) {
+  font-size: 12px;
+}
+:where(.button,.button-link,.ui-button,[data-slot="button"]) {
+  font-weight: 550;
+  letter-spacing: -0.01em;
+}
+:where(.stat-card,.metric-card,.project-card,.document-card,.connection-list,
+.installation-card,.panel,.dashboard-empty,.connection-empty) {
+  color: var(--text);
+}
+:where(.status-pill,.status-warning,.status-danger) {
+  font-weight: 550;
+}
+:where(.markdown-content,.markdown-body,.phms-document) {
+  color: var(--muted-strong);
+  font-size: 14px;
+  line-height: 1.75;
+}
+:where(.markdown-content,.markdown-body,.phms-document) h1,
+:where(.markdown-content,.markdown-body,.phms-document) h2,
+:where(.markdown-content,.markdown-body,.phms-document) h3 {
+  color: var(--text);
+  line-height: 1.3;
+}
+:where(.markdown-content,.markdown-body,.phms-document) a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:where(.markdown-content,.markdown-body,.phms-document) code {
+  color: var(--text);
+  font-size: .9em;
+}
+:where(.breadcrumbs,.project-top-meta) {
+  color: var(--muted-strong);
+  font-size: 12px;
+}
+:where(.breadcrumbs strong) { color: var(--text); }
+:where(.workspace-top-actions,.project-top-meta) { color: var(--muted-strong); }
+:where(.project-sidebar-search input,.project-search-input,.workspace-search input) {
+  color: var(--text);
+  font-size: 12px;
+}
+:where(.project-sidebar-search input,.project-search-input,.workspace-search input)::placeholder {
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  body { font-size: 14px; }
+  .sidebar-link { font-size: 12px; }
+}

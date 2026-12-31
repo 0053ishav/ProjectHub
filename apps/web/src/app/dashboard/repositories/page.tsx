@@ -7,6 +7,7 @@ import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { ProjectSwitcher } from "@/components/project-switcher";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { RepositoryPicker } from "@/components/repository-picker";
+import { Button } from "@/components/ui/button";
 
 type Props = { searchParams: Promise<{ installationId?: string }> };
 
@@ -77,9 +78,11 @@ export default async function RepositoriesPage({ searchParams }: Props) {
                   of your Project Hub workspace.
                 </p>
               </div>
-              <Link className="button button-secondary" href="/dashboard/connections" aria-label="Back to connections">
-                <span aria-hidden="true">←</span> Back
-              </Link>
+              <Button asChild variant="secondary" size="sm">
+                <Link href="/dashboard/connections" aria-label="Back to connections">
+                  <span aria-hidden="true">←</span> Back
+                </Link>
+              </Button>
             </div>
 
             <section className="dashboard-section">

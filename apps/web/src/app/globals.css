@@ -2136,3 +2136,35 @@ body {
   .project-inline-status { font-size: 7px; }
   .project-upcoming-date { width: 68px; font-size: 8px; }
 }
+
+
+/* Milestone timeline and truthful snapshot activity. */
+.project-timeline-list { position: relative; display: grid; }
+.project-timeline-list::before { position: absolute; top: 14px; bottom: 14px; left: 5px; width: 1px; background: var(--line-strong); content: ""; }
+.project-timeline-item { position: relative; display: grid; grid-template-columns: 12px 78px minmax(0, 1fr) auto; align-items: center; gap: 9px; min-width: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.project-timeline-item:last-child { border-bottom: 0; }
+.project-timeline-marker { z-index: 1; width: 11px; height: 11px; border: 2px solid var(--line-strong); border-radius: 50%; background: var(--surface); }
+.project-timeline-marker.completed { border-color: var(--success); background: var(--success); }
+.project-timeline-marker.in_progress { border-color: var(--accent); background: var(--accent-soft); }
+.project-timeline-marker.blocked { border-color: var(--danger); background: var(--danger-bg); }
+.project-timeline-date { color: var(--muted); font-family: var(--font-mono); font-size: 9px; white-space: nowrap; }
+.project-timeline-copy { display: grid; min-width: 0; gap: 3px; }
+.project-timeline-copy strong { overflow: hidden; color: var(--text); font-size: 10px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+.project-timeline-copy small { color: var(--muted); font-size: 9px; }
+.project-snapshot-activity { margin-top: 13px; }
+.project-activity-feed { display: grid; }
+.project-activity-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.project-activity-item:last-child { border-bottom: 0; }
+.project-activity-icon { display: grid; width: 27px; height: 27px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 7px; color: var(--muted-strong); }
+.project-activity-icon svg { width: 13px; height: 13px; }
+.project-activity-item > span:nth-child(2) { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.project-activity-item strong { color: var(--text); font-size: 10px; font-weight: 550; }
+.project-activity-item small { overflow: hidden; color: var(--muted); font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.project-activity-item > b { flex: 0 0 auto; color: var(--muted-strong); font-family: var(--font-mono); font-size: 9px; font-weight: 550; }
+.project-activity-item > b.health-good { color: var(--success); }
+.project-activity-item > b.health-warning { color: var(--warning); }
+.project-activity-disclaimer { margin: 9px 0 0; color: var(--muted); font-size: 9px; }
+@media (max-width: 680px) {
+  .project-timeline-item { grid-template-columns: 12px 66px minmax(0, 1fr); gap: 7px; }
+  .project-timeline-item .project-inline-status { grid-column: 3; justify-self: start; }
+}

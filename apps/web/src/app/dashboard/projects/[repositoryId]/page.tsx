@@ -9,7 +9,7 @@ import { signOut } from "@/app/actions";
 import { MarkdownContent, MilestonesView, RoadmapView } from "@/components/phms-views";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
-import { Activity, BookOpen, Cable, ExternalLink, FileText, Flag, FolderKanban, GitBranch, LayoutDashboard, LogOut, Route } from "lucide-react";
+import { Activity, Cable, ExternalLink, FileText, Flag, FolderKanban, GitBranch, LayoutDashboard, LogOut, Route } from "lucide-react";
 
 type StructuredBlock = { type: string; data: Record<string, unknown> };
 type SnapshotDocument = {

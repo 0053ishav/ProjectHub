@@ -230,3 +230,9 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
 .shadcn-sidebar[data-icon-collapsed="true"] .sidebar-user form{display:none}
 .workspace-topbar,.project-workspace-topbar{display:flex;align-items:center;gap:12px}
 @media(max-width:760px){.shadcn-sidebar[data-mobile="true"]{width:min(300px,calc(100vw - 48px))}.shadcn-sidebar[data-mobile="true"][data-hidden="true"]{transform:translateX(-105%)}}
+
+.workspace-shell{grid-template-columns:auto minmax(0,1fr)}
+.workspace-sidebar{width:252px}
+.workspace-sidebar[data-icon-collapsed="true"]{width:64px}
+.project-workspace{grid-template-columns:258px minmax(0,1fr)}
+@media(max-width:760px){.workspace-shell{display:block}.workspace-sidebar[data-mobile="true"]{width:min(300px,calc(100vw - 48px))}}

@@ -31,7 +31,7 @@ export default async function ProjectsPage() {
   return <SidebarProvider><main className="workspace-shell">
     <WorkspaceSidebar user={user} active="projects" />
     <section className="workspace-main">
-      <header className="workspace-topbar"><SidebarTrigger /><SidebarTrigger /><SidebarTrigger /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Projects</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub access verified</span><ThemeToggle /></div></header>
+      <header className="workspace-topbar"><SidebarTrigger /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Projects</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub access verified</span><ThemeToggle /></div></header>
       <div className="workspace-content">
         <div className="dashboard-intro"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>Projects</h1><p>Repositories selected for your Project Hub workspace.</p></div><ButtonLink className="button button-primary" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}>{firstInstallation ? "＋ Add repository" : "Connect GitHub"} <span>↗</span></ButtonLink></div>
         {installationError || repositoryError ? <p className="notice error">Project data could not be loaded. Refresh the page and try again.</p> : null}

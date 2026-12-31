@@ -27,7 +27,7 @@ export default async function ConnectionsPage() {
   return <SidebarProvider><main className="workspace-shell">
     <WorkspaceSidebar user={user} active="connections" />
     <section className="workspace-main">
-      <header className="workspace-topbar"><SidebarTrigger /><SidebarTrigger /><SidebarTrigger /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Connections</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> Live access checks</span><ThemeToggle /></div></header>
+      <header className="workspace-topbar"><SidebarTrigger /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Connections</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> Live access checks</span><ThemeToggle /></div></header>
       <div className="workspace-content">
         <div className="dashboard-intro"><div><div className="eyebrow">ACCESS & PERMISSIONS</div><h1>Connections</h1><p>Manage the GitHub App installations that provide read-only project access.</p></div><ButtonLink className="button button-primary" href="/api/github/install">＋ Add connection <span>↗</span></ButtonLink></div>
         {error ? <p className="notice error">Connection records could not be loaded. Refresh the page and try again.</p> : null}

@@ -9,6 +9,7 @@ import { signOut } from "@/app/actions";
 import { MarkdownContent, MilestonesView, RoadmapView } from "@/components/phms-views";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
+import { Activity, BookOpen, Cable, ExternalLink, FileText, Flag, FolderKanban, GitBranch, LayoutDashboard, LogOut, Route } from "lucide-react";
 
 type StructuredBlock = { type: string; data: Record<string, unknown> };
 type SnapshotDocument = {
@@ -85,12 +86,12 @@ export default async function ProjectPage({ params }: Props) {
           <div className="project-workspace-menu"><Link href="/dashboard">Personal workspace <span>✓</span></Link></div>
         </details>
         <ProjectSidebarSearch items={searchItems}/>
-        <div className="project-sidebar-repo"><span className="project-repo-icon">⌘</span><div><strong>{snapshot?.project.name ?? repository.full_name.split("/").at(-1)}</strong><small>{repository.full_name}</small></div></div>
+        <div className="project-sidebar-repo"><GitBranch className="project-repo-icon" aria-hidden="true" /><div><strong>{snapshot?.project.name ?? repository.full_name.split("/").at(-1)}</strong><small>{repository.full_name}</small></div></div>
         <div className="project-nav-label">PROJECT</div>
         <nav className="project-nav" aria-label="Project navigation">
-          <a href="#overview" className="project-nav-link active"><span>◫</span>Overview</a>
-          <a href="#roadmap" className="project-nav-link"><span>⌁</span>Roadmap <small>{roadmapBlocks.length}</small></a>
-          <a href="#milestones" className="project-nav-link"><span>◉</span>Milestones <small>{milestoneBlocks.length}</small></a>
+          <a href="#overview" className="project-nav-link active"><LayoutDashboard aria-hidden="true" />Overview</a>
+          <a href="#roadmap" className="project-nav-link"><Route aria-hidden="true" />Roadmap <small>{roadmapBlocks.length}</small></a>
+          <a href="#milestones" className="project-nav-link"><Flag aria-hidden="true" />Milestones <small>{milestoneBlocks.length}</small></a>
         </nav>
         <div className="project-nav-label documents-label">DOCUMENTATION</div>
         {Array.from(new Set(documents.map((document) => document.section?.trim() || "General"))).map((section) => (
@@ -99,7 +100,7 @@ export default async function ProjectPage({ params }: Props) {
             <nav className="project-nav document-nav" aria-label={section + " documents"}>
               {documents.filter((document) => (document.section?.trim() || "General") === section).map((document) => (
                 <a key={document.id} href={"#doc-" + document.id} className="project-nav-link">
-                  <span className="doc-nav-icon">{document.type === "architecture" ? "⌘" : document.type === "roadmap" ? "⌁" : document.type === "milestones" ? "◉" : "▤"}</span>
+                  {document.type === "architecture" ? <GitBranch className="doc-nav-icon" aria-hidden="true" /> : document.type === "roadmap" ? <Route className="doc-nav-icon" aria-hidden="true" /> : document.type === "milestones" ? <Flag className="doc-nav-icon" aria-hidden="true" /> : <FileText className="doc-nav-icon" aria-hidden="true" />}
                   <span className="doc-nav-title">{document.title}</span>
                   {document.status === "unavailable" ? <i className="doc-unavailable"/> : null}
                 </a>
@@ -109,25 +110,25 @@ export default async function ProjectPage({ params }: Props) {
         ))}
         <div className="project-nav-label project-activity-label">PROJECT RESOURCES</div>
         <nav className="project-nav" aria-label="Project resources">
-          <a href="#activity" className="project-nav-link"><span>◷</span>Activity & snapshot</a>
-          <a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer" className="project-nav-link"><span>⌘</span>GitHub repository <small>↗</small></a>
+          <a href="#activity" className="project-nav-link"><Activity aria-hidden="true" />Activity & snapshot</a>
+          <a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer" className="project-nav-link"><ExternalLink aria-hidden="true" />GitHub repository <small>↗</small></a>
         </nav>
         <div className="project-sidebar-workspace-links">
           <div className="project-sidebar-divider"/>
-          <Link href="/dashboard/projects" className="project-nav-link"><span>◇</span>All projects</Link>
-          <Link href="/dashboard/connections" className="project-nav-link"><span>⌘</span>Connections</Link>
+          <Link href="/dashboard/projects" className="project-nav-link"><FolderKanban aria-hidden="true" />All projects</Link>
+          <Link href="/dashboard/connections" className="project-nav-link"><Cable aria-hidden="true" />Connections</Link>
         </div>
         <div className="project-sidebar-footer project-sidebar-user">
           <span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span>
           <span className="project-sidebar-user-info"><strong>{userLabel}</strong><small>Personal account</small></span>
-          <form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out">↗</Button></form>
+          <form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out"><LogOut className="size-4" /></Button></form>
         </div>
       </aside>
 
       <section className="project-workspace-main">
         <header className="project-workspace-topbar">
           <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>{snapshot?.project.name ?? "Project"}</strong></div>
-          <div className="project-top-meta"><span>{repository.default_branch}</span><span className="visibility-tag">{repository.is_private ? "Private" : "Public"}</span><a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer">Open repository ↗</a><ThemeToggle /></div>
+          <div className="project-top-meta"><span>{repository.default_branch}</span><span className="visibility-tag">{repository.is_private ? "Private" : "Public"}</span><a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer"><ExternalLink className="size-3" /> Open repository</a><ThemeToggle /></div>
         </header>
 
         {!snapshot ? (

@@ -94,6 +94,10 @@ export async function POST(request: NextRequest) {
     const github = createGitHubApp();
     const token = await github.createInstallationToken(installation.installation_id);
     const accessible = await github.listInstallationRepositories(token.token);
+    const accessibleIds = new Set(accessible.map((repository) => repository.id));
+    if (input.repositoryIds.some((id) => !accessibleIds.has(id as number))) {
+      return jsonError("One or more repositories are no longer accessible through this installation.", 403);
+    }
     const byId = new Map(accessible.map((repository) => [repository.id, repository]));
     const chosen = input.repositoryIds.map((id) => byId.get(id as number));
 

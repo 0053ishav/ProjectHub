@@ -88,7 +88,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   const hasConnection = verifiedInstallations.length > 0;
   const verificationFailed = installationRows.length !== verifiedInstallations.length;
   const readyCount = selectedRepositories.filter((repository) => snapshotByRepository.has(Number(repository.repository_id))).length;
-  const projectSwitcherItems = selectedRepositories.map((repository) => ({ repositoryId: repository.repository_id, name: snapshotByRepository.get(Number(repository.repository_id))?.project_name ?? repository.name, fullName: repository.full_name }));
+  const projectSwitcherItems = selectedRepositories.map((repository) => ({ repositoryId: Number(repository.repository_id), name: snapshotByRepository.get(Number(repository.repository_id))?.project_name ?? repository.name, fullName: repository.full_name }));
 
   const projects = selectedRepositories.map((repository) => {
     const record = snapshotByRepository.get(Number(repository.repository_id));

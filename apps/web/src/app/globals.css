@@ -853,3 +853,46 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
 .project-workspace-topbar > .project-top-meta {
   margin-left: auto;
 }
+
+
+/* Compact left cluster: keep the toggle close to the sidebar edge. */
+.workspace-topbar,
+.project-workspace-topbar {
+  padding-left: 12px;
+  padding-right: clamp(16px, 2.5vw, 36px);
+  gap: 10px;
+}
+.topbar-project-switcher {
+  flex: 0 1 190px;
+  width: 190px;
+  min-width: 128px;
+  max-width: 190px;
+}
+.topbar-project-switcher > summary {
+  min-height: 34px;
+  gap: 7px;
+  padding: 3px 7px;
+}
+.topbar-project-copy strong {
+  font-size: 10px;
+}
+.topbar-project-copy small {
+  font-size: 8px;
+}
+.workspace-topbar > .breadcrumbs,
+.project-workspace-topbar > .breadcrumbs {
+  margin-left: 2px;
+}
+@media (max-width: 760px) {
+  .workspace-topbar,
+  .project-workspace-topbar {
+    padding-left: 8px;
+    padding-right: 10px;
+    gap: 7px;
+  }
+  .topbar-project-switcher {
+    flex-basis: 155px;
+    width: 155px;
+    max-width: 155px;
+  }
+}

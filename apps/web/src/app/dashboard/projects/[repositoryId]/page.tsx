@@ -97,22 +97,28 @@ export default async function ProjectPage({ params }: Props) {
           <a href="#roadmap" className="project-nav-link"><Route aria-hidden="true" />Roadmap <small>{roadmapBlocks.length}</small></a>
           <a href="#milestones" className="project-nav-link"><Flag aria-hidden="true" />Milestones <small>{milestoneBlocks.length}</small></a>
         </nav>
-        <div className="project-nav-label documents-label">DOCUMENTATION</div>
-        {Array.from(new Set(documents.map((document) => document.section?.trim() || "General"))).map((section) => (
-          <div className="project-document-group" key={section}>
-            <div className="project-document-group-label">{section}</div>
-            <nav className="project-nav document-nav" aria-label={section + " documents"}>
-              {documents.filter((document) => (document.section?.trim() || "General") === section).map((document) => (
-                <a key={document.id} href={"#doc-" + document.id} className="project-nav-link">
-                  {document.type === "architecture" ? <GitBranch className="doc-nav-icon" aria-hidden="true" /> : document.type === "roadmap" ? <Route className="doc-nav-icon" aria-hidden="true" /> : document.type === "milestones" ? <Flag className="doc-nav-icon" aria-hidden="true" /> : <FileText className="doc-nav-icon" aria-hidden="true" />}
-                  <span className="doc-nav-title">{document.title}</span>
-                  {document.status === "unavailable" ? <i className="doc-unavailable"/> : null}
-                </a>
-              ))}
-            </nav>
+        <details className="project-document-dropdown" open>
+          <summary className="project-nav-label documents-label">
+            <span>DOCUMENTATION</span>
+            <ChevronsUpDown className="size-3" aria-hidden="true" />
+          </summary>
+          <div className="project-document-dropdown-content">
+            {Array.from(new Set(documents.map((document) => document.section?.trim() || "General"))).map((section) => (
+              <div className="project-document-group" key={section}>
+                <div className="project-document-group-label">{section}</div>
+                <nav className="project-nav document-nav" aria-label={section + " documents"}>
+                  {documents.filter((document) => (document.section?.trim() || "General") === section).map((document) => (
+                    <a key={document.id} href={"#doc-" + document.id} className="project-nav-link">
+                      {document.type === "architecture" ? <GitBranch className="doc-nav-icon" aria-hidden="true" /> : document.type === "roadmap" ? <Route className="doc-nav-icon" aria-hidden="true" /> : document.type === "milestones" ? <Flag className="doc-nav-icon" aria-hidden="true" /> : <FileText className="doc-nav-icon" aria-hidden="true" />}
+                      <span className="doc-nav-title">{document.title}</span>
+                      {document.status === "unavailable" ? <i className="doc-unavailable"/> : null}
+                    </a>
+                  ))}
+                </nav>
+              </div>
+            ))}
           </div>
-        ))}
-        </div>
+        </details>
         <div className="project-nav-label project-activity-label">PROJECT RESOURCES</div>
         <nav className="project-nav" aria-label="Project resources">
           <a href="#activity" className="project-nav-link"><Activity aria-hidden="true" />Activity & snapshot</a>
@@ -122,6 +128,7 @@ export default async function ProjectPage({ params }: Props) {
           <div className="project-sidebar-divider"/>
           <Link href="/dashboard/projects" className="project-nav-link"><FolderKanban aria-hidden="true" />All projects</Link>
           <Link href="/dashboard/connections" className="project-nav-link"><Cable aria-hidden="true" />Connections</Link>
+        </div>
         </div>
         <div className="project-sidebar-footer project-sidebar-user">
           <span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span>

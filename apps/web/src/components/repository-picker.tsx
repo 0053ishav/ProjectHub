@@ -108,7 +108,7 @@ export function RepositoryPicker({ installationId }: { installationId: number })
           <div className="repo-toolbar">
             <Button variant="ghost" size="sm" className="text-button" onClick={() => setSelected(allSelected ? new Set() : new Set(repositories.map((item) => item.id)))}>
               {allSelected ? "Clear selection" : "Select all"}
-            </button>
+            </Button>
             <span className="muted small">{repositories.length} accessible</span>
           </div>
           <div className="repo-list">
@@ -132,6 +132,6 @@ export function RepositoryPicker({ installationId }: { installationId: number })
           </div>
         </>
       )}
-    </section>
+    </Card>
   );
 }

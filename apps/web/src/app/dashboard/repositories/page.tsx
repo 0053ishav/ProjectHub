@@ -63,8 +63,8 @@ export default async function RepositoriesPage({ searchParams }: Props) {
                   return <article className="repository-overview-row" key={item.repository_id}>
                     <span className="repository-overview-icon"><FolderGit2 aria-hidden="true" /></span>
                     <span className="repository-overview-copy"><strong>{item.full_name}</strong><small>{installation?.account_login ?? "GitHub installation"} · {item.default_branch} · {item.is_private ? "Private" : "Public"}</small></span>
-                    {projectNames.has(Number(item.repository_id)) ? <Link className="repository-overview-open" href={"/dashboard/projects/" + item.repository_id}>Open project <ExternalLink aria-hidden="true" className="size-3" /></Link> : null}
-                    {installation ? <Link className="repository-overview-manage" href={"/dashboard/repositories?installationId=" + installation.installation_id}>Manage selection <ExternalLink aria-hidden="true" className="size-3" /></Link> : null}
+                    {projectNames.has(Number(item.repository_id)) ? <Link className="repository-overview-open" href={"/dashboard/projects/" + item.repository_id}>Open project <ArrowRight aria-hidden="true" className="size-3" /></Link> : null}
+                    {installation ? <Link className="repository-overview-manage" href={"/dashboard/repositories?installationId=" + installation.installation_id}>Manage selection <ArrowRight aria-hidden="true" className="size-3" /></Link> : null}
                     <DestructiveAction
                       endpoint={"/api/github/repositories/" + item.repository_id}
                       label="Remove"

@@ -89,3 +89,27 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
  .project-activity-label{padding-top:12px}
  .snapshot-details>div{padding:12px}
 }
+
+
+/* Dedicated workspace navigation pages */
+.overview-destinations{margin-top:44px}
+.destination-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.destination-card{min-height:116px;display:flex;align-items:flex-start;gap:14px;padding:18px;border:1px solid var(--line);border-radius:9px;background:var(--surface);transition:border-color .18s,transform .18s}
+.destination-card:hover{border-color:var(--line-strong);transform:translateY(-2px)}
+.destination-icon{width:34px;height:34px;flex:0 0 auto;display:grid;place-items:center;border-radius:8px;background:var(--accent-soft);color:var(--accent);font-size:17px}
+.destination-card>div{min-width:0;flex:1}
+.destination-card strong{font-size:12px}
+.destination-card p{margin:6px 0 0;color:var(--muted);font-size:10px;line-height:1.6}
+.destination-arrow{margin-left:auto;color:var(--muted);font-size:13px}
+.projects-page-heading{margin:10px 0 18px}
+.connection-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:6px 0 39px;border:1px solid var(--line);border-radius:9px;background:var(--surface);overflow:hidden}
+.connection-summary>div{display:grid;gap:7px;padding:17px 19px}
+.connection-summary>div+div{border-left:1px solid var(--line)}
+.connection-summary span{color:var(--muted);font-family:var(--font-mono);font-size:8px;letter-spacing:.8px}
+.connection-summary strong{font-family:var(--font-display);font-size:20px;font-weight:600}
+.connection-row-detailed{min-height:82px}
+.connection-status-error{color:var(--danger)}
+.connection-repo-count{display:grid;gap:2px;min-width:100px;text-align:right}
+.connection-repo-count strong{font-family:var(--font-display);font-size:15px}
+.connection-repo-count small{color:var(--muted);font-size:8px}
+@media(max-width:760px){.destination-grid{grid-template-columns:1fr}.connection-summary{grid-template-columns:1fr}.connection-summary>div+div{border-left:0;border-top:1px solid var(--line)}.connection-row-detailed{gap:10px}.connection-repo-count{margin-left:auto}.connection-row-detailed .manage-link{margin-left:46px}}

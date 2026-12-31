@@ -11,7 +11,7 @@ import { MarkdownContent, MilestonesView, RoadmapView } from "@/components/phms-
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Sidebar, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { Activity, Cable, ExternalLink, FileText, Flag, FolderKanban, GitBranch, LayoutDashboard, LogOut, Route } from "lucide-react";
+import { Activity, Cable, ChevronsUpDown, ExternalLink, FileText, Flag, FolderKanban, LayoutDashboard, LogOut, Route } from "lucide-react";
 
 type StructuredBlock = { type: string; data: Record<string, unknown> };
 type SnapshotDocument = {
@@ -86,7 +86,7 @@ export default async function ProjectPage({ params }: Props) {
     <SidebarProvider><main className="project-workspace">
       <Sidebar className="project-sidebar" collapsible="none">
         <details className="project-workspace-switcher">
-          <summary><span className="workspace-avatar">W</span><span><strong>My workspace</strong><small>Personal</small></span><span className="switcher-chevron">⌄</span></summary>
+          <summary><span className="workspace-avatar">W</span><span><strong>My workspace</strong><small>Personal</small></span><ChevronsUpDown className="switcher-chevron size-4" aria-hidden="true" /></summary>
           <div className="project-workspace-menu"><Link href="/dashboard">Personal workspace <span>✓</span></Link></div>
         </details>
         <ProjectSidebarSearch items={searchItems}/>

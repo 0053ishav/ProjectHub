@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
+import { MarkdownContent, MilestonesView, RoadmapView } from "@/components/phms-views";
 
-type Props = { params: Promise<{ repositoryId: string }> };
-
+type StructuredBlock = { type: string; data: Record<string, unknown> };
 type SnapshotDocument = {
   id: string;
   type: string;
@@ -13,8 +13,17 @@ type SnapshotDocument = {
   path: string;
   section: string | null;
   status: "loaded" | "unavailable";
-  parsed: { body: string; structuredBlocks: { type: string; data: Record<string, unknown> }[] } | null;
+  parsed: { body: string; structuredBlocks: StructuredBlock[] } | null;
 };
+type Snapshot = {
+  project: { id?: string; name: string; description?: string; status?: string };
+  branch: string;
+  commitSha: string;
+  phmsVersion: string;
+  documents: SnapshotDocument[];
+  warnings: unknown[];
+};
+type Props = { params: Promise<{ repositoryId: string }> };
 
 export const dynamic = "force-dynamic";
 
@@ -27,18 +36,12 @@ export default async function ProjectPage({ params }: Props) {
   const admin = createAdminClient();
   const { data: repository } = await admin.from("selected_repositories")
     .select("repository_id, full_name, default_branch, is_private, installation_id")
-    .eq("user_id", user.id)
-    .eq("repository_id", repositoryId)
-    .maybeSingle();
-
+    .eq("user_id", user.id).eq("repository_id", repositoryId).maybeSingle();
   if (!repository) notFound();
 
   const { data: installation } = await admin.from("github_installations")
-    .select("installation_id, suspended_at")
-    .eq("user_id", user.id)
-    .eq("id", repository.installation_id)
-    .maybeSingle();
-
+    .select("installation_id, suspended_at").eq("user_id", user.id)
+    .eq("id", repository.installation_id).maybeSingle();
   if (!installation || installation.suspended_at) notFound();
 
   try {
@@ -49,48 +52,74 @@ export default async function ProjectPage({ params }: Props) {
   }
 
   const { data: record } = await admin.from("project_snapshots")
-    .select("snapshot, commit_sha, fetched_at, stale_after, project_name, project_description, project_status")
-    .eq("user_id", user.id)
-    .eq("repository_id", repositoryId)
-    .eq("branch", repository.default_branch)
-    .order("fetched_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const snapshot = record?.snapshot as {
-    project: { name: string; description?: string; status?: string };
-    branch: string;
-    commitSha: string;
-    phmsVersion: string;
-    documents: SnapshotDocument[];
-    warnings: unknown[];
-  } | null;
+    .select("snapshot, commit_sha, fetched_at, stale_after")
+    .eq("user_id", user.id).eq("repository_id", repositoryId)
+    .eq("branch", repository.default_branch).order("fetched_at", { ascending: false })
+    .limit(1).maybeSingle();
+  const snapshot = record?.snapshot as Snapshot | null;
+  const documents = snapshot?.documents ?? [];
+  const loadedDocuments = documents.filter((document) => document.status === "loaded" && document.parsed);
+  const roadmapBlocks = loadedDocuments.flatMap((document) => (document.parsed?.structuredBlocks ?? [])
+    .filter((block) => block.type === "roadmap").map((block) => ({ document, data: block.data })));
+  const milestoneBlocks = loadedDocuments.flatMap((document) => (document.parsed?.structuredBlocks ?? [])
+    .filter((block) => block.type === "milestones").map((block) => ({ document, data: block.data })));
 
   return (
-    <main className="app-shell">
-      <header className="topbar"><Link href="/dashboard" className="brand">project<span>hub</span></Link><Link className="text-button" href="/dashboard">← Workspace</Link></header>
-      <div className="dashboard-content">
-        <div className="page-heading"><div><Link href="/dashboard" className="back-link">← All projects</Link><div className="eyebrow">PHMS PROJECT</div><h1>{snapshot?.project.name ?? repository.full_name}</h1><p className="muted">{repository.full_name} · {repository.default_branch}</p></div><span className={snapshot ? "status-pill" : "status-pill status-warning"}>{snapshot ? "Snapshot loaded" : "No valid snapshot"}</span></div>
+    <main className="project-workspace">
+      <aside className="project-sidebar">
+        <Link href="/dashboard" className="project-sidebar-brand">← <span>Workspace</span></Link>
+        <div className="project-sidebar-repo"><span className="project-repo-icon">⌘</span><div><strong>{snapshot?.project.name ?? repository.full_name.split("/").at(-1)}</strong><small>{repository.full_name}</small></div></div>
+        <div className="project-nav-label">PROJECT</div>
+        <nav className="project-nav" aria-label="Project navigation">
+          <a href="#overview" className="project-nav-link active"><span>◫</span>Overview</a>
+          <a href="#roadmap" className="project-nav-link"><span>⌁</span>Roadmap <small>{roadmapBlocks.length}</small></a>
+          <a href="#milestones" className="project-nav-link"><span>◉</span>Milestones <small>{milestoneBlocks.length}</small></a>
+        </nav>
+        <div className="project-nav-label documents-label">DOCUMENTS</div>
+        <nav className="project-nav document-nav" aria-label="Project documents">
+          {documents.map((document) => <a key={document.id} href={"#doc-" + document.id} className="project-nav-link"><span className="doc-nav-icon">▤</span><span className="doc-nav-title">{document.title}</span>{document.status === "unavailable" ? <i className="doc-unavailable"/> : null}</a>)}
+        </nav>
+        <div className="project-sidebar-footer"><span className="project-sidebar-status"/><span>Read-only GitHub snapshot</span></div>
+      </aside>
+
+      <section className="project-workspace-main">
+        <header className="project-workspace-topbar">
+          <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>{snapshot?.project.name ?? "Project"}</strong></div>
+          <div className="project-top-meta"><span>{repository.default_branch}</span><span className="visibility-tag">{repository.is_private ? "Private" : "Public"}</span><a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer">Open repository ↗</a></div>
+        </header>
+
         {!snapshot ? (
-          <div className="empty-state"><h3>This repository is selected, but not yet a PHMS project.</h3><p className="muted">Project Hub could not validate its root PROJECT_HUB.md manifest. Check the repository and save the selection again after fixing it.</p></div>
+          <div className="project-workspace-content"><div className="workspace-empty"><span className="eyebrow">PHMS PROJECT</span><h1>No valid snapshot</h1><p>This repository is selected, but Project Hub could not validate its root <code>PROJECT_HUB.md</code> manifest. Check the repository and save the selection again after fixing it.</p><Link className="button button-secondary" href="/dashboard">Back to workspace</Link></div></div>
         ) : (
-          <>
-            <section className="panel project-summary"><div className="eyebrow">PROJECT OVERVIEW</div><p>{snapshot.project.description ?? "No project description provided."}</p><div className="snapshot-meta"><span>PHMS {snapshot.phmsVersion}</span><span>Branch: {snapshot.branch}</span><span>Commit: <code>{snapshot.commitSha.slice(0, 12)}</code></span><span>Fetched: {new Date(record!.fetched_at).toLocaleString()}</span></div></section>
-            <section className="section-block"><div className="section-heading"><div><h2>Project documents</h2><p className="muted">Only files registered in PROJECT_HUB.md are shown.</p></div></div>
-              <div className="document-list">
-                {snapshot.documents.map((document) => (
-                  <article className="document-card" key={document.id}>
-                    <div className="document-heading"><div><span className="document-type">{document.type}</span><h3>{document.title}</h3><small>{document.path}{document.section ? ` · ${document.section}` : ""}</small></div><span className={document.status === "loaded" ? "status-pill" : "status-pill status-warning"}>{document.status}</span></div>
-                    {document.parsed ? <pre className="markdown-source">{document.parsed.body.trim() || "This document contains only structured PHMS data."}</pre> : <p className="muted small">This optional document is currently unavailable.</p>}
-                    {document.parsed?.structuredBlocks?.length ? <div className="structured-summary">{document.parsed.structuredBlocks.map((block, index) => <span key={index}>{block.type} data available</span>)}</div> : null}
-                  </article>
-                ))}
-              </div>
+          <div className="project-workspace-content">
+            <section id="overview" className="project-hero">
+              <div className="eyebrow">PROJECT OVERVIEW</div>
+              <div className="project-title-row"><div><h1>{snapshot.project.name}</h1><p>{snapshot.project.description || "No project description provided."}</p></div><span className="project-state">{(snapshot.project.status ?? "unknown").replaceAll("_", " ")}</span></div>
+              <div className="project-facts"><div><span>PHMS VERSION</span><strong>{snapshot.phmsVersion}</strong></div><div><span>DEFAULT BRANCH</span><strong>{snapshot.branch}</strong></div><div><span>REGISTERED DOCS</span><strong>{documents.length}</strong></div><div><span>LAST SNAPSHOT</span><strong>{record?.fetched_at ? new Date(record.fetched_at).toLocaleDateString() : "Unknown"}</strong></div></div>
+              <div className="project-commit-line"><span>Snapshot commit</span><code>{snapshot.commitSha}</code><span className="commit-dot"/> <span>{record?.stale_after && new Date(record.stale_after) < new Date() ? "Snapshot may be stale" : "Pinned and consistent"}</span></div>
             </section>
-            {snapshot.warnings.length ? <p className="notice">{snapshot.warnings.length} optional document warning(s) were reported.</p> : null}
-          </>
+
+            <section id="roadmap" className="project-section">
+              <div className="project-section-heading"><div><span className="section-kicker">DIRECTION & DELIVERY</span><h2>Roadmap</h2><p>Phases declared in your registered PHMS documents.</p></div><span className="section-count">{roadmapBlocks.reduce((sum, item) => sum + ((item.data.phases as unknown[] | undefined)?.length ?? 0), 0)} PHASES</span></div>
+              {roadmapBlocks.length ? roadmapBlocks.map(({ document, data }, index) => <div className="structured-document" key={document.id + index}><div className="structured-source">From {document.title} <span>· {document.path}</span></div><RoadmapView data={data as { phases: never[] }}/></div>) : <div className="workspace-empty compact"><h3>No roadmap block found</h3><p>Add a <code>yaml phms:roadmap</code> block to a registered PHMS document to see roadmap phases here.</p></div>}
+            </section>
+
+            <section id="milestones" className="project-section">
+              <div className="project-section-heading"><div><span className="section-kicker">OUTCOMES & EXIT CRITERIA</span><h2>Milestones</h2><p>Milestone progress is displayed exactly as declared in PHMS.</p></div><span className="section-count">{milestoneBlocks.reduce((sum, item) => sum + ((item.data.milestones as unknown[] | undefined)?.length ?? 0), 0)} MILESTONES</span></div>
+              {milestoneBlocks.length ? milestoneBlocks.map(({ document, data }, index) => <div className="structured-document" key={document.id + index}><div className="structured-source">From {document.title} <span>· {document.path}</span></div><MilestonesView data={data as { milestones: never[] }}/></div>) : <div className="workspace-empty compact"><h3>No milestones block found</h3><p>Add a <code>yaml phms:milestones</code> block to a registered PHMS document to see milestones here.</p></div>}
+            </section>
+
+            <section className="project-section documents-section">
+              <div className="project-section-heading"><div><span className="section-kicker">SOURCE OF TRUTH</span><h2>Project documents</h2><p>Rendered from the files registered in the root manifest.</p></div><span className="section-count">{loadedDocuments.length} / {documents.length} LOADED</span></div>
+              {documents.map((document) => <article id={"doc-" + document.id} className="workspace-document" key={document.id}>
+                <div className="workspace-document-heading"><div><span className="document-type">{document.type}</span><h3>{document.title}</h3><p>{document.path}{document.section ? " · " + document.section : ""}</p></div><span className={document.status === "loaded" ? "status-pill" : "status-pill status-warning"}>{document.status}</span></div>
+                {document.parsed ? <MarkdownContent source={document.parsed.body}/> : <div className="document-unavailable">This optional document is currently unavailable in the latest snapshot.</div>}
+              </article>)}
+            </section>
+            {snapshot.warnings.length ? <p className="notice">This snapshot contains {snapshot.warnings.length} warning(s). Review the source documents and manifest.</p> : null}
+          </div>
         )}
-      </div>
+      </section>
     </main>
   );
 }

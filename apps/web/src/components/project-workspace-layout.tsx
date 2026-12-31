@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import type { ProjectSnapshot, SnapshotDocument } from "@/lib/project-workspace";
-import { Activity, Cable, ChevronRight, ExternalLink, FileText, Flag, FolderKanban, LayoutDashboard, LogOut, Route } from "lucide-react";
+import { Activity, ArrowLeft, Cable, ChevronRight, ExternalLink, FileText, Flag, FolderKanban, LayoutDashboard, LogOut, Route } from "lucide-react";
 
 type Section = "overview" | "roadmap" | "milestones" | "activity";
 type Props = {
@@ -47,6 +47,7 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
         <Sidebar className="project-sidebar" collapsible="none">
           <WorkspaceSwitcher className="project-workspace-switcher" />
           <ProjectSidebarSearch items={searchItems} />
+          <Link className="workspace-back-link project-back-link" href="/dashboard"><ArrowLeft aria-hidden="true" />Back to workspace</Link>
           <div className="project-sidebar-scroll-area">
             <div className="project-nav-label">PROJECT</div>
             <nav className="project-nav" aria-label="Project navigation">

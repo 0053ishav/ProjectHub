@@ -76,7 +76,9 @@ Do not invent a new metadata format or bypass PHMS for convenience.
 ## Core adapter boundaries
 
 - Keep the PHMS schema snapshots aligned with the pinned PHMS 0.1.0 release. The PHMS package tests against the published sample-project fixtures.
-- The GitHub adapter receives a short-lived installation token from its caller; it does not issue, persist, or expose credentials.
+- `createGitHubAppAuthAdapter` exchanges GitHub user authorization codes, reads the authenticated user, lists authorized App installations and installation repositories, and creates short-lived installation tokens using an App JWT.
+- Installation tokens request only `contents: read` and `metadata: read`; pass explicit repository IDs when a narrower token is needed.
+- The adapter never persists credentials. Keep App credentials, user access tokens, and installation tokens server-side. OAuth state verification, secure session storage, and user-to-installation authorization belong to the web application.
 - Resolve a branch once, then read the manifest and every registered document at that immutable commit SHA.
 - Verify Git tree entries before reading file contents. Reject symbolic links, non-regular files, truncated trees, unsafe paths, oversized files, and invalid UTF-8.
 - Keep GitHub transport separate from PHMS parsing. Compose the two through `discoverProject` in `@project-hub/core`.
@@ -85,4 +87,4 @@ Do not invent a new metadata format or bypass PHMS for convenience.
 
 Pull requests targeting `main` and pushes to `main` run a frozen-lockfile dependency installation and PHMS validation. The PHMS check uses the published reusable validator at the pinned `v0.1.0` tag.
 
-CI runs tests and syntax checks for the core, PHMS, and GitHub packages, plus the published PHMS documentation validator. Required branch protection should depend on one stable aggregate check, not individual component jobs.
+CI runs tests and syntax checks for the core, PHMS, and GitHub packages, including GitHub App JWT signing, OAuth code exchange, installation token scoping, pagination, and API error classification, plus the published PHMS documentation validator. Required branch protection should depend on one stable aggregate check, not individual component jobs.

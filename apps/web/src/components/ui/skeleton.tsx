@@ -1,5 +1,7 @@
-import type { HTMLAttributes } from "react";
+import * as React from "react";
+import { cn } from "@/lib/utils";
 
-export function Skeleton({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div aria-hidden="true" data-slot="skeleton" className={["ui-skeleton", className].filter(Boolean).join(" ")} {...props} />;
+function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="skeleton" aria-hidden="true" className={cn("animate-pulse rounded-md bg-[var(--surface-hover)]", className)} {...props} />;
 }
+export { Skeleton };

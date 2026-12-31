@@ -1,0 +1,82 @@
+import Link from "next/link";
+import { requireUser } from "@/lib/auth";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { WorkspaceSidebar } from "@/components/workspace-sidebar";
+import { ProjectSwitcher } from "@/components/project-switcher";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Card } from "@/components/ui/card";
+import { ArrowUpRight, Fingerprint, LockKeyhole, Palette, UserRound } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+
+export default async function AccountPage() {
+  const user = await requireUser();
+  const metadata = user.user_metadata ?? {};
+  const displayName = metadata.full_name ?? metadata.name ?? metadata.user_name ?? "Project Hub user";
+  const providers = user.app_metadata?.providers ?? (user.app_metadata?.provider ? [user.app_metadata.provider] : []);
+  const providerLabel = providers.length ? providers.map((provider: string) => provider === "github" ? "GitHub" : provider).join(", ") : "Managed by authentication provider";
+  const initials = String(displayName).split(/\\s+/).filter(Boolean).slice(0, 2).map((part: string) => part[0]).join("").toUpperCase() || "U";
+
+  return (
+    <SidebarProvider>
+      <main className="workspace-shell">
+        <WorkspaceSidebar user={user} active="account" projects={[]} />
+        <section className="workspace-main">
+          <header className="workspace-topbar">
+            <SidebarTrigger />
+            <ProjectSwitcher projects={[]} />
+            <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Account</strong></div>
+            <div className="workspace-top-actions"><span className="live-indicator"><i /> Personal account</span></div>
+          </header>
+          <div className="workspace-content">
+            <div className="dashboard-intro">
+              <div><div className="eyebrow">PERSONAL</div><h1>Account</h1><p>Manage your personal identity, sign-in details, and preferences.</p></div>
+            </div>
+
+            <section className="workspace-settings-grid" aria-label="Account settings">
+              <Card className="workspace-settings-card">
+                <div className="workspace-settings-card-heading"><span><UserRound aria-hidden="true" /></span><div><h2>Profile</h2><p>Your identity in Project Hub.</p></div></div>
+                <div className="account-profile-summary">
+                  <span className="account-profile-avatar" aria-hidden="true">{initials}</span>
+                  <div><strong>{displayName}</strong><small>{user.email ?? "No email provided by sign-in provider"}</small></div>
+                </div>
+                <dl className="workspace-settings-details">
+                  <div><dt>Display name</dt><dd>{displayName}</dd></div>
+                  <div><dt>Email address</dt><dd>{user.email ?? "Not available"}</dd></div>
+                </dl>
+                <p className="workspace-settings-note">Profile editing is not available yet. Your identity is currently provided by your sign-in account.</p>
+              </Card>
+
+              <Card className="workspace-settings-card">
+                <div className="workspace-settings-card-heading"><span><Fingerprint aria-hidden="true" /></span><div><h2>Authentication</h2><p>How you access Project Hub.</p></div></div>
+                <dl className="workspace-settings-details">
+                  <div><dt>Sign-in provider</dt><dd>{providerLabel}</dd></div>
+                  <div><dt>Email verification</dt><dd>{user.email_confirmed_at ? "Verified" : "Not confirmed"}</dd></div>
+                  <div><dt>Account created</dt><dd>{user.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { dateStyle: "medium" }) : "Unavailable"}</dd></div>
+                </dl>
+              </Card>
+
+              <Card className="workspace-settings-card">
+                <div className="workspace-settings-card-heading"><span><Palette aria-hidden="true" /></span><div><h2>Appearance</h2><p>Choose how Project Hub looks on this device.</p></div></div>
+                <div className="account-preference-row"><div><strong>Theme</strong><small>Switch between light and dark appearance.</small></div><ThemeToggle /></div>
+                <p className="workspace-settings-note">Your theme preference is stored locally in this browser.</p>
+              </Card>
+
+              <Card className="workspace-settings-card">
+                <div className="workspace-settings-card-heading"><span><LockKeyhole aria-hidden="true" /></span><div><h2>Security</h2><p>Account access and available controls.</p></div></div>
+                <ul className="workspace-settings-points">
+                  <li>Sign-in is handled by the configured authentication provider.</li>
+                  <li>Use the sign-out control in the sidebar to end your current session.</li>
+                  <li>Account deletion and session management controls are not available yet.</li>
+                </ul>
+                <Link className="workspace-settings-inline-link" href="/dashboard/settings">Review workspace access <ArrowUpRight className="size-3" aria-hidden="true" /></Link>
+              </Card>
+            </section>
+
+            <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> ACCOUNT</span><span>Personal account settings are separate from workspace configuration.</span></footer>
+          </div>
+        </section>
+      </main>
+    </SidebarProvider>
+  );
+}

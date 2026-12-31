@@ -3,7 +3,7 @@ phms_version: "0.1"
 type: "custom"
 title: "Development Guide"
 status: "draft"
-updated_at: "2026-12-31"
+updated_at: "2027-01-01"
 ---
 
 # Development
@@ -161,3 +161,13 @@ For production, configure the same variables in the hosting provider's server-si
 - GitHub App webhooks are received at `/api/webhooks/github`. Configure the App's webhook URL and secret, and subscribe to the `installation` event to synchronize deletion and suspension state. The webhook validates GitHub's HMAC SHA-256 signature.
 - Project Activity provides a manual PHMS snapshot refresh. It resolves the tracked branch and reads the manifest and registered documents at one pinned commit SHA.
 - Repository management supports individual and bulk removal from Project Hub. This never deletes GitHub repository contents.
+
+## Notes and whiteboards
+
+Workspace Notes and Project Notes are private to the signed-in Project Hub account. Notes are stored in Supabase and are not added to the connected GitHub repository or PHMS manifest. Project notes are tied to the selected repository and are removed when that repository is removed. Workspace notes are independent of project repositories.
+
+The notes editor supports Markdown-style headings, emphasis, lists, task checkboxes, quotes, and inline code. Changes autosave after a short idle period. Notes are personal in this release; they are not shared with other workspace members.
+
+Whiteboards are also stored in Supabase. A board can be linked to one selected project or remain workspace-level. The initial canvas supports freehand strokes, rectangles, ellipses, arrows, text, color selection, duplication, rename and deletion. Export formats include PNG, SVG and a Project Hub scene JSON file using the `.excalidraw` extension. Whiteboards are private to the signed-in account; real-time collaboration and shared cursors are intentionally out of scope until team collaboration is implemented.
+
+The notes and whiteboard APIs use server-side ownership checks and the service-role client for writes. The database tables have RLS enabled with owner-scoped authenticated SELECT policies; browser clients do not receive direct write grants. The whiteboard scene is JSONB with a 4 MiB size cap; note content is text with a 1 MiB cap.

@@ -68,7 +68,7 @@ export default async function ProjectPage({ params }: Props) {
 
   return (
     <main className="project-workspace">
-      <WorkspaceSidebar user={user} active="projects" />
+      <WorkspaceSidebar user={user} active="projects" projectContext />
       <aside className="project-sidebar">
         <Link href="/dashboard/projects" className="project-sidebar-brand">← <span>All projects</span></Link>
         <div className="project-sidebar-repo"><span className="project-repo-icon">⌘</span><div><strong>{snapshot?.project.name ?? repository.full_name.split("/").at(-1)}</strong><small>{repository.full_name}</small></div></div>

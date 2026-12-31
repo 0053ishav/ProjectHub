@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
+import { createPortal } from "react-dom";
 import { ArrowRight, Command, FileText, FolderKanban, LayoutDashboard, Search, Cable, Route, Flag, Activity, Plus } from "lucide-react";
 
 export type SearchItem = { label: string; href: string; group: string; keywords?: string };
@@ -80,7 +81,7 @@ export function ProjectSidebarSearch({ items = [] }: { items?: SearchItem[] }) {
         <span>Search anything...</span>
         <kbd><Command aria-hidden="true" /> K</kbd>
       </button>
-      {open ? (
+      {open ? createPortal(
         <div className="command-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
           <section className="command-dialog" role="dialog" aria-modal="true" aria-label="Search Project Hub">
             <div className="command-input-wrap">
@@ -100,7 +101,8 @@ export function ProjectSidebarSearch({ items = [] }: { items?: SearchItem[] }) {
             </div>
             <footer className="command-footer"><span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span><span><kbd>↵</kbd> to open</span><span><kbd>ESC</kbd> to close</span><span className="command-footer-brand">PROJECT HUB</span></footer>
           </section>
-        </div>
+        </div>,
+        document.body
       ) : null}
     </>
   );

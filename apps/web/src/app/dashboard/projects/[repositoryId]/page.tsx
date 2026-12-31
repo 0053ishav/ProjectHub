@@ -1,96 +1,276 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { verifyInstallationAccess } from "@/lib/github-access";
+import { ProjectWorkspaceLayout } from "@/components/project-workspace-layout";
+import { loadProjectWorkspace } from "@/lib/project-workspace";
+import {
+  Activity, AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, GitBranch,
+  CircleDashed, Clock3, FileCheck2, FileText, Flag, Layers3, Route, Target,
+} from "lucide-react";
 
 type Props = { params: Promise<{ repositoryId: string }> };
-
-type SnapshotDocument = {
-  id: string;
-  type: string;
-  title: string;
-  path: string;
-  section: string | null;
-  status: "loaded" | "unavailable";
-  parsed: { body: string; structuredBlocks: { type: string; data: Record<string, unknown> }[] } | null;
-};
-
 export const dynamic = "force-dynamic";
 
+type Phase = {
+  id: string;
+  title: string;
+  status: "planned" | "in_progress" | "completed" | "cancelled";
+  target_date?: string;
+  start_date?: string;
+  outcomes?: string[];
+};
+type Criterion = { id: string; description: string; status: "pending" | "met" | "not_met" };
+type Milestone = {
+  id: string;
+  title: string;
+  status: "planned" | "in_progress" | "completed" | "blocked";
+  target_date?: string;
+  description?: string;
+  goal?: string;
+  exit_criteria?: Criterion[];
+};
+type DashboardDocument = {
+  id: string;
+  title: string;
+  type: string;
+  path: string;
+  status: "loaded" | "unavailable";
+  parsed: {
+    structuredBlocks: { type: string; data: Record<string, unknown> }[];
+    frontmatter?: { updated_at?: string; status?: string } | null;
+  } | null;
+};
+
+const percent = (value: number, total: number) => total ? Math.round((value / total) * 100) : 0;
+const dateLabel = (value?: string) => {
+  if (!value) return "No target date";
+  const date = new Date(value + "T00:00:00");
+  return Number.isNaN(date.valueOf()) ? value : date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+};
+const statusLabel = (value: string) => value.replaceAll("_", " ");
+
 export default async function ProjectPage({ params }: Props) {
-  const user = await requireUser();
   const { repositoryId: rawId } = await params;
   const repositoryId = Number(rawId);
   if (!Number.isSafeInteger(repositoryId) || repositoryId <= 0) notFound();
-
-  const admin = createAdminClient();
-  const { data: repository } = await admin.from("selected_repositories")
-    .select("repository_id, full_name, default_branch, is_private, installation_id")
-    .eq("user_id", user.id)
-    .eq("repository_id", repositoryId)
-    .maybeSingle();
-
-  if (!repository) notFound();
-
-  const { data: installation } = await admin.from("github_installations")
-    .select("installation_id, suspended_at")
-    .eq("user_id", user.id)
-    .eq("id", repository.installation_id)
-    .maybeSingle();
-
-  if (!installation || installation.suspended_at) notFound();
-
-  try {
-    const verified = await verifyInstallationAccess(installation.installation_id);
-    if (!verified.repositories.some((item) => item.id === repositoryId)) notFound();
-  } catch {
-    notFound();
-  }
-
-  const { data: record } = await admin.from("project_snapshots")
-    .select("snapshot, commit_sha, fetched_at, stale_after, project_name, project_description, project_status")
-    .eq("user_id", user.id)
-    .eq("repository_id", repositoryId)
-    .eq("branch", repository.default_branch)
-    .order("fetched_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const snapshot = record?.snapshot as {
-    project: { name: string; description?: string; status?: string };
-    branch: string;
-    commitSha: string;
-    phmsVersion: string;
-    documents: SnapshotDocument[];
-    warnings: unknown[];
-  } | null;
+  const data = await loadProjectWorkspace(repositoryId);
+  const { repository, snapshot, projects, userLabel, user, record } = data;
+  const documents = (snapshot?.documents ?? []) as DashboardDocument[];
+  const loadedDocuments = documents.filter((document) => document.status === "loaded" && document.parsed);
+  const unavailableCount = documents.length - loadedDocuments.length;
+  const roadmapPhases: Phase[] = loadedDocuments.flatMap((document) =>
+    document.parsed!.structuredBlocks.filter((block) => block.type === "roadmap")
+      .flatMap((block) => (Array.isArray(block.data.phases) ? block.data.phases as Phase[] : []))
+  );
+  const milestones: Milestone[] = loadedDocuments.flatMap((document) =>
+    document.parsed!.structuredBlocks.filter((block) => block.type === "milestones")
+      .flatMap((block) => (Array.isArray(block.data.milestones) ? block.data.milestones as Milestone[] : []))
+  );
+  const completedPhases = roadmapPhases.filter((phase) => phase.status === "completed").length;
+  const activePhases = roadmapPhases.filter((phase) => phase.status === "in_progress").length;
+  const completedMilestones = milestones.filter((milestone) => milestone.status === "completed").length;
+  const blockedMilestones = milestones.filter((milestone) => milestone.status === "blocked").length;
+  const roadmapBreakdown = [
+    { key: "completed", label: "Completed", count: completedPhases },
+    { key: "in_progress", label: "In progress", count: activePhases },
+    { key: "planned", label: "Planned", count: roadmapPhases.filter((phase) => phase.status === "planned").length },
+    { key: "cancelled", label: "Cancelled", count: roadmapPhases.filter((phase) => phase.status === "cancelled").length },
+  ];
+  const milestoneBreakdown = [
+    { key: "completed", label: "Completed", count: completedMilestones },
+    { key: "in_progress", label: "In progress", count: milestones.filter((milestone) => milestone.status === "in_progress").length },
+    { key: "planned", label: "Planned", count: milestones.filter((milestone) => milestone.status === "planned").length },
+    { key: "blocked", label: "Blocked", count: blockedMilestones },
+  ];
+  const criteria = milestones.flatMap((milestone) => milestone.exit_criteria ?? []);
+  const metCriteria = criteria.filter((criterion) => criterion.status === "met").length;
+  const timelineMilestones = milestones
+    .filter((milestone) => milestone.target_date)
+    .sort((a, b) => (a.target_date ?? "").localeCompare(b.target_date ?? ""))
+    .slice(0, 6);
+  const warnings = snapshot?.warnings ?? [];
+  const base = `/dashboard/projects/${repositoryId}`;
+  const snapshotIsStale = Boolean(record?.stale_after && new Date(record.stale_after) < new Date());
+  const hasHealthWarnings = warnings.length > 0 || unavailableCount > 0 || blockedMilestones > 0 || snapshotIsStale;
 
   return (
-    <main className="app-shell">
-      <header className="topbar"><Link href="/dashboard" className="brand">project<span>hub</span></Link><Link className="text-button" href="/dashboard">← Workspace</Link></header>
-      <div className="dashboard-content">
-        <div className="page-heading"><div><Link href="/dashboard" className="back-link">← All projects</Link><div className="eyebrow">PHMS PROJECT</div><h1>{snapshot?.project.name ?? repository.full_name}</h1><p className="muted">{repository.full_name} · {repository.default_branch}</p></div><span className={snapshot ? "status-pill" : "status-pill status-warning"}>{snapshot ? "Snapshot loaded" : "No valid snapshot"}</span></div>
-        {!snapshot ? (
-          <div className="empty-state"><h3>This repository is selected, but not yet a PHMS project.</h3><p className="muted">Project Hub could not validate its root PROJECT_HUB.md manifest. Check the repository and save the selection again after fixing it.</p></div>
-        ) : (
-          <>
-            <section className="panel project-summary"><div className="eyebrow">PROJECT OVERVIEW</div><p>{snapshot.project.description ?? "No project description provided."}</p><div className="snapshot-meta"><span>PHMS {snapshot.phmsVersion}</span><span>Branch: {snapshot.branch}</span><span>Commit: <code>{snapshot.commitSha.slice(0, 12)}</code></span><span>Fetched: {new Date(record!.fetched_at).toLocaleString()}</span></div></section>
-            <section className="section-block"><div className="section-heading"><div><h2>Project documents</h2><p className="muted">Only files registered in PROJECT_HUB.md are shown.</p></div></div>
-              <div className="document-list">
-                {snapshot.documents.map((document) => (
-                  <article className="document-card" key={document.id}>
-                    <div className="document-heading"><div><span className="document-type">{document.type}</span><h3>{document.title}</h3><small>{document.path}{document.section ? ` · ${document.section}` : ""}</small></div><span className={document.status === "loaded" ? "status-pill" : "status-pill status-warning"}>{document.status}</span></div>
-                    {document.parsed ? <pre className="markdown-source">{document.parsed.body.trim() || "This document contains only structured PHMS data."}</pre> : <p className="muted small">This optional document is currently unavailable.</p>}
-                    {document.parsed?.structuredBlocks?.length ? <div className="structured-summary">{document.parsed.structuredBlocks.map((block, index) => <span key={index}>{block.type} data available</span>)}</div> : null}
-                  </article>
-                ))}
+    <ProjectWorkspaceLayout repository={repository} snapshot={snapshot} projects={projects} userLabel={userLabel} email={user.email} activeSection="overview">
+      {!snapshot ? (
+        <div className="workspace-empty"><span className="eyebrow">PHMS PROJECT</span><h1>No valid snapshot</h1><p>This repository is selected, but Project Hub could not validate its root <code>PROJECT_HUB.md</code> manifest. Check the repository and save the selection again after fixing it.</p><Link className="button button-secondary" href="/dashboard">Back to workspace</Link></div>
+      ) : (
+        <div className="project-dashboard">
+          <section className="project-dashboard-heading">
+            <div>
+              <div className="eyebrow">PROJECT OVERVIEW</div>
+              <div className="project-title-row">
+                <div><h1>{snapshot.project.name}</h1><p>{snapshot.project.description || "No project description provided in the PHMS manifest."}</p></div>
+                <span className="project-state">{statusLabel(snapshot.project.status ?? "not configured")}</span>
               </div>
+            </div>
+            <Link href={base + "/activity"} className="project-dashboard-updated"><Activity aria-hidden="true" /><span><small>SNAPSHOT UPDATED</small><strong>{record?.fetched_at ? new Date(record.fetched_at).toLocaleString() : "Unknown"}</strong></span><ArrowRight aria-hidden="true" /></Link>
+          </section>
+
+          <section className="project-kpi-grid" aria-label="Project summary">
+            <article className="project-kpi-card project-kpi-primary">
+              <div className="project-kpi-top"><span>Roadmap progress</span><Route aria-hidden="true" /></div>
+              <strong>{percent(completedPhases, roadmapPhases.length)}%</strong>
+              <div className="project-kpi-foot">{completedPhases} of {roadmapPhases.length} phases completed</div>
+              <div className="project-progress-track"><span style={{ width: percent(completedPhases, roadmapPhases.length) + "%" }} /></div>
+            </article>
+            <article className="project-kpi-card">
+              <div className="project-kpi-top"><span>Milestones delivered</span><Flag aria-hidden="true" /></div>
+              <strong>{completedMilestones}<small> / {milestones.length}</small></strong>
+              <div className="project-kpi-foot">{blockedMilestones ? blockedMilestones + " blocked" : "No blocked milestones recorded"}</div>
+              <div className="project-progress-track"><span style={{ width: percent(completedMilestones, milestones.length) + "%" }} /></div>
+            </article>
+            <article className="project-kpi-card">
+              <div className="project-kpi-top"><span>Exit criteria met</span><CheckCircle2 aria-hidden="true" /></div>
+              <strong>{metCriteria}<small> / {criteria.length}</small></strong>
+              <div className="project-kpi-foot">{percent(metCriteria, criteria.length)}% of defined criteria met</div>
+              <div className="project-progress-track"><span style={{ width: percent(metCriteria, criteria.length) + "%" }} /></div>
+            </article>
+            <article className="project-kpi-card">
+              <div className="project-kpi-top"><span>Documentation</span><FileCheck2 aria-hidden="true" /></div>
+              <strong>{loadedDocuments.length}<small> / {documents.length}</small></strong>
+              <div className="project-kpi-foot">{unavailableCount ? unavailableCount + " unavailable" : "All registered files loaded"}</div>
+              <div className="project-progress-track"><span style={{ width: percent(loadedDocuments.length, documents.length) + "%" }} /></div>
+            </article>
+          </section>
+
+          <section className="project-dashboard-panel project-delivery-chart" aria-label="Delivery status charts">
+            <div className="project-panel-heading">
+              <div><span className="section-kicker">DELIVERY ANALYTICS</span><h2>Progress at a glance</h2><p>Status distribution from the structured roadmap and milestone data.</p></div>
+            </div>
+            <div className="project-chart-grid">
+              {[
+                { title: "Roadmap phases", items: roadmapBreakdown, total: roadmapPhases.length },
+                { title: "Milestones", items: milestoneBreakdown, total: milestones.length },
+              ].map((chart) => (
+                <div className="project-status-chart" key={chart.title}>
+                  <div className="project-chart-title"><strong>{chart.title}</strong><span>{chart.total} total</span></div>
+                  {chart.total ? (
+                    <>
+                      <div className="project-chart-bar" role="img" aria-label={chart.title + ": " + chart.items.map((item) => item.label + " " + item.count).join(", ")}>
+                        {chart.items.filter((item) => item.count > 0).map((item) => (
+                          <span key={item.key} className={"project-chart-segment " + item.key} style={{ width: percent(item.count, chart.total) + "%" }} title={item.label + ": " + item.count} />
+                        ))}
+                      </div>
+                      <div className="project-chart-legend">
+                        {chart.items.map((item) => (
+                          <span key={item.key}><i className={"project-chart-dot " + item.key} /><span>{item.label}</span><b>{item.count}</b></span>
+                        ))}
+                      </div>
+                    </>
+                  ) : <div className="project-chart-empty">No structured {chart.title.toLowerCase()} data available yet.</div>}
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <div className="project-dashboard-grid">
+            <section className="project-dashboard-panel project-roadmap-panel">
+              <div className="project-panel-heading">
+                <div><span className="section-kicker">DELIVERY PLAN</span><h2>Roadmap</h2><p>Progress from structured PHMS roadmap data.</p></div>
+                <Link href={base + "/roadmap"}>View roadmap <ArrowRight aria-hidden="true" /></Link>
+              </div>
+              {roadmapPhases.length ? (
+                <>
+                  <div className="project-roadmap-summary">
+                    <span><i className="roadmap-dot completed" />{completedPhases} completed</span>
+                    <span><i className="roadmap-dot active" />{activePhases} in progress</span>
+                    <span><i className="roadmap-dot planned" />{roadmapPhases.filter((phase) => phase.status === "planned").length} planned</span>
+                  </div>
+                  <div className="project-phase-list">
+                    {roadmapPhases.slice(0, 5).map((phase) => (
+                      <div className="project-phase-row" key={phase.id}>
+                        <span className={"project-phase-marker " + phase.status}>{phase.status === "completed" ? "✓" : phase.status === "in_progress" ? "•" : "○"}</span>
+                        <span className="project-phase-copy"><strong>{phase.title}</strong><small>{phase.id}{phase.target_date ? " · Target " + dateLabel(phase.target_date) : ""}</small></span>
+                        <span className={"project-inline-status " + phase.status}>{statusLabel(phase.status)}</span>
+                      </div>
+                    ))}
+                  </div>
+                  {roadmapPhases.length > 5 ? <Link className="project-panel-more" href={base + "/roadmap"}>See all {roadmapPhases.length} phases <ArrowRight aria-hidden="true" /></Link> : null}
+                </>
+              ) : <div className="project-data-empty"><Layers3 aria-hidden="true" /><strong>No structured roadmap yet</strong><span>Add a `yaml phms:roadmap` block to a registered PHMS document.</span></div>}
             </section>
-            {snapshot.warnings.length ? <p className="notice">{snapshot.warnings.length} optional document warning(s) were reported.</p> : null}
-          </>
-        )}
-      </div>
-    </main>
+
+            <section className="project-dashboard-panel project-milestones-panel">
+              <div className="project-panel-heading">
+                <div><span className="section-kicker">DELIVERY TRACKER</span><h2>Milestones</h2><p>Defined delivery checkpoints and status.</p></div>
+                <Link href={base + "/milestones"}>View all <ArrowRight aria-hidden="true" /></Link>
+              </div>
+              {milestones.length ? (
+                <div className="project-milestone-list">
+                  {milestones.slice(0, 5).map((milestone) => (
+                    <div className="project-milestone-row" key={milestone.id}>
+                      <span className={"project-milestone-icon " + milestone.status}>{milestone.status === "completed" ? <CheckCircle2 aria-hidden="true" /> : milestone.status === "blocked" ? <AlertTriangle aria-hidden="true" /> : milestone.status === "in_progress" ? <Clock3 aria-hidden="true" /> : <CircleDashed aria-hidden="true" />}</span>
+                      <span className="project-milestone-copy"><strong>{milestone.title}</strong><small>{milestone.id} · {dateLabel(milestone.target_date)}</small></span>
+                      <span className={"project-inline-status " + milestone.status}>{statusLabel(milestone.status)}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : <div className="project-data-empty"><Flag aria-hidden="true" /><strong>No milestones defined</strong><span>Add a `yaml phms:milestones` block to a registered document.</span></div>}
+            </section>
+
+            <section className="project-dashboard-panel project-milestone-timeline">
+              <div className="project-panel-heading">
+                <div><span className="section-kicker">DELIVERY SCHEDULE</span><h2>Milestone timeline</h2><p>Target dates recorded in structured PHMS milestones.</p></div>
+                <Link href={base + "/milestones"}>View all <ArrowRight aria-hidden="true" /></Link>
+              </div>
+              {timelineMilestones.length ? (
+                <div className="project-timeline-list">
+                  {timelineMilestones.map((milestone) => (
+                    <div className="project-timeline-item" key={milestone.id}>
+                      <span className={"project-timeline-marker " + milestone.status} />
+                      <span className="project-timeline-date">{dateLabel(milestone.target_date)}</span>
+                      <span className="project-timeline-copy"><strong>{milestone.title}</strong><small>{milestone.id}</small></span>
+                      <span className={"project-inline-status " + milestone.status}>{statusLabel(milestone.status)}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : <div className="project-data-empty compact"><CalendarDays aria-hidden="true" /><strong>No milestone dates recorded</strong><span>Add target dates to PHMS milestones to build a delivery timeline.</span></div>}
+            </section>
+
+            <section className="project-dashboard-panel">
+              <div className="project-panel-heading">
+                <div><span className="section-kicker">PROJECT HEALTH</span><h2>Project health</h2><p>Documentation coverage, validation and source freshness.</p><span className={"project-health-status " + (hasHealthWarnings ? "needs-attention" : "healthy")} role="status">{hasHealthWarnings ? "Needs attention" : "Healthy"}</span></div>
+                <Link href={base + "/activity"}>Details <ArrowRight aria-hidden="true" /></Link>
+              </div>
+              <div className="project-health-list">
+                <div><span className="project-health-icon"><FileText aria-hidden="true" /></span><span><strong>Registered documents</strong><small>{documents.length} declared in PROJECT_HUB.md</small></span><b>{loadedDocuments.length}/{documents.length}</b></div>
+                <div><span className="project-health-icon"><AlertTriangle aria-hidden="true" /></span><span><strong>Snapshot warnings</strong><small>{warnings.length ? "Review document and validation warnings" : "No warnings in the saved snapshot"}</small></span><b>{warnings.length}</b></div>
+                <div><span className="project-health-icon"><Target aria-hidden="true" /></span><span><strong>Source branch</strong><small>{snapshot.branch}</small></span><b className="project-health-sha">{snapshot.commitSha.slice(0, 7)}</b></div>
+                <div><span className="project-health-icon"><Clock3 aria-hidden="true" /></span><span><strong>Snapshot freshness</strong><small>{snapshotIsStale ? "Past its configured freshness window" : "Within its configured freshness window"}</small></span><b className={snapshotIsStale ? "health-warning" : "health-good"}>{snapshotIsStale ? "Stale" : "Current"}</b></div>
+              </div>
+              <div className="project-health-footer"><span>PHMS {snapshot.phmsVersion}</span><span>{repository.is_private ? "Private repository" : "Public repository"}</span><Link href={base + "/docs"}>Browse docs <ArrowRight aria-hidden="true" /></Link></div>
+            </section>
+          </div>
+          <section className="project-dashboard-panel project-snapshot-activity">
+            <div className="project-panel-heading">
+              <div><span className="section-kicker">LATEST ACTIVITY</span><h2>Snapshot activity</h2><p>What Project Hub knows about the latest successful repository read.</p></div>
+              <Link href={base + "/activity"}>View details <ArrowRight aria-hidden="true" /></Link>
+            </div>
+            <div className="project-activity-feed">
+              <div className="project-activity-item">
+                <span className="project-activity-icon"><CheckCircle2 aria-hidden="true" /></span>
+                <span><strong>Repository snapshot stored</strong><small>{record?.fetched_at ? new Date(record.fetched_at).toLocaleString() : "Fetch time unavailable"}</small></span>
+                <b className="health-good">Saved</b>
+              </div>
+              <div className="project-activity-item">
+                <span className="project-activity-icon"><GitBranch aria-hidden="true" /></span>
+                <span><strong>Source revision pinned</strong><small>{snapshot.branch} · {snapshot.commitSha.slice(0, 12)}</small></span>
+                <b>GitHub</b>
+              </div>
+              <div className="project-activity-item">
+                <span className="project-activity-icon"><AlertTriangle aria-hidden="true" /></span>
+                <span><strong>Snapshot validation</strong><small>{warnings.length ? "Review the recorded warnings in snapshot details" : "No snapshot warnings recorded"}</small></span>
+                <b className={warnings.length ? "health-warning" : "health-good"}>{warnings.length ? warnings.length + " warnings" : "Clean"}</b>
+              </div>
+            </div>
+            <p className="project-activity-disclaimer">This is snapshot provenance, not a Git commit history or a record of individual document edits.</p>
+          </section>
+          <div className="project-dashboard-footer-note">Dashboard metrics are calculated only from structured PHMS data in registered repository files. No task, owner or sprint data is inferred.</div>
+        </div>
+      )}
+    </ProjectWorkspaceLayout>
   );
 }

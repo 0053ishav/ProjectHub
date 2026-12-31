@@ -90,6 +90,23 @@ Pull requests targeting `main` and pushes to `main` run a frozen-lockfile depend
 CI runs tests and syntax checks for the core, PHMS, and GitHub packages, including GitHub App JWT signing, OAuth code exchange, installation token scoping, pagination, and API error classification, plus the published PHMS documentation validator. Required branch protection should depend on one stable aggregate check, not individual component jobs.
 
 
+## Web UI conventions
+
+The web application uses Geist typography, semantic light/dark theme tokens, and shared primitives in `apps/web/src/components/ui`.
+
+- Use the shared Button, ButtonLink, Input, Textarea, Select, Checkbox, Badge, Card, Separator, and Skeleton primitives before introducing one-off controls.
+- Prefer semantic component variants over page-specific color declarations.
+- Keep interactive controls accessible: use native semantics, explicit labels, visible focus states, disabled states, and reduced-motion support.
+- Keep theme-aware styling tied to the CSS custom properties in `globals.css`; do not hardcode theme colors in component markup.
+- Use the `data-slot` attributes as stable component styling and inspection hooks.
+- Tailwind CSS 4 is compiled through `@tailwindcss/postcss`; do not add a Tailwind v3 configuration or `@tailwind` directives.
+- `apps/web/components.json` is the shadcn/ui CLI configuration. Keep its aliases aligned with `tsconfig.json` and keep the global stylesheet path accurate.
+- Use `cn` from `@/lib/utils` to combine utility classes safely. Use `buttonVariants` when a link should visually behave like a Button.
+- Use Radix primitives for controls that need keyboard navigation, focus management, and accessible state (for example Checkbox, Select, and Separator). Keep their wrappers in `components/ui`.
+- Use Lucide icons from `lucide-react`; avoid Unicode symbols for functional navigation or actions.
+- Keep application-specific layout and PHMS document-rendering styles in `globals.css`; shared primitive styling should use Tailwind utilities and semantic CSS variables.
+- Add UI dependencies to `apps/web/package.json`, regenerate `pnpm-lock.yaml` with pnpm 10, and verify `pnpm install --frozen-lockfile` before opening a pull request.
+
 ## Supabase persistence
 
 The hosted Supabase project is `project-hub` in the Mumbai region. Its schema is versioned in `supabase/migrations/`; the initial migration creates the installation, selected-repository, and project-snapshot tables.
@@ -110,6 +127,7 @@ The Next.js application lives in `apps/web` and uses Next.js 16 App Router, Reac
 3. Add the server-only Supabase service-role key. Never expose it with a `NEXT_PUBLIC_` prefix.
 4. Configure the GitHub App values: App ID, slug, client ID, client secret, and PEM private key. Store the private key as a server-only environment variable; use literal `\\n` separators if the hosting UI requires a single-line value.
 5. Set `NEXT_PUBLIC_SITE_URL` to the canonical origin (for local development, `http://localhost:3000`).
+6. Set `GITHUB_APP_WEBHOOK_SECRET` to the webhook secret configured in your GitHub App settings.
 
 ### GitHub and Supabase Auth configuration
 
@@ -132,3 +150,14 @@ pnpm --filter @project-hub/web dev
 Open `http://localhost:3000`. Sign in with GitHub, install the Project Hub GitHub App for a personal account or organization, then select repositories. Repository discovery resolves the default branch to one commit SHA and reads only the paths registered in `PROJECT_HUB.md`. The selected repository remains saved even if its manifest is invalid; it will not be counted as a valid PHMS project until discovery succeeds.
 
 For production, configure the same variables in the hosting provider's server-side environment settings. Keep the Supabase service-role key and GitHub App private key out of browser-visible variables and preview deployments that do not need them.
+
+
+### Account and access management
+
+- The Account page supports display-name updates through Supabase Auth metadata and email changes through the configured Auth confirmation flow. Email changes require a recent sign-in.
+- Account data export downloads profile details, Project Hub GitHub installation records, selected repositories, and PHMS snapshots as JSON. GitHub credentials and application secrets are excluded.
+- Session listing and per-device revocation use narrowly scoped database functions in the account session migration. The current session cannot be revoked from its own device; use global sign-out to end all sessions.
+- Protected requests check that the caller's Supabase Auth session still exists. This is a database lookup and should be kept on sensitive authenticated routes.
+- GitHub App webhooks are received at `/api/webhooks/github`. Configure the App's webhook URL and secret, and subscribe to the `installation` event to synchronize deletion and suspension state. The webhook validates GitHub's HMAC SHA-256 signature.
+- Project Activity provides a manual PHMS snapshot refresh. It resolves the tracked branch and reads the manifest and registered documents at one pinned commit SHA.
+- Repository management supports individual and bulk removal from Project Hub. This never deletes GitHub repository contents.

@@ -61,7 +61,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   return (
     <SidebarProvider>
     <main className="workspace-shell">
-      <WorkspaceSidebar user={user} active="overview" />
+      <WorkspaceSidebar user={user} active="overview" projects={projectSwitcherItems} />
 
       <section className="workspace-main">
         <header className="workspace-topbar"><SidebarTrigger /><ProjectSwitcher projects={projectSwitcherItems} />

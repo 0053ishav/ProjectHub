@@ -75,11 +75,15 @@ export default async function ProjectDocumentationPage({ params }: Props) {
   const documents = snapshot.documents ?? [];
   const sections = Array.from(new Set(documents.map((document) => document.section?.trim() || "General")));
   const userLabel = user.user_metadata?.user_name ?? user.email ?? "Signed in";
-  const searchItems = documents.map((document) => ({
+  const searchItems = [
+    ...projectSwitcherItems.map((project) => ({ label: project.name, href: "/dashboard/projects/" + project.repositoryId, group: "Projects", keywords: project.fullName })),
+    { label: "Connect GitHub", href: "/api/github/install", group: "Actions" },
+    ...documents.map((document) => ({
     label: document.title,
     href: "#doc-" + document.id,
-    group: document.section?.trim() || "General",
-  }));
+    group: document.section?.trim() || "Documentation",
+  }))
+  ];
   const loadedCount = documents.filter((document) => document.status === "loaded" && document.parsed).length;
 
   return (

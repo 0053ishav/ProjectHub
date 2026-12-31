@@ -37,14 +37,15 @@ export async function POST(request: NextRequest) {
     return jsonError("For security, sign out and sign in again before deleting your account.", 428);
   }
 
+  // Clear this browser's session before deleting the Auth user. This ensures
+  // the browser cannot keep presenting a stale session if the deletion succeeds.
+  const supabase = await createClient();
+  const { error: signOutError } = await supabase.auth.signOut({ scope: "local" });
+  if (signOutError) return jsonError("Could not securely end this session. Account was not deleted.", 500);
+
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.deleteUser(user.id);
-  if (error) return jsonError("Account deletion failed. Your account has not been removed.", 500);
-
-  // Clear the current browser session cookie after the Auth user and all
-  // user-owned database rows (which cascade from auth.users) have been deleted.
-  const supabase = await createClient();
-  await supabase.auth.signOut({ scope: "local" });
+  if (error) return jsonError("Account deletion failed. Sign in again to retry.", 500);
 
   return Response.json({ deleted: true }, {
     headers: { "Cache-Control": "private, no-store" },

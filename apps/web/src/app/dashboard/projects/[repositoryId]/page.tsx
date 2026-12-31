@@ -129,8 +129,8 @@ export default async function ProjectPage({ params }: Props) {
       </Sidebar>
 
       <section className="project-workspace-main">
-        <header className="project-workspace-topbar"><SidebarTrigger />
-          <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link></div><ProjectSwitcher projects={projectSwitcherItems} activeRepositoryId={repository.repository_id} />
+        <header className="project-workspace-topbar"><SidebarTrigger /><ProjectSwitcher projects={projectSwitcherItems} activeRepositoryId={repository.repository_id} />
+          <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link></div>
           <div className="project-top-meta"><span>{repository.default_branch}</span><span className="visibility-tag">{repository.is_private ? "Private" : "Public"}</span><a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer"><ExternalLink className="size-3" /> Open repository</a><ThemeToggle /></div>
         </header>
 

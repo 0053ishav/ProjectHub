@@ -25,6 +25,7 @@ export function SidebarProvider({ children, defaultOpen = true }: { children: Re
     const media = window.matchMedia("(max-width: 760px)");
     const update = () => setIsMobile(media.matches);
     update();
+    if (media.matches) setOpen(false);
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
@@ -81,9 +82,9 @@ export function SidebarFooter({ children, className }: { children: React.ReactNo
 }
 
 export function SidebarTrigger({ className }: { className?: string }) {
-  const { setOpen } = useSidebar();
+  const { open, setOpen } = useSidebar();
   return (
-    <button type="button" className={cn("sidebar-trigger", className)} aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl+B)" onClick={() => setOpen((value) => !value)}>
+    <button type="button" className={cn("sidebar-trigger", className)} aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl+B)" onClick={() => setOpen(!open)}>
       <PanelLeft className="size-4" aria-hidden="true" />
     </button>
   );

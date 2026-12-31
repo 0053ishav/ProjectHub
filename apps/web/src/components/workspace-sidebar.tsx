@@ -6,10 +6,10 @@ type WorkspaceUser = {
   user_metadata?: { user_name?: string | null } | null;
 };
 
-export function WorkspaceSidebar({ user, active }: { user: WorkspaceUser; active: "overview" | "projects" | "connections" }) {
+export function WorkspaceSidebar({ user, active }: { user: WorkspaceUser; active: "overview" | "projects" | "connections"; projectContext?: boolean }) {
   const label = user.user_metadata?.user_name ?? user.email ?? "Signed in";
   return (
-    <aside className="workspace-sidebar">
+    <aside className={projectContext ? "workspace-sidebar project-global-sidebar" : "workspace-sidebar"}>
       <Link href="/" className="brand sidebar-brand">project<span>hub</span><span className="brand-mark">◈</span></Link>
       <div className="workspace-switcher"><span className="workspace-avatar">W</span><span><strong>My workspace</strong><small>Personal</small></span><span className="switcher-chevron">⌄</span></div>
       <div className="sidebar-label">WORKSPACE</div>

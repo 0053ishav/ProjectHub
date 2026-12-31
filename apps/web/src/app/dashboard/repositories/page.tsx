@@ -64,6 +64,14 @@ export default async function RepositoriesPage({ searchParams }: Props) {
                     <span className="repository-overview-copy"><strong>{item.full_name}</strong><small>{installation?.account_login ?? "GitHub installation"} · {item.default_branch} · {item.is_private ? "Private" : "Public"}</small></span>
                     {projectNames.has(Number(item.repository_id)) ? <Link className="repository-overview-open" href={"/dashboard/projects/" + item.repository_id}>Open project <ExternalLink aria-hidden="true" className="size-3" /></Link> : null}
                     {installation ? <Link className="repository-overview-manage" href={"/dashboard/repositories?installationId=" + installation.installation_id}>Manage selection <ExternalLink aria-hidden="true" className="size-3" /></Link> : null}
+                    <DestructiveAction
+                      endpoint={"/api/github/repositories/" + item.repository_id}
+                      label="Remove"
+                      confirmTitle={"Remove " + item.full_name + " from Project Hub?"}
+                      confirmMessage="This removes the repository from this workspace and deletes its cached project snapshot. The GitHub repository and its contents will not be changed."
+                      successMessage="The repository was removed from this workspace."
+                      variant="ghost"
+                    />
                   </article>;
                 })}</div> : <div className="dashboard-empty"><div className="empty-illustration">⌘</div><h3>No repositories selected</h3><p>Connect a GitHub installation and choose repositories to add them to your workspace.</p><Button asChild variant="default"><Link href="/dashboard/connections">View GitHub connections</Link></Button></div>}
               </section>

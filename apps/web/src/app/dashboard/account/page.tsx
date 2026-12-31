@@ -7,6 +7,8 @@ import { ProjectSwitcher } from "@/components/project-switcher";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Card } from "@/components/ui/card";
 import { DestructiveAction } from "@/components/destructive-action";
+import { AccountProfileForm } from "@/components/account-profile-form";
+import { AccountDataExport } from "@/components/account-data-export";
 import { ArrowUpRight, Fingerprint, LockKeyhole, Palette, UserRound } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -53,11 +55,7 @@ export default async function AccountPage() {
                   <span className="account-profile-avatar" aria-hidden="true">{initials}</span>
                   <div><strong>{displayName}</strong><small>{user.email ?? "No email provided by sign-in provider"}</small></div>
                 </div>
-                <dl className="workspace-settings-details">
-                  <div><dt>Display name</dt><dd>{displayName}</dd></div>
-                  <div><dt>Email address</dt><dd>{user.email ?? "Not available"}</dd></div>
-                </dl>
-                <p className="workspace-settings-note">Profile editing is not available yet. Your identity is currently provided by your sign-in account.</p>
+                <AccountProfileForm displayName={String(displayName)} email={user.email ?? ""} />
               </Card>
 
               <Card className="workspace-settings-card">
@@ -66,6 +64,7 @@ export default async function AccountPage() {
                   <div><dt>Sign-in provider</dt><dd>{providerLabel}</dd></div>
                   <div><dt>Email verification</dt><dd>{user.email_confirmed_at ? "Verified" : "Not confirmed"}</dd></div>
                   <div><dt>Account created</dt><dd>{user.created_at ? new Date(user.created_at).toLocaleDateString(undefined, { dateStyle: "medium" }) : "Unavailable"}</dd></div>
+                  <div><dt>Last sign-in</dt><dd>{user.last_sign_in_at ? new Date(user.last_sign_in_at).toLocaleString() : "Unavailable"}</dd></div>
                 </dl>
               </Card>
 
@@ -81,6 +80,7 @@ export default async function AccountPage() {
                   <li>Sign-in is handled by the configured authentication provider.</li>
                   <li>Use the sign-out control in the sidebar to end your current session.</li>
                   <li>End all active Project Hub sessions across your devices when needed.</li>
+                  <li>Individual device sessions are not listed by the current Auth integration; global revocation is available below.</li>
                 </ul>
                 <DestructiveAction
                   endpoint="/api/account/sessions"
@@ -96,6 +96,12 @@ export default async function AccountPage() {
                 <Link className="workspace-settings-inline-link" href="/dashboard/settings">Review workspace access <ArrowUpRight className="size-3" aria-hidden="true" /></Link>
               </Card>
             </section>
+
+            <Card className="workspace-settings-card account-export-card">
+              <div className="workspace-settings-card-heading"><span><Fingerprint aria-hidden="true" /></span><div><h2>Personal data</h2><p>Take a copy of your Project Hub account and workspace data.</p></div></div>
+              <p className="workspace-settings-note">The export includes your profile details, GitHub installation records, selected repositories, and stored PHMS snapshots. It never includes GitHub credentials or application secrets.</p>
+              <AccountDataExport />
+            </Card>
 
             <Card className="workspace-settings-card account-danger-zone">
               <div className="workspace-settings-card-heading"><span><LockKeyhole aria-hidden="true" /></span><div><h2>Danger zone</h2><p>Permanent actions affecting your personal Project Hub account.</p></div></div>

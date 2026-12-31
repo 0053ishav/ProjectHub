@@ -9,6 +9,7 @@ import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card } from "@/components/ui/card";
 import { DestructiveAction } from "@/components/destructive-action";
+import { ConnectionHealthCheck } from "@/components/connection-health-check";
 import { ArrowRight, ExternalLink, Plus } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +45,7 @@ export default async function ConnectionsPage() {
           <span className={valid ? "connection-status" : "connection-status connection-status-error"}><i />{valid ? "Access verified" : "Access unavailable"}</span>
           <div className="connection-repo-count"><strong>{repositoryCount}</strong><small>accessible repositories</small></div>
           <div className="connection-row-actions">
+            <ConnectionHealthCheck installationId={installation.installation_id} />
             <Link className="manage-link" href={"/dashboard/repositories?installationId=" + installation.installation_id}>Manage repositories <ArrowRight className="size-3" aria-hidden="true" /></Link>
             <DestructiveAction
               endpoint={"/api/github/connections/" + installation.installation_id}

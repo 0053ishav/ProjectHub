@@ -2011,6 +2011,33 @@ body {
 }
 
 
+/* Project overview delivery status charts. */
+.project-delivery-chart { margin: 0 0 13px; }
+.project-chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.project-status-chart { min-width: 0; }
+.project-chart-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 13px; }
+.project-chart-title strong { color: var(--text); font-size: 12px; font-weight: 600; }
+.project-chart-title > span { color: var(--muted); font-family: var(--font-mono); font-size: 10px; }
+.project-chart-bar { display: flex; width: 100%; height: 12px; overflow: hidden; gap: 2px; border-radius: 99px; background: var(--surface-hover); }
+.project-chart-segment { display: block; min-width: 0; height: 100%; transition: width 180ms ease; }
+.project-chart-segment:first-child { border-radius: 99px 0 0 99px; }
+.project-chart-segment:last-child { border-radius: 0 99px 99px 0; }
+.project-chart-segment.completed, .project-chart-dot.completed { background: var(--success); }
+.project-chart-segment.in_progress, .project-chart-dot.in_progress { background: var(--accent); }
+.project-chart-segment.planned, .project-chart-dot.planned { background: var(--line-strong); }
+.project-chart-segment.cancelled, .project-chart-dot.cancelled { background: var(--muted); }
+.project-chart-segment.blocked, .project-chart-dot.blocked { background: var(--danger); }
+.project-chart-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-top: 15px; }
+.project-chart-legend > span { display: flex; min-width: 0; align-items: center; gap: 7px; color: var(--muted-strong); font-size: 10px; }
+.project-chart-legend > span > span { overflow: hidden; flex: 1; text-overflow: ellipsis; white-space: nowrap; }
+.project-chart-legend b { color: var(--text); font-family: var(--font-mono); font-size: 10px; font-weight: 600; }
+.project-chart-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; }
+.project-chart-empty { padding: 15px 0; color: var(--muted); font-size: 11px; }
+@media (max-width: 680px) {
+  .project-chart-grid { grid-template-columns: 1fr; gap: 23px; }
+  .project-chart-legend { gap: 9px 12px; }
+}
+
 /* File-driven project overview dashboard. */
 .project-dashboard { width: 100%; max-width: 1240px; margin: 0 auto; }
 .project-dashboard-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin: 5px 0 25px; }

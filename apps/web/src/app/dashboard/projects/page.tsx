@@ -31,7 +31,7 @@ export default async function ProjectsPage() {
   const projectSwitcherItems = visibleRepositories.map((repo) => ({ repositoryId: repo.repository_id, name: snapshotById.get(Number(repo.repository_id))?.project_name ?? repo.full_name, fullName: repo.full_name }));
 
   return <SidebarProvider><main className="workspace-shell">
-    <WorkspaceSidebar user={user} active="projects" />
+    <WorkspaceSidebar user={user} active="projects" projects={projectSwitcherItems} />
     <section className="workspace-main">
       <header className="workspace-topbar"><SidebarTrigger /><ProjectSwitcher projects={projectSwitcherItems} /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Projects</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub access verified</span><ThemeToggle /></div></header>
       <div className="workspace-content">

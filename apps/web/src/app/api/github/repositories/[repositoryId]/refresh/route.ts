@@ -15,6 +15,7 @@ type Context = { params: Promise<{ repositoryId: string }> };
 export async function POST(request: NextRequest, context: Context) {
   const user = await requireUser();
   if (!hasTrustedOrigin(request, publicEnv.siteUrl())) return jsonError("Request origin is not allowed.", 403);
+  if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) return jsonError("Content-Type must be application/json.", 415);
   const { repositoryId: rawId } = await context.params;
   if (!/^[1-9]\d*$/.test(rawId)) return jsonError("A valid repository ID is required.");
   const repositoryId = Number(rawId);

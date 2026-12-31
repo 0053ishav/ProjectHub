@@ -88,7 +88,7 @@ export default async function ProjectDocumentationPage({ params }: Props) {
         <Sidebar className="project-sidebar docs-sidebar" collapsible="none">
           <WorkspaceSwitcher className="project-workspace-switcher" />
           <ProjectSidebarSearch items={searchItems} />
-          <Link className="project-nav-link workspace-back-link docs-workspace-back-link" href={`/dashboard/projects/${repositoryId}`}><ArrowLeft aria-hidden="true" />Back to project</Link>
+          <Link className="project-nav-link workspace-back-link docs-workspace-back-link" href={`/dashboard/projects/${repositoryId}`}><ArrowLeft aria-hidden="true" />Projects</Link>
           <div className="project-sidebar-scroll-area">
             <div className="project-nav-label docs-sidebar-heading"><BookOpen aria-hidden="true" /> DOCUMENTATION</div>
             {sections.length ? sections.map((section) => (

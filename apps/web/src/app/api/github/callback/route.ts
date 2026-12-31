@@ -3,7 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createGitHubApp } from "@/lib/github-app";
 import { INSTALL_STATE_COOKIE, isValidInstallState } from "@/lib/install-state";
-import { publicEnv } from "@/lib/env";
+import { publicEnv } from "@/lib/public-env";
 
 export const runtime = "nodejs";
 

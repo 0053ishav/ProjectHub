@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
-import { serverEnv, publicEnv } from "@/lib/env";
+import { serverEnv } from "@/lib/server-env";
+import { publicEnv } from "@/lib/public-env";
 import { createInstallState, INSTALL_STATE_COOKIE } from "@/lib/install-state";
 
 export const runtime = "nodejs";

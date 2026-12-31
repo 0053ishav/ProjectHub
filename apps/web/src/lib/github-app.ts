@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createGitHubAppAuthAdapter } from "@project-hub/github";
-import { serverEnv } from "@/lib/env";
+import { serverEnv } from "@/lib/server-env";
 
 export function createGitHubApp() {
   return createGitHubAppAuthAdapter({

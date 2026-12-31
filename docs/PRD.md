@@ -154,6 +154,18 @@ The MVP is ready when:
 - Project Hub-managed teams, roles, and invitations.
 - Running code or plugins supplied by project repositories.
 
+## Future release candidates
+
+The following capabilities are intentionally deferred until the product has the underlying workflows, data, and business model to support them. They are product direction, not committed release dates.
+
+- **Team management:** multi-user workspaces, invitations, membership, and role-based access. Defer until collaboration and workspace ownership semantics are designed.
+- **Billing:** plans, subscriptions, usage limits, and payment management. Defer until a paid product model and measurable value tiers exist.
+- **Analytics:** meaningful project and workspace insights based on trustworthy, well-defined data. Do not present snapshot counts or refresh metadata as product analytics.
+- **Activity:** a genuine event feed for relevant GitHub and Project Hub events. Snapshot refresh timestamps are provenance metadata, not an activity feed.
+- **Templates:** reusable project/document templates with a defined creation and application workflow. Defer until that workflow exists.
+
+These capabilities must not appear as active navigation destinations until their corresponding features are implemented.
+
 ## Success measures
 
 - Time from GitHub connection to first valid project displayed.

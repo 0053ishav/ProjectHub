@@ -4,6 +4,8 @@ import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { ProjectSidebarSearch } from "@/components/project-sidebar-search";
+import { signOut } from "@/app/actions";
 import { MarkdownContent, MilestonesView, RoadmapView } from "@/components/phms-views";
 
 type StructuredBlock = { type: string; data: Record<string, unknown> };
@@ -59,6 +61,14 @@ export default async function ProjectPage({ params }: Props) {
     .limit(1).maybeSingle();
   const snapshot = record?.snapshot as Snapshot | null;
   const documents = snapshot?.documents ?? [];
+  const userLabel = user.user_metadata?.user_name ?? user.email ?? "Signed in";
+  const searchItems = [
+    { label: "Overview", href: "#overview", group: "Project" },
+    { label: "Roadmap", href: "#roadmap", group: "Project" },
+    { label: "Milestones", href: "#milestones", group: "Project" },
+    { label: "Activity & snapshot", href: "#activity", group: "Project resources" },
+    ...documents.map((document) => ({ label: document.title, href: "#doc-" + document.id, group: document.section?.trim() || "Documentation" })),
+  ];
   const loadedDocuments = documents.filter((document) => document.status === "loaded" && document.parsed);
   const roadmapBlocks = loadedDocuments.flatMap((document) => (document.parsed?.structuredBlocks ?? [])
     .filter((block) => block.type === "roadmap").map((block) => ({ document, data: block.data })));
@@ -68,7 +78,11 @@ export default async function ProjectPage({ params }: Props) {
   return (
     <main className="project-workspace">
       <aside className="project-sidebar">
-        <Link href="/dashboard/projects" className="project-sidebar-brand">← <span>All projects</span></Link>
+        <details className="project-workspace-switcher">
+          <summary><span className="workspace-avatar">W</span><span><strong>My workspace</strong><small>Personal</small></span><span className="switcher-chevron">⌄</span></summary>
+          <div className="project-workspace-menu"><Link href="/dashboard">Personal workspace <span>✓</span></Link></div>
+        </details>
+        <ProjectSidebarSearch items={searchItems}/>
         <div className="project-sidebar-repo"><span className="project-repo-icon">⌘</span><div><strong>{snapshot?.project.name ?? repository.full_name.split("/").at(-1)}</strong><small>{repository.full_name}</small></div></div>
         <div className="project-nav-label">PROJECT</div>
         <nav className="project-nav" aria-label="Project navigation">
@@ -96,7 +110,16 @@ export default async function ProjectPage({ params }: Props) {
           <a href="#activity" className="project-nav-link"><span>◷</span>Activity & snapshot</a>
           <a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer" className="project-nav-link"><span>⌘</span>GitHub repository <small>↗</small></a>
         </nav>
-        <div className="project-sidebar-footer"><span className="project-sidebar-status"/><span>Read-only GitHub snapshot</span></div>
+        <div className="project-sidebar-workspace-links">
+          <div className="project-sidebar-divider"/>
+          <Link href="/dashboard/projects" className="project-nav-link"><span>◇</span>All projects</Link>
+          <Link href="/dashboard/connections" className="project-nav-link"><span>⌘</span>Connections</Link>
+        </div>
+        <div className="project-sidebar-footer project-sidebar-user">
+          <span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span>
+          <span className="project-sidebar-user-info"><strong>{userLabel}</strong><small>Personal account</small></span>
+          <form action={signOut}><button className="signout-icon" aria-label="Sign out" title="Sign out">↗</button></form>
+        </div>
       </aside>
 
       <section className="project-workspace-main">

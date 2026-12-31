@@ -128,7 +128,7 @@ export function RepositoryPicker({ installationId }: { installationId: number })
             <span className="muted small">Project Hub requests read-only repository access.</span>
             <Button className="button button-primary" onClick={save} disabled={saving}>
               {saving ? "Saving…" : "Save selection"}
-            </button>
+            </Button>
           </div>
         </>
       )}

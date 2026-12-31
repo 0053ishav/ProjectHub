@@ -124,7 +124,7 @@ export default async function ProjectPage({ params }: Props) {
           <span className="project-sidebar-user-info"><strong>{userLabel}</strong><small>Personal account</small></span>
           <form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out"><LogOut className="size-4" /></Button></form>
         </div>
-      </aside>
+      </Sidebar>
 
       <section className="project-workspace-main">
         <header className="project-workspace-topbar"><SidebarTrigger />

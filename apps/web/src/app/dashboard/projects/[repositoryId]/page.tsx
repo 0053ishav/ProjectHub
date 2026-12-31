@@ -11,7 +11,7 @@ import { MarkdownContent, MilestonesView, RoadmapView } from "@/components/phms-
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Sidebar, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { Activity, Cable, ChevronsUpDown, ExternalLink, FileText, Flag, FolderKanban, GitBranch, LayoutDashboard, LogOut, Route } from "lucide-react";
+import { Activity, Cable, ChevronRight, ExternalLink, FileText, Flag, FolderKanban, GitBranch, LayoutDashboard, LogOut, Route } from "lucide-react";
 
 type StructuredBlock = { type: string; data: Record<string, unknown> };
 type SnapshotDocument = {
@@ -74,7 +74,7 @@ export default async function ProjectPage({ params }: Props) {
     { label: "Roadmap", href: "#roadmap", group: "Project" },
     { label: "Milestones", href: "#milestones", group: "Project" },
     { label: "Activity & snapshot", href: "#activity", group: "Project resources" },
-    ...documents.map((document) => ({ label: document.title, href: "#doc-" + document.id, group: document.section?.trim() || "Documentation" })),
+    ...documents.map((document) => ({ label: document.title, href: "/dashboard/projects/" + repositoryId + "/docs#doc-" + document.id, group: document.section?.trim() || "Documentation" })),
   ];
   const loadedDocuments = documents.filter((document) => document.status === "loaded" && document.parsed);
   const roadmapBlocks = loadedDocuments.flatMap((document) => (document.parsed?.structuredBlocks ?? [])
@@ -97,28 +97,12 @@ export default async function ProjectPage({ params }: Props) {
           <a href="#roadmap" className="project-nav-link"><Route aria-hidden="true" />Roadmap <small>{roadmapBlocks.length}</small></a>
           <a href="#milestones" className="project-nav-link"><Flag aria-hidden="true" />Milestones <small>{milestoneBlocks.length}</small></a>
         </nav>
-        <details className="project-document-dropdown" open>
-          <summary className="project-nav-label documents-label">
-            <span>DOCUMENTATION</span>
-            <ChevronsUpDown className="size-3" aria-hidden="true" />
-          </summary>
-          <div className="project-document-dropdown-content">
-            {Array.from(new Set(documents.map((document) => document.section?.trim() || "General"))).map((section) => (
-              <div className="project-document-group" key={section}>
-                <div className="project-document-group-label">{section}</div>
-                <nav className="project-nav document-nav" aria-label={section + " documents"}>
-                  {documents.filter((document) => (document.section?.trim() || "General") === section).map((document) => (
-                    <a key={document.id} href={"#doc-" + document.id} className="project-nav-link">
-                      {document.type === "architecture" ? <GitBranch className="doc-nav-icon" aria-hidden="true" /> : document.type === "roadmap" ? <Route className="doc-nav-icon" aria-hidden="true" /> : document.type === "milestones" ? <Flag className="doc-nav-icon" aria-hidden="true" /> : <FileText className="doc-nav-icon" aria-hidden="true" />}
-                      <span className="doc-nav-title">{document.title}</span>
-                      {document.status === "unavailable" ? <i className="doc-unavailable"/> : null}
-                    </a>
-                  ))}
-                </nav>
-              </div>
-            ))}
-          </div>
-        </details>
+        <Link href={`/dashboard/projects/${repositoryId}/docs`} className="project-nav-link project-document-entry">
+          <FileText aria-hidden="true" />
+          <span>Documentation</span>
+          <span className="project-document-count">{documents.length}</span>
+          <ChevronRight className="project-document-arrow" aria-hidden="true" />
+        </Link>
         <div className="project-nav-label project-activity-label">PROJECT RESOURCES</div>
         <nav className="project-nav" aria-label="Project resources">
           <a href="#activity" className="project-nav-link"><Activity aria-hidden="true" />Activity & snapshot</a>

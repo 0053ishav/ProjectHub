@@ -1714,3 +1714,49 @@ body {
 .project-top-meta > a:hover {
   color: var(--accent);
 }
+
+/* Project switcher: override legacy fixed dark-theme text colors in both themes. */
+.topbar-project-switcher > summary,
+.topbar-project-switcher > summary * {
+  color: var(--text);
+}
+.topbar-project-switcher > summary .topbar-project-icon {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.topbar-project-switcher > summary .topbar-project-copy small,
+.topbar-project-switcher > summary .topbar-project-chevron {
+  color: var(--muted);
+}
+.topbar-project-menu {
+  color: var(--text);
+  background: var(--surface-raised);
+  border-color: var(--line-strong);
+}
+.topbar-project-menu-label {
+  color: var(--muted);
+}
+.topbar-project-menu-copy strong {
+  color: var(--text);
+}
+.topbar-project-menu-copy small {
+  color: var(--muted);
+}
+.topbar-project-current {
+  color: var(--accent);
+}
+.topbar-project-menu > a {
+  color: var(--text);
+}
+.topbar-project-menu > a:hover,
+.topbar-project-menu > a[aria-current="page"] {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+.topbar-project-menu > .topbar-project-manage {
+  color: var(--muted-strong);
+  border-top-color: var(--line);
+}
+.topbar-project-menu > .topbar-project-manage:hover {
+  color: var(--text);
+}

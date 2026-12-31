@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { LoaderCircle, Trash2 } from "lucide-react";
 
 type Repository = { repository_id: number; full_name: string };
@@ -33,7 +32,7 @@ export function RepositoryBulkRemove({ repositories }: { repositories: Repositor
   }
   return <section className="repository-bulk-panel">
     <div className="repository-bulk-heading"><div><strong>Bulk actions</strong><small>Select repositories to remove several at once.</small></div><Button type="button" variant="outline" size="sm" onClick={() => setSelected(allSelected ? [] : repositories.map((item) => item.repository_id))}>{allSelected ? "Clear selection" : "Select all"}</Button></div>
-    <div className="repository-bulk-list">{repositories.map((item) => <label key={item.repository_id}><Checkbox checked={selected.includes(item.repository_id)} onCheckedChange={(checked) => toggle(item.repository_id, checked === true)} /><span>{item.full_name}</span></label>)}</div>
+    <div className="repository-bulk-list">{repositories.map((item) => <label key={item.repository_id}><input type="checkbox" checked={selected.includes(item.repository_id)} onChange={(event) => toggle(item.repository_id, event.target.checked)} aria-label={"Select " + item.full_name} /><span>{item.full_name}</span></label>)}</div>
     <div className="repository-bulk-footer"><span>{selected.length} selected</span><Button type="button" variant="destructive" size="sm" disabled={!selected.length || busy} onClick={remove}>{busy ? <LoaderCircle className="size-3.5 animate-spin" /> : <Trash2 className="size-3.5" />} Remove selected</Button></div>
     {error ? <p className="account-form-error" role="alert">{error}</p> : null}
   </section>;

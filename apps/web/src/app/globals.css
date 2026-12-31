@@ -1502,3 +1502,47 @@ body {
     padding-top: 8px;
   }
 }
+
+
+/* Quiet separators between navigation rows in both workspace and project sidebars. */
+.sidebar-nav,
+.project-nav {
+  gap: 0;
+}
+.sidebar-nav > .sidebar-link,
+.project-nav > .project-nav-link {
+  position: relative;
+}
+.sidebar-nav > .sidebar-link + .sidebar-link::before,
+.project-nav > .project-nav-link + .project-nav-link::before {
+  position: absolute;
+  top: 0;
+  right: 12px;
+  left: 12px;
+  height: 1px;
+  background: color-mix(in srgb, var(--line) 72%, transparent);
+  content: "";
+  pointer-events: none;
+}
+.project-nav > .project-nav-link + .project-nav-link::before {
+  right: 10px;
+  left: 10px;
+}
+/* Keep the standalone Documentation row aligned with the same separator rhythm. */
+.project-sidebar-scroll-area > .project-document-entry {
+  position: relative;
+  margin-top: 0;
+}
+.project-sidebar-scroll-area > .project-document-entry::before,
+.project-sidebar-scroll-area > .project-activity-label::before {
+  position: absolute;
+  top: -4px;
+  right: 10px;
+  left: 10px;
+  height: 1px;
+  background: color-mix(in srgb, var(--line) 72%, transparent);
+  content: "";
+}
+.project-sidebar-scroll-area > .project-activity-label {
+  position: relative;
+}

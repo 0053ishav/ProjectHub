@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signOut } from "@/app/actions";
+import { Button } from "@/components/ui/button";
 
 type WorkspaceUser = {
   email?: string | null;
@@ -24,7 +25,7 @@ export function WorkspaceSidebar({ user, active, projectContext = false }: { use
       </nav>
       <div className="sidebar-bottom">
         <div className="sidebar-help"><span className="help-icon">?</span><span><strong>Built on PHMS</strong><small>Structured project docs</small></span></div>
-        <div className="sidebar-user"><span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span><span className="sidebar-user-info"><strong>{label}</strong><small>Personal account</small></span><form action={signOut}><button className="signout-icon" aria-label="Sign out" title="Sign out">↗</button></form></div>
+        <div className="sidebar-user"><span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span><span className="sidebar-user-info"><strong>{label}</strong><small>Personal account</small></span><form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out">↗</Button></form></div>
       </div>
     </aside>
   );

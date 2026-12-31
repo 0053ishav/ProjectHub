@@ -6,14 +6,16 @@ import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from "@/components/ui/sidebar";
 import { ProjectSidebarSearch } from "@/components/project-sidebar-search";
 import { WorkspaceSwitcher } from "@/components/workspace-switcher";
-import { ArrowLeft, Cable, CircleHelp, ExternalLink, FolderGit2, FolderKanban, LayoutDashboard, LogOut, Settings } from "lucide-react";
+import { Activity, ArrowLeft, BarChart3, Cable, CircleHelp, CreditCard, ExternalLink, FolderGit2, FolderKanban, LayoutDashboard, LayoutTemplate, LogOut, Settings, Users } from "lucide-react";
 
 type WorkspaceUser = {
   email?: string | null;
   user_metadata?: { user_name?: string | null } | null;
 };
 
-export function WorkspaceSidebar({ user, active, projectContext = false, projects = [] }: { user: WorkspaceUser; active: "overview" | "projects" | "repositories" | "connections" | "settings"; projectContext?: boolean; projects?: { repositoryId: number; name: string; fullName: string }[] }) {
+type WorkspaceSection = "overview" | "projects" | "repositories" | "connections" | "settings" | "team" | "billing" | "analytics" | "activity" | "templates";
+
+export function WorkspaceSidebar({ user, active, projectContext = false, projects = [] }: { user: WorkspaceUser; active: WorkspaceSection; projectContext?: boolean; projects?: { repositoryId: number; name: string; fullName: string }[] }) {
   const label = user.user_metadata?.user_name ?? user.email ?? "Signed in";
   const items = [
     ...projects.map((project) => ({ label: project.name, href: "/dashboard/projects/" + project.repositoryId, group: "Projects", keywords: project.fullName })),
@@ -22,11 +24,18 @@ export function WorkspaceSidebar({ user, active, projectContext = false, project
     { label: "GitHub Connections", href: "/dashboard/connections", group: "Integrations" },
     { label: "Repositories", href: "/dashboard/repositories", group: "Integrations" },
     { label: "Workspace Settings", href: "/dashboard/settings", group: "Preferences" },
+    { label: "Team management", href: "/dashboard/team", group: "Future releases" },
+    { label: "Billing", href: "/dashboard/billing", group: "Future releases" },
+    { label: "Analytics", href: "/dashboard/analytics", group: "Future releases" },
+    { label: "Activity feed", href: "/dashboard/activity", group: "Future releases" },
+    { label: "Templates", href: "/dashboard/templates", group: "Future releases" },
     { label: "PHMS Documentation", href: "https://github.com/0053ishav/phms", group: "Resources" },
   ];
-  const navLink = (key: "overview" | "projects" | "repositories" | "connections" | "settings", href: string, label: string, Icon: typeof LayoutDashboard) => (
+  const navLink = (key: WorkspaceSection, href: string, label: string, Icon: typeof LayoutDashboard, planned = false) => (
     <Link aria-current={active === key ? "page" : undefined} className={active === key ? "sidebar-link active" : "sidebar-link"} href={href}>
-      <Icon className="nav-icon size-4" aria-hidden="true" />{label}
+      <Icon className="nav-icon size-4" aria-hidden="true" />
+      <span className="sidebar-link-label">{label}</span>
+      {planned ? <span className="sidebar-planned-indicator">PLANNED</span> : null}
     </Link>
   );
 
@@ -51,6 +60,14 @@ export function WorkspaceSidebar({ user, active, projectContext = false, project
         <div className="sidebar-label sidebar-resources-label">PREFERENCES</div>
         <nav className="sidebar-nav" aria-label="Workspace preferences">
           {navLink("settings", "/dashboard/settings", "Workspace Settings", Settings)}
+        </nav>
+        <div className="sidebar-label sidebar-resources-label sidebar-future-label">FUTURE RELEASES</div>
+        <nav className="sidebar-nav sidebar-future-nav" aria-label="Planned workspace features">
+          {navLink("team", "/dashboard/team", "Team management", Users, true)}
+          {navLink("billing", "/dashboard/billing", "Billing", CreditCard, true)}
+          {navLink("analytics", "/dashboard/analytics", "Analytics", BarChart3, true)}
+          {navLink("activity", "/dashboard/activity", "Activity feed", Activity, true)}
+          {navLink("templates", "/dashboard/templates", "Templates", LayoutTemplate, true)}
         </nav>
       </SidebarContent>
       <SidebarFooter className="sidebar-bottom">

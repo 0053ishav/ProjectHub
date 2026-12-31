@@ -27,7 +27,7 @@ export default async function AccountPage() {
   const displayName = metadata.full_name ?? metadata.name ?? metadata.user_name ?? "Project Hub user";
   const providers = user.app_metadata?.providers ?? (user.app_metadata?.provider ? [user.app_metadata.provider] : []);
   const providerLabel = providers.length ? providers.map((provider: string) => provider === "github" ? "GitHub" : provider).join(", ") : "Managed by authentication provider";
-  const initials = String(displayName).split(/\\s+/).filter(Boolean).slice(0, 2).map((part: string) => part[0]).join("").toUpperCase() || "U";
+  const initials = String(displayName).split(/\s+/).filter(Boolean).slice(0, 2).map((part: string) => part[0]).join("").toUpperCase() || "U";
 
   return (
     <SidebarProvider>

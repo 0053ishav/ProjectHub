@@ -127,6 +127,7 @@ The Next.js application lives in `apps/web` and uses Next.js 16 App Router, Reac
 3. Add the server-only Supabase service-role key. Never expose it with a `NEXT_PUBLIC_` prefix.
 4. Configure the GitHub App values: App ID, slug, client ID, client secret, and PEM private key. Store the private key as a server-only environment variable; use literal `\\n` separators if the hosting UI requires a single-line value.
 5. Set `NEXT_PUBLIC_SITE_URL` to the canonical origin (for local development, `http://localhost:3000`).
+6. Set `GITHUB_APP_WEBHOOK_SECRET` to the webhook secret configured in your GitHub App settings.
 
 ### GitHub and Supabase Auth configuration
 
@@ -149,3 +150,14 @@ pnpm --filter @project-hub/web dev
 Open `http://localhost:3000`. Sign in with GitHub, install the Project Hub GitHub App for a personal account or organization, then select repositories. Repository discovery resolves the default branch to one commit SHA and reads only the paths registered in `PROJECT_HUB.md`. The selected repository remains saved even if its manifest is invalid; it will not be counted as a valid PHMS project until discovery succeeds.
 
 For production, configure the same variables in the hosting provider's server-side environment settings. Keep the Supabase service-role key and GitHub App private key out of browser-visible variables and preview deployments that do not need them.
+
+
+### Account and access management
+
+- The Account page supports display-name updates through Supabase Auth metadata and email changes through the configured Auth confirmation flow. Email changes require a recent sign-in.
+- Account data export downloads profile details, Project Hub GitHub installation records, selected repositories, and PHMS snapshots as JSON. GitHub credentials and application secrets are excluded.
+- Session listing and per-device revocation use narrowly scoped database functions in the account session migration. The current session cannot be revoked from its own device; use global sign-out to end all sessions.
+- Protected requests check that the caller's Supabase Auth session still exists. This is a database lookup and should be kept on sensitive authenticated routes.
+- GitHub App webhooks are received at `/api/webhooks/github`. Configure the App's webhook URL and secret, and subscribe to the `installation` event to synchronize deletion and suspension state. The webhook validates GitHub's HMAC SHA-256 signature.
+- Project Activity provides a manual PHMS snapshot refresh. It resolves the tracked branch and reads the manifest and registered documents at one pinned commit SHA.
+- Repository management supports individual and bulk removal from Project Hub. This never deletes GitHub repository contents.

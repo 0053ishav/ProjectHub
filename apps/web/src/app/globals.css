@@ -1156,3 +1156,10 @@ button:disabled { opacity: .55; }
   body { font-size: 14px; }
   .sidebar-link { font-size: 12px; }
 }
+
+
+/* Prevent browser-level rubber-band overscroll at the document edges. */
+html,
+body {
+  overscroll-behavior-y: none;
+}

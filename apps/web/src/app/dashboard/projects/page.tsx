@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
+import { ProjectSwitcher } from "@/components/project-switcher";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ButtonLink } from "@/components/ui/button-link";
 
@@ -27,11 +28,12 @@ export default async function ProjectsPage() {
   const { data: snapshots } = visibleRepositories.length ? await admin.from("project_snapshots").select("repository_id, project_name").eq("user_id", user.id).in("repository_id", visibleRepositories.map((repo) => Number(repo.repository_id))) : { data: [] as { repository_id: number; project_name: string }[] };
   const snapshotById = new Map((snapshots ?? []).map((item) => [Number(item.repository_id), item] as const));
   const firstInstallation = (installations ?? []).find((item) => accessById.get(item.id)?.valid);
+  const projectSwitcherItems = visibleRepositories.map((repo) => ({ repositoryId: repo.repository_id, name: snapshotById.get(Number(repo.repository_id))?.project_name ?? repo.full_name, fullName: repo.full_name }));
 
   return <SidebarProvider><main className="workspace-shell">
     <WorkspaceSidebar user={user} active="projects" />
     <section className="workspace-main">
-      <header className="workspace-topbar"><SidebarTrigger /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Projects</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub access verified</span><ThemeToggle /></div></header>
+      <header className="workspace-topbar"><SidebarTrigger /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Projects</strong></div><ProjectSwitcher projects={projectSwitcherItems} /><div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub access verified</span><ThemeToggle /></div></header>
       <div className="workspace-content">
         <div className="dashboard-intro"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>Projects</h1><p>Repositories selected for your Project Hub workspace.</p></div><ButtonLink className="button button-primary" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}>{firstInstallation ? "＋ Add repository" : "Connect GitHub"} <span>↗</span></ButtonLink></div>
         {installationError || repositoryError ? <p className="notice error">Project data could not be loaded. Refresh the page and try again.</p> : null}

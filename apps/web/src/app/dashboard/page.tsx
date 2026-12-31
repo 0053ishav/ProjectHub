@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card } from "@/components/ui/card";
 
@@ -60,7 +61,7 @@ export default async function DashboardPage({ searchParams }: Props) {
       <WorkspaceSidebar user={user} active="overview" />
 
       <section className="workspace-main">
-        <header className="workspace-topbar">
+        <header className="workspace-topbar"><SidebarTrigger /><SidebarTrigger /><SidebarTrigger />
           <div className="breadcrumbs"><span>Workspace</span><span className="breadcrumb-separator">/</span><strong>Overview</strong></div>
           <div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub sync active</span><ThemeToggle /></div>
         </header>

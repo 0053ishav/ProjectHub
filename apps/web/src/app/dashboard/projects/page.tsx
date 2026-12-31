@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
+import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ButtonLink } from "@/components/ui/button-link";
 
 export const dynamic = "force-dynamic";
@@ -27,10 +28,10 @@ export default async function ProjectsPage() {
   const snapshotById = new Map((snapshots ?? []).map((item) => [Number(item.repository_id), item] as const));
   const firstInstallation = (installations ?? []).find((item) => accessById.get(item.id)?.valid);
 
-  return <main className="workspace-shell">
+  return <SidebarProvider><main className="workspace-shell">
     <WorkspaceSidebar user={user} active="projects" />
     <section className="workspace-main">
-      <header className="workspace-topbar"><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Projects</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub access verified</span><ThemeToggle /></div></header>
+      <header className="workspace-topbar"><SidebarTrigger /><SidebarTrigger /><SidebarTrigger /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Projects</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub access verified</span><ThemeToggle /></div></header>
       <div className="workspace-content">
         <div className="dashboard-intro"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>Projects</h1><p>Repositories selected for your Project Hub workspace.</p></div><ButtonLink className="button button-primary" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}>{firstInstallation ? "＋ Add repository" : "Connect GitHub"} <span>↗</span></ButtonLink></div>
         {installationError || repositoryError ? <p className="notice error">Project data could not be loaded. Refresh the page and try again.</p> : null}
@@ -46,5 +47,5 @@ export default async function ProjectsPage() {
         <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> PROJECT DIRECTORY</span><span>GitHub repositories remain the source of truth.</span></footer>
       </div>
     </section>
-  </main>;
+  </main></SidebarProvider>;
 }

@@ -9,6 +9,7 @@ import { signOut } from "@/app/actions";
 import { MarkdownContent, MilestonesView, RoadmapView } from "@/components/phms-views";
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
+import { Sidebar, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Activity, Cable, ExternalLink, FileText, Flag, FolderKanban, GitBranch, LayoutDashboard, LogOut, Route } from "lucide-react";
 
 type StructuredBlock = { type: string; data: Record<string, unknown> };
@@ -79,8 +80,8 @@ export default async function ProjectPage({ params }: Props) {
     .filter((block) => block.type === "milestones").map((block) => ({ document, data: block.data })));
 
   return (
-    <main className="project-workspace">
-      <aside className="project-sidebar">
+    <SidebarProvider><main className="project-workspace">
+      <Sidebar className="project-sidebar" collapsible="none">
         <details className="project-workspace-switcher">
           <summary><span className="workspace-avatar">W</span><span><strong>My workspace</strong><small>Personal</small></span><span className="switcher-chevron">⌄</span></summary>
           <div className="project-workspace-menu"><Link href="/dashboard">Personal workspace <span>✓</span></Link></div>
@@ -126,7 +127,7 @@ export default async function ProjectPage({ params }: Props) {
       </aside>
 
       <section className="project-workspace-main">
-        <header className="project-workspace-topbar">
+        <header className="project-workspace-topbar"><SidebarTrigger />
           <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>{snapshot?.project.name ?? "Project"}</strong></div>
           <div className="project-top-meta"><span>{repository.default_branch}</span><span className="visibility-tag">{repository.is_private ? "Private" : "Public"}</span><a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer"><ExternalLink className="size-3" /> Open repository</a><ThemeToggle /></div>
         </header>

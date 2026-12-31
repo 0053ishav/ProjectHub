@@ -35,6 +35,8 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
   const roadmapCount = loaded.reduce((sum, document) => sum + document.parsed!.structuredBlocks.filter((block) => block.type === "roadmap").length, 0);
   const milestoneCount = loaded.reduce((sum, document) => sum + document.parsed!.structuredBlocks.filter((block) => block.type === "milestones").length, 0);
   const searchItems = [
+    ...projects.map((project) => ({ label: project.name, href: "/dashboard/projects/" + project.repositoryId, group: "Projects", keywords: project.fullName })),
+    { label: "Connect GitHub", href: "/api/github/install", group: "Actions" },
     ...sectionLinks.map((item) => ({ label: item.label, href: base + item.href, group: "Project" })),
     { label: "Activity & snapshot", href: base + "/activity", group: "Project resources" },
     ...documents.map((document) => ({ label: document.title, href: base + "/docs#doc-" + document.id, group: document.section?.trim() || "Documentation" })),

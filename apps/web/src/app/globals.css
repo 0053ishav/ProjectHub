@@ -962,3 +962,99 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
     padding: 5px;
   }
 }
+
+
+/* Readable Vercel-inspired navigation typography and contrast. */
+.workspace-switcher strong,
+.project-workspace-switcher summary strong,
+.topbar-project-copy strong {
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.workspace-switcher small,
+.project-workspace-switcher summary small,
+.topbar-project-copy small {
+  color: #a1aaa5;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.sidebar-label {
+  color: #a1aaa5;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .08em;
+}
+.sidebar-link,
+.project-nav-link {
+  color: #c4cbc7;
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: -0.01em;
+}
+.sidebar-link:hover,
+.project-nav-link:hover {
+  color: #f3f5f4;
+}
+.sidebar-link.active,
+.project-nav-link.active {
+  color: #f5f7f6;
+}
+.topbar-project-switcher > summary {
+  color: #f3f5f4;
+}
+.topbar-project-copy strong {
+  color: #f3f5f4;
+  font-size: 12px;
+}
+.topbar-project-copy small {
+  color: #a1aaa5;
+  font-size: 10px;
+}
+.topbar-project-menu-label {
+  color: #a1aaa5;
+  font-size: 10px;
+  font-weight: 600;
+}
+.topbar-project-menu-copy strong {
+  color: #f0f2f1;
+  font-size: 12px;
+  font-weight: 550;
+}
+.topbar-project-menu-copy small {
+  color: #a1aaa5;
+  font-size: 10px;
+}
+.topbar-project-current {
+  color: #b6f36b;
+  font-size: 10px;
+}
+.topbar-project-menu > .topbar-project-manage {
+  color: #c4cbc7;
+  font-size: 11px;
+}
+.sidebar-user strong,
+.sidebar-user-info strong {
+  color: #f0f2f1;
+  font-size: 12px;
+  font-weight: 550;
+}
+.sidebar-user small,
+.sidebar-user-info small,
+.sidebar-help small {
+  color: #a1aaa5;
+  font-size: 10px;
+}
+.project-sidebar-search input,
+.project-search-input,
+.workspace-search input {
+  color: #f0f2f1;
+  font-size: 12px;
+}
+.project-sidebar-search input::placeholder,
+.project-search-input::placeholder,
+.workspace-search input::placeholder {
+  color: #929b96;
+  opacity: 1;
+}

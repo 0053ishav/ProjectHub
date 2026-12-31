@@ -52,6 +52,7 @@ export default async function ProjectPage({ params }: Props) {
     .select("snapshot, commit_sha, fetched_at, stale_after, project_name, project_description, project_status")
     .eq("user_id", user.id)
     .eq("repository_id", repositoryId)
+    .eq("branch", repository.default_branch)
     .order("fetched_at", { ascending: false })
     .limit(1)
     .maybeSingle();

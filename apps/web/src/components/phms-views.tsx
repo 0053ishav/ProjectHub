@@ -121,8 +121,8 @@ export function RoadmapView({ data }: { data: { phases: Phase[] } }) {
       {phase.description ? <p>{phase.description}</p> : null}
       {phase.start_date || phase.target_date ? <div className="phase-dates">{phase.start_date ? "Starts " + phase.start_date : ""}{phase.start_date && phase.target_date ? " · " : ""}{phase.target_date ? "Target " + phase.target_date : ""}</div> : null}
       {phase.outcomes?.length ? <ul className="phase-outcomes">{phase.outcomes.map((outcome, i) => <li key={i}>{outcome}</li>)}</ul> : null}
-    </div>
-  </article>)}</div>;
+    </Card>
+  </Card>)}</div>;
 }
 
 export function MilestonesView({ data }: { data: { milestones: Milestone[] } }) {

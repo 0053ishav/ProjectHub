@@ -56,7 +56,9 @@ export default async function DashboardPage({ searchParams }: Props) {
   const verificationFailed = installationRows.length !== verifiedInstallations.length;
   const readyCount = selectedRepositories.filter((repository) => snapshotByRepository.has(Number(repository.repository_id))).length;
 
-  return (\n    <SidebarProvider>\n    <main className="workspace-shell">
+  return (
+    <SidebarProvider>
+    <main className="workspace-shell">
       <WorkspaceSidebar user={user} active="overview" />
 
       <section className="workspace-main">
@@ -86,4 +88,7 @@ export default async function DashboardPage({ searchParams }: Props) {
           <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> POWERED BY PHMS</span><span>Repositories remain the source of truth.</span></footer>
         </div>
       </section>
-    </main>\n    </SidebarProvider>\n  );\n}
+    </main>
+    </SidebarProvider>
+  );
+}

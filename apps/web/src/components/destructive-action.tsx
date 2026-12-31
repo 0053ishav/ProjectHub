@@ -1,0 +1,71 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { LoaderCircle, Trash2 } from "lucide-react";
+
+type Props = {
+  endpoint: string;
+  body?: Record<string, unknown>;
+  label: string;
+  confirmTitle: string;
+  confirmMessage: string;
+  confirmationText?: string;
+  successMessage?: string;
+  variant?: "outline" | "destructive" | "ghost";
+  size?: "default" | "sm";
+};
+
+export function DestructiveAction({
+  endpoint,
+  body,
+  label,
+  confirmTitle,
+  confirmMessage,
+  confirmationText,
+  successMessage = "The item was removed.",
+  variant = "outline",
+  size = "sm",
+}: Props) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function run() {
+    setError(null);
+    if (!window.confirm(confirmTitle + "\n\n" + confirmMessage)) return;
+    if (confirmationText) {
+      const typed = window.prompt('Type "' + confirmationText + '" to continue.');
+      if (typed !== confirmationText) return;
+    }
+
+    setBusy(true);
+    try {
+      const response = await fetch(endpoint, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body ?? {}),
+        cache: "no-store",
+      });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error ?? "The action could not be completed.");
+      if (successMessage) window.alert(successMessage);
+      router.refresh();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "The action could not be completed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <span className="destructive-action">
+      <Button type="button" size={size} variant={variant} onClick={run} disabled={busy}>
+        {busy ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : <Trash2 className="size-3.5" aria-hidden="true" />}
+        {busy ? "Removing…" : label}
+      </Button>
+      {error ? <span className="destructive-action-error" role="alert">{error}</span> : null}
+    </span>
+  );
+}

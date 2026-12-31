@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { ProjectSidebarSearch } from "@/components/project-sidebar-search";
+import { ProjectSwitcher } from "@/components/project-switcher";
 import { signOut } from "@/app/actions";
 import { MarkdownContent, MilestonesView, RoadmapView } from "@/components/phms-views";
 import { Button } from "@/components/ui/button";
@@ -64,6 +65,8 @@ export default async function ProjectPage({ params }: Props) {
     .eq("branch", repository.default_branch).order("fetched_at", { ascending: false })
     .limit(1).maybeSingle();
   const snapshot = record?.snapshot as Snapshot | null;
+  const { data: selectedProjects } = await admin.from("selected_repositories").select("repository_id, full_name").eq("user_id", user.id).order("full_name", { ascending: true });
+  const projectSwitcherItems = (selectedProjects ?? []).map((item) => ({ repositoryId: item.repository_id, name: Number(item.repository_id) === repositoryId ? snapshot?.project.name ?? item.full_name : item.full_name, fullName: item.full_name }));
   const documents = snapshot?.documents ?? [];
   const userLabel = user.user_metadata?.user_name ?? user.email ?? "Signed in";
   const searchItems = [
@@ -87,7 +90,6 @@ export default async function ProjectPage({ params }: Props) {
           <div className="project-workspace-menu"><Link href="/dashboard">Personal workspace <span>✓</span></Link></div>
         </details>
         <ProjectSidebarSearch items={searchItems}/>
-        <div className="project-sidebar-repo"><GitBranch className="project-repo-icon" aria-hidden="true" /><div><strong>{snapshot?.project.name ?? repository.full_name.split("/").at(-1)}</strong><small>{repository.full_name}</small></div></div>
         <div className="project-nav-label">PROJECT</div>
         <nav className="project-nav" aria-label="Project navigation">
           <a href="#overview" className="project-nav-link active"><LayoutDashboard aria-hidden="true" />Overview</a>
@@ -128,7 +130,7 @@ export default async function ProjectPage({ params }: Props) {
 
       <section className="project-workspace-main">
         <header className="project-workspace-topbar"><SidebarTrigger />
-          <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>{snapshot?.project.name ?? "Project"}</strong></div>
+          <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link></div><ProjectSwitcher projects={projectSwitcherItems} activeRepositoryId={repository.repository_id} />
           <div className="project-top-meta"><span>{repository.default_branch}</span><span className="visibility-tag">{repository.is_private ? "Private" : "Public"}</span><a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer"><ExternalLink className="size-3" /> Open repository</a><ThemeToggle /></div>
         </header>
 

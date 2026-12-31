@@ -119,21 +119,21 @@ export async function POST(request: NextRequest) {
         onConflict: "user_id,repository_id",
       });
       if (error) throw error;
-
-      const ids = input.repositoryIds as number[];
-      const { error: deleteError } = await admin.from("selected_repositories")
-        .delete()
-        .eq("user_id", user.id)
-        .eq("installation_id", installation.id)
-        .not("repository_id", "in", `(${ids.join(",")})`);
-      if (deleteError) throw deleteError;
-    } else {
-      const { error } = await admin.from("selected_repositories")
-        .delete()
-        .eq("user_id", user.id)
-        .eq("installation_id", installation.id);
-      if (error) throw error;
     }
+
+    // Delete every previously selected repository from this installation that is
+    // absent from the new selection. The FK cascades deletion to its cached snapshots.
+    let removal = admin.from("selected_repositories")
+      .delete()
+      .eq("user_id", user.id)
+      .eq("installation_id", installation.id);
+
+    if (input.repositoryIds.length) {
+      removal = removal.not("repository_id", "in", `(${input.repositoryIds.join(",")})`);
+    }
+
+    const { error: deleteError } = await removal;
+    if (deleteError) throw deleteError;
 
     const discovery = [];
     for (const repository of chosen) {

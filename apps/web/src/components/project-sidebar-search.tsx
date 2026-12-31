@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { Input } from "@/components/ui/input";
 
 type SearchItem = { label: string; href: string; group: string };
 
@@ -23,16 +24,27 @@ export function ProjectSidebarSearch({ items }: { items: SearchItem[] }) {
     window.addEventListener("keydown", handleShortcut);
     return () => window.removeEventListener("keydown", handleShortcut);
   }, []);
+
   const results = useMemo(() => {
     const value = query.trim().toLowerCase();
-    return value ? items.filter((item) => item.label.toLowerCase().includes(value) || item.group.toLowerCase().includes(value)).slice(0, 8) : [];
+    return value
+      ? items.filter((item) => item.label.toLowerCase().includes(value) || item.group.toLowerCase().includes(value)).slice(0, 8)
+      : [];
   }, [items, query]);
 
   return (
     <div className="project-sidebar-search">
       <label className="project-search-field">
         <span aria-hidden="true">⌕</span>
-        <input ref={inputRef} aria-label="Search project navigation" type="search" placeholder="Search..." value={query} onChange={(event) => setQuery(event.target.value)} />
+        <Input
+          ref={inputRef}
+          aria-label="Search project navigation"
+          type="search"
+          placeholder="Search..."
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          className="project-search-input"
+        />
         <kbd>⌘ K</kbd>
       </label>
       {query.trim() ? (

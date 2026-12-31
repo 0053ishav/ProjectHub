@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { ArrowRight, Command, FileText, FolderKanban, LayoutDashboard, Search, Cable, Route, Flag, Activity, Plus } from "lucide-react";
@@ -62,7 +62,7 @@ export function ProjectSidebarSearch({ items = [] }: { items?: SearchItem[] }) {
     }
   }, [open]);
 
-  function handleInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+  function handleInputKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActiveIndex((index) => Math.min(index + 1, results.length - 1));

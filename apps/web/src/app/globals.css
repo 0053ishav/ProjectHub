@@ -1503,3 +1503,22 @@ body {
     padding-top: 8px;
   }
 }
+
+/* Compact return path from the workspace sidebar in project context. */
+.workspace-back-link {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 9px 10px 0;
+  padding: 7px 2px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  transition: color 150ms ease;
+}
+.workspace-back-link:hover {
+  color: var(--text);
+}
+.workspace-back-link svg {
+  flex: 0 0 auto;
+}

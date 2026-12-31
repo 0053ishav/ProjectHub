@@ -58,7 +58,7 @@ export function WorkspacePortfolioTable({ projects }: { projects: WorkspacePortf
   };
   const sortIcon = (key: SortKey) => sortKey !== key
     ? <ArrowUpDown aria-hidden="true" />
-    : sortDirection === "asc" ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true"> </ArrowDown>;
+    : sortDirection === "asc" ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />;
 
   return (
     <div className="workspace-portfolio">

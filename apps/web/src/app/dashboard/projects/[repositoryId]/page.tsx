@@ -91,9 +91,25 @@ export default async function ProjectPage({ params }: Props) {
           <a href="#roadmap" className="project-nav-link"><span>⌁</span>Roadmap <small>{roadmapBlocks.length}</small></a>
           <a href="#milestones" className="project-nav-link"><span>◉</span>Milestones <small>{milestoneBlocks.length}</small></a>
         </nav>
-        <div className="project-nav-label documents-label">DOCUMENTS</div>
-        <nav className="project-nav document-nav" aria-label="Project documents">
-          {documents.map((document) => <a key={document.id} href={"#doc-" + document.id} className="project-nav-link"><span className="doc-nav-icon">▤</span><span className="doc-nav-title">{document.title}</span>{document.status === "unavailable" ? <i className="doc-unavailable"/> : null}</a>)}
+        <div className="project-nav-label documents-label">DOCUMENTATION</div>
+        {Array.from(new Set(documents.map((document) => document.section?.trim() || "General"))).map((section) => (
+          <div className="project-document-group" key={section}>
+            <div className="project-document-group-label">{section}</div>
+            <nav className="project-nav document-nav" aria-label={section + " documents"}>
+              {documents.filter((document) => (document.section?.trim() || "General") === section).map((document) => (
+                <a key={document.id} href={"#doc-" + document.id} className="project-nav-link">
+                  <span className="doc-nav-icon">{document.type === "architecture" ? "⌘" : document.type === "roadmap" ? "⌁" : document.type === "milestones" ? "◉" : "▤"}</span>
+                  <span className="doc-nav-title">{document.title}</span>
+                  {document.status === "unavailable" ? <i className="doc-unavailable"/> : null}
+                </a>
+              ))}
+            </nav>
+          </div>
+        ))}
+        <div className="project-nav-label project-activity-label">PROJECT RESOURCES</div>
+        <nav className="project-nav" aria-label="Project resources">
+          <a href="#activity" className="project-nav-link"><span>◷</span>Activity & snapshot</a>
+          <a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer" className="project-nav-link"><span>⌘</span>GitHub repository <small>↗</small></a>
         </nav>
         <div className="project-sidebar-footer"><span className="project-sidebar-status"/><span>Read-only GitHub snapshot</span></div>
       </aside>
@@ -132,7 +148,17 @@ export default async function ProjectPage({ params }: Props) {
                 {document.parsed ? <MarkdownContent source={document.parsed.body}/> : <div className="document-unavailable">This optional document is currently unavailable in the latest snapshot.</div>}
               </article>)}
             </section>
-            {snapshot.warnings.length ? <p className="notice">This snapshot contains {snapshot.warnings.length} warning(s). Review the source documents and manifest.</p> : null}
+            <section id="activity" className="project-section project-activity-section">
+              <div className="project-section-heading"><div><span className="section-kicker">REPOSITORY PROVENANCE</span><h2>Activity & snapshot</h2><p>Read-only information from the latest successfully stored repository snapshot.</p></div></div>
+              <div className="snapshot-details">
+                <div><span>LAST FETCHED</span><strong>{record?.fetched_at ? new Date(record.fetched_at).toLocaleString() : "Unknown"}</strong></div>
+                <div><span>SNAPSHOT FRESHNESS</span><strong>{record?.stale_after && new Date(record.stale_after) < new Date() ? "May be stale" : "Within refresh window"}</strong></div>
+                <div><span>COMMIT</span><code>{snapshot.commitSha}</code></div>
+                <div><span>DOCUMENTS</span><strong>{loadedDocuments.length} loaded · {documents.length - loadedDocuments.length} unavailable</strong></div>
+              </div>
+              {snapshot.warnings.length ? <p className="notice">This snapshot contains {snapshot.warnings.length} warning(s). Review the source documents and manifest.</p> : <p className="snapshot-clean">No PHMS snapshot warnings were recorded.</p>}
+              <a className="snapshot-source-link" href={"https://github.com/" + repository.full_name + "/commit/" + snapshot.commitSha} target="_blank" rel="noreferrer">View source commit on GitHub ↗</a>
+            </section>
           </div>
         )}
       </section>

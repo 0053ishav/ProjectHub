@@ -5,7 +5,8 @@ import { signOut } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from "@/components/ui/sidebar";
 import { ProjectSidebarSearch } from "@/components/project-sidebar-search";
-import { Cable, ChevronsUpDown, CircleHelp, ExternalLink, FolderKanban, LayoutDashboard, LogOut } from "lucide-react";
+import { WorkspaceSwitcher } from "@/components/workspace-switcher";
+import { ArrowLeft, Cable, CircleHelp, ExternalLink, FolderKanban, LayoutDashboard, LogOut } from "lucide-react";
 
 type WorkspaceUser = {
   email?: string | null;
@@ -23,11 +24,9 @@ export function WorkspaceSidebar({ user, active, projectContext = false }: { use
   return (
     <Sidebar className={projectContext ? "workspace-sidebar project-global-sidebar" : "workspace-sidebar"}>
       <SidebarHeader>
-        <details className="workspace-switcher">
-          <summary><span className="workspace-avatar">W</span><span><strong>My workspace</strong><small>Personal</small></span><ChevronsUpDown className="switcher-chevron size-4" aria-hidden="true" /></summary>
-          <div className="project-workspace-menu"><Link href="/dashboard">Personal workspace <span>✓</span></Link></div>
-        </details>
+        <WorkspaceSwitcher />
         <ProjectSidebarSearch items={items} />
+        {projectContext ? <Link className="workspace-back-link" href="/dashboard"><ArrowLeft className="size-3.5" aria-hidden="true" />Back to workspace</Link> : null}
       </SidebarHeader>
       <SidebarContent>
         <div className="sidebar-label">WORKSPACE</div>

@@ -133,7 +133,15 @@ All repository content is untrusted, including manifests, YAML, Markdown, links,
 
 ## Persistence, caching, and consistency
 
-Use a persistence layer for user identity, GitHub installation references, selected repositories, and cache metadata. Do not store GitHub credentials in ordinary application records.
+Supabase PostgreSQL is the persistence layer for GitHub installation references, selected repositories, and normalized project snapshots. The initial schema lives in `supabase/migrations/20261231070514_initial_project_hub_persistence.sql`.
+
+The schema has three user-owned tables:
+
+- `github_installations`: the GitHub App installation ID, account identity/type, repository-selection mode, and suspension timestamp. It is scoped to the owning Supabase Auth user.
+- `selected_repositories`: the immutable GitHub repository ID plus current owner/name, visibility, default branch, and the installation through which it is accessible.
+- `project_snapshots`: a normalized snapshot tied to a selected repository, branch, full commit SHA, PHMS version, content hash, and fetch/staleness timestamps.
+
+All three tables have Row Level Security enabled. Authenticated users receive SELECT access only, with policies requiring `auth.uid() = user_id`. Mutations are server-only and use a server-held Supabase secret/service-role credential; never expose it through a `NEXT_PUBLIC_` variable. No GitHub user token, installation token, App private key, or Supabase secret is stored in these application tables. GitHub access tokens remain short-lived server-side values.
 
 Cache repository metadata, manifests, and document snapshots by repository ID, commit SHA, and path. A cache entry must record its source ref, commit SHA, content hash, PHMS version, and fetch time.
 

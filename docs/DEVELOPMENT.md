@@ -88,3 +88,15 @@ Do not invent a new metadata format or bypass PHMS for convenience.
 Pull requests targeting `main` and pushes to `main` run a frozen-lockfile dependency installation and PHMS validation. The PHMS check uses the published reusable validator at the pinned `v0.1.0` tag.
 
 CI runs tests and syntax checks for the core, PHMS, and GitHub packages, including GitHub App JWT signing, OAuth code exchange, installation token scoping, pagination, and API error classification, plus the published PHMS documentation validator. Required branch protection should depend on one stable aggregate check, not individual component jobs.
+
+
+## Supabase persistence
+
+The hosted Supabase project is `project-hub` in the Mumbai region. Its schema is versioned in `supabase/migrations/`; the initial migration creates the installation, selected-repository, and project-snapshot tables.
+
+- Keep migration SQL committed with the application changes that depend on it.
+- Enable RLS on every exposed application table.
+- User-facing database access is read-only and scoped by `auth.uid()`.
+- Perform writes only in trusted server code with a server-only Supabase secret/service-role key. Never prefix that key with `NEXT_PUBLIC_`.
+- Do not persist GitHub user access tokens, installation tokens, or App private keys in these tables.
+- After schema changes, inspect table definitions, verify RLS and grants, and run Supabase security advisors.

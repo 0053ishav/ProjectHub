@@ -1180,14 +1180,24 @@ body {
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted) 32%, transparent) transparent;
   }
-
   .project-sidebar .project-sidebar-scroll-area::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
+    width: 5px;
+  }
+  .project-sidebar .project-sidebar-scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .project-sidebar .project-sidebar-scroll-area::-webkit-scrollbar-thumb {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 32%, transparent);
+    background-clip: padding-box;
+  }
+  .project-sidebar .project-sidebar-scroll-area:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--muted) 52%, transparent);
+    background-clip: padding-box;
   }
 
   .project-sidebar .project-sidebar-user {
@@ -1208,13 +1218,24 @@ body {
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--muted) 32%, transparent) transparent;
   }
   .project-sidebar .project-sidebar-scroll-area::-webkit-scrollbar {
-    display: none;
-    width: 0;
-    height: 0;
+    width: 5px;
+  }
+  .project-sidebar .project-sidebar-scroll-area::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .project-sidebar .project-sidebar-scroll-area::-webkit-scrollbar-thumb {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted) 32%, transparent);
+    background-clip: padding-box;
+  }
+  .project-sidebar .project-sidebar-scroll-area:hover::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--muted) 52%, transparent);
+    background-clip: padding-box;
   }
   .project-sidebar .project-sidebar-user {
     flex: 0 0 auto;

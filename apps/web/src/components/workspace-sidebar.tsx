@@ -23,7 +23,7 @@ export function WorkspaceSidebar({ user, active, projectContext = false }: { use
   return (
     <Sidebar className={projectContext ? "workspace-sidebar project-global-sidebar" : "workspace-sidebar"}>
       <SidebarHeader>
-        <Link href="/" className="brand sidebar-brand">project<span>hub</span><span className="brand-mark">◈</span></Link>
+        <Link href="/" className="brand sidebar-brand"><span className="brand-name">project<span>hub</span></span><span className="brand-mark">◈</span></Link>
         <details className="workspace-switcher">
           <summary><span className="workspace-avatar">W</span><span><strong>My workspace</strong><small>Personal</small></span><span className="switcher-chevron" aria-hidden="true">⌄</span></summary>
           <div className="project-workspace-menu"><Link href="/dashboard">Personal workspace <span>✓</span></Link></div>

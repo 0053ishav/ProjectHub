@@ -1158,10 +1158,9 @@ button:disabled { opacity: .55; }
 }
 
 
-/* Prevent browser-level rubber-band overscroll at the document edges. */
+/* Prevent vertical browser-level rubber-band overscroll without blocking horizontal history gestures. */
 html,
 body {
-  overscroll-behavior-x: none;
   overscroll-behavior-y: none;
 }
 

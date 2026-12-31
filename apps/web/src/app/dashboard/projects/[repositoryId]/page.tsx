@@ -11,7 +11,7 @@ import { MarkdownContent, MilestonesView, RoadmapView } from "@/components/phms-
 import { Button } from "@/components/ui/button";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Sidebar, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { Activity, Cable, ChevronsUpDown, ExternalLink, FileText, Flag, FolderKanban, LayoutDashboard, LogOut, Route } from "lucide-react";
+import { Activity, Cable, ChevronsUpDown, ExternalLink, FileText, Flag, FolderKanban, GitBranch, LayoutDashboard, LogOut, Route } from "lucide-react";
 
 type StructuredBlock = { type: string; data: Record<string, unknown> };
 type SnapshotDocument = {

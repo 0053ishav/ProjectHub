@@ -1,0 +1,94 @@
+import type { ReactNode } from "react";
+import Link from "next/link";
+import { signOut } from "@/app/actions";
+import { ProjectSidebarSearch } from "@/components/project-sidebar-search";
+import { ProjectSwitcher, type ProjectSwitcherItem } from "@/components/project-switcher";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { Button } from "@/components/ui/button";
+import { Sidebar, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import type { ProjectSnapshot, SnapshotDocument } from "@/lib/project-workspace";
+import { Activity, Cable, ChevronRight, ChevronsUpDown, ExternalLink, FileText, Flag, FolderKanban, LayoutDashboard, LogOut, Route } from "lucide-react";
+
+type Section = "overview" | "roadmap" | "milestones" | "activity";
+type Props = {
+  repository: { repository_id: number; full_name: string; default_branch: string; is_private: boolean };
+  snapshot: ProjectSnapshot | null;
+  projects: ProjectSwitcherItem[];
+  userLabel: string;
+  email?: string;
+  activeSection: Section;
+  children: ReactNode;
+};
+
+const sectionLinks = [
+  { id: "overview", label: "Overview", href: "", Icon: LayoutDashboard },
+  { id: "roadmap", label: "Roadmap", href: "/roadmap", Icon: Route },
+  { id: "milestones", label: "Milestones", href: "/milestones", Icon: Flag },
+] as const;
+
+export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLabel, email, activeSection, children }: Props) {
+  const id = repository.repository_id;
+  const base = `/dashboard/projects/${id}`;
+  const documents: SnapshotDocument[] = snapshot?.documents ?? [];
+  const loaded = documents.filter((document) => document.status === "loaded" && document.parsed);
+  const roadmapCount = loaded.reduce((sum, document) => sum + document.parsed!.structuredBlocks.filter((block) => block.type === "roadmap").length, 0);
+  const milestoneCount = loaded.reduce((sum, document) => sum + document.parsed!.structuredBlocks.filter((block) => block.type === "milestones").length, 0);
+  const searchItems = [
+    ...sectionLinks.map((item) => ({ label: item.label, href: base + item.href, group: "Project" })),
+    { label: "Activity & snapshot", href: base + "/activity", group: "Project resources" },
+    ...documents.map((document) => ({ label: document.title, href: base + "/docs#doc-" + document.id, group: document.section?.trim() || "Documentation" })),
+  ];
+  const activeLabel = activeSection === "activity" ? "Activity & snapshot" : sectionLinks.find((item) => item.id === activeSection)?.label ?? "Project";
+
+  return (
+    <SidebarProvider>
+      <main className="project-workspace">
+        <Sidebar className="project-sidebar" collapsible="none">
+          <details className="project-workspace-switcher">
+            <summary><span className="workspace-avatar">W</span><span><strong>My workspace</strong><small>Personal</small></span><ChevronsUpDown className="switcher-chevron size-4" aria-hidden="true" /></summary>
+            <div className="project-workspace-menu"><Link href="/dashboard">Personal workspace <span>✓</span></Link></div>
+          </details>
+          <ProjectSidebarSearch items={searchItems} />
+          <div className="project-sidebar-scroll-area">
+            <div className="project-nav-label">PROJECT</div>
+            <nav className="project-nav" aria-label="Project navigation">
+              {sectionLinks.map(({ id: section, label, href, Icon }) => (
+                <Link key={section} href={base + href} className={"project-nav-link" + (activeSection === section ? " active" : "")} aria-current={activeSection === section ? "page" : undefined}>
+                  <Icon aria-hidden="true" />{label}
+                  {section === "roadmap" ? <small>{roadmapCount}</small> : section === "milestones" ? <small>{milestoneCount}</small> : null}
+                </Link>
+              ))}
+            </nav>
+            <Link href={base + "/docs"} className={"project-nav-link project-document-entry" + (activeSection === ("docs" as Section) ? " active" : "")}>
+              <FileText aria-hidden="true" /><span>Documentation</span><span className="project-document-count">{documents.length}</span><ChevronRight className="project-document-arrow" aria-hidden="true" />
+            </Link>
+            <div className="project-nav-label project-activity-label">PROJECT RESOURCES</div>
+            <nav className="project-nav" aria-label="Project resources">
+              <Link href={base + "/activity"} className={"project-nav-link" + (activeSection === "activity" ? " active" : "")} aria-current={activeSection === "activity" ? "page" : undefined}><Activity aria-hidden="true" />Activity & snapshot</Link>
+              <a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer" className="project-nav-link"><ExternalLink aria-hidden="true" />GitHub repository <small>↗</small></a>
+            </nav>
+            <div className="project-sidebar-workspace-links">
+              <div className="project-sidebar-divider" />
+              <Link href="/dashboard/projects" className="project-nav-link"><FolderKanban aria-hidden="true" />All projects</Link>
+              <Link href="/dashboard/connections" className="project-nav-link"><Cable aria-hidden="true" />Connections</Link>
+            </div>
+          </div>
+          <div className="project-sidebar-footer project-sidebar-user">
+            <span className="user-avatar">{(email?.[0] ?? "U").toUpperCase()}</span>
+            <span className="project-sidebar-user-info"><strong>{userLabel}</strong><small>Personal account</small></span>
+            <form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out"><LogOut className="size-4" /></Button></form>
+          </div>
+        </Sidebar>
+        <section className="project-workspace-main">
+          <header className="project-workspace-topbar">
+            <SidebarTrigger />
+            <ProjectSwitcher projects={projects} activeRepositoryId={id} />
+            <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><ChevronRight aria-hidden="true" /><Link href={base}>{snapshot?.project.name ?? repository.full_name}</Link>{activeSection !== "overview" ? <><ChevronRight aria-hidden="true" /><strong>{activeLabel}</strong></> : null}</div>
+            <div className="project-top-meta"><span>{repository.default_branch}</span><span className="visibility-tag">{repository.is_private ? "Private" : "Public"}</span><a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer"><ExternalLink className="size-3" /> Open repository</a><ThemeToggle /></div>
+          </header>
+          <div className="project-workspace-content">{children}</div>
+        </section>
+      </main>
+    </SidebarProvider>
+  );
+}

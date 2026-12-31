@@ -1823,17 +1823,18 @@ body {
   z-index: 999;
   inset: 0;
   display: flex;
-  align-items: flex-start;
-  justify-content: flex-start;
-  padding: 9px 15px;
-  background: transparent;
-  animation: command-overlay-in 100ms ease-out;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 18px;
+  background: rgb(0 0 0 / 42%);
+  backdrop-filter: blur(4px);
+  animation: command-overlay-in 120ms ease-out;
 }
 .command-dialog {
   display: flex;
   width: min(560px, calc(100vw - 30px));
   max-width: calc(100vw - 30px);
-  max-height: min(620px, calc(100dvh - 18px));
+  max-height: 50vh;
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--line-strong);
@@ -1874,7 +1875,7 @@ body {
 }
 .command-results {
   min-height: 0;
-  max-height: min(520px, 62vh);
+  max-height: calc(50vh - 62px);
   flex: 1 1 auto;
   overflow-x: hidden;
   overflow-y: auto;

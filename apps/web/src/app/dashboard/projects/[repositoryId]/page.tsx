@@ -7,6 +7,8 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { ProjectSidebarSearch } from "@/components/project-sidebar-search";
 import { signOut } from "@/app/actions";
 import { MarkdownContent, MilestonesView, RoadmapView } from "@/components/phms-views";
+import { Button } from "@/components/ui/button";
+import { ButtonLink } from "@/components/ui/button-link";
 
 type StructuredBlock = { type: string; data: Record<string, unknown> };
 type SnapshotDocument = {
@@ -118,7 +120,7 @@ export default async function ProjectPage({ params }: Props) {
         <div className="project-sidebar-footer project-sidebar-user">
           <span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span>
           <span className="project-sidebar-user-info"><strong>{userLabel}</strong><small>Personal account</small></span>
-          <form action={signOut}><button className="signout-icon" aria-label="Sign out" title="Sign out">↗</button></form>
+          <form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out">↗</Button></form>
         </div>
       </aside>
 
@@ -129,7 +131,7 @@ export default async function ProjectPage({ params }: Props) {
         </header>
 
         {!snapshot ? (
-          <div className="project-workspace-content"><div className="workspace-empty"><span className="eyebrow">PHMS PROJECT</span><h1>No valid snapshot</h1><p>This repository is selected, but Project Hub could not validate its root <code>PROJECT_HUB.md</code> manifest. Check the repository and save the selection again after fixing it.</p><Link className="button button-secondary" href="/dashboard">Back to workspace</Link></div></div>
+          <div className="project-workspace-content"><div className="workspace-empty"><span className="eyebrow">PHMS PROJECT</span><h1>No valid snapshot</h1><p>This repository is selected, but Project Hub could not validate its root <code>PROJECT_HUB.md</code> manifest. Check the repository and save the selection again after fixing it.</p><ButtonLink variant="secondary" className="button button-secondary" href="/dashboard">Back to workspace</ButtonLink></div></div>
         ) : (
           <div className="project-workspace-content">
             <section id="overview" className="project-hero">

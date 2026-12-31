@@ -13,9 +13,10 @@ type WorkspaceUser = {
   user_metadata?: { user_name?: string | null } | null;
 };
 
-export function WorkspaceSidebar({ user, active, projectContext = false }: { user: WorkspaceUser; active: "overview" | "projects" | "connections"; projectContext?: boolean }) {
+export function WorkspaceSidebar({ user, active, projectContext = false, projects = [] }: { user: WorkspaceUser; active: "overview" | "projects" | "connections"; projectContext?: boolean; projects?: { repositoryId: number; name: string; fullName: string }[] }) {
   const label = user.user_metadata?.user_name ?? user.email ?? "Signed in";
   const items = [
+    ...projects.map((project) => ({ label: project.name, href: "/dashboard/projects/" + project.repositoryId, group: "Projects", keywords: project.fullName })),
     { label: "Overview", href: "/dashboard", group: "Workspace" },
     { label: "Projects", href: "/dashboard/projects", group: "Workspace" },
     { label: "Connections", href: "/dashboard/connections", group: "Workspace" },

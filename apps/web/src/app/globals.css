@@ -1533,8 +1533,7 @@ body {
   position: relative;
   margin-top: 0;
 }
-.project-sidebar-scroll-area > .project-document-entry::before,
-.project-sidebar-scroll-area > .project-activity-label::before {
+.project-sidebar-scroll-area > .project-document-entry::before {
   position: absolute;
   top: -4px;
   right: 10px;
@@ -1545,4 +1544,22 @@ body {
 }
 .project-sidebar-scroll-area > .project-activity-label {
   position: relative;
+}
+
+.project-sidebar-workspace-links {
+  display: grid;
+  gap: 0;
+}
+.project-sidebar-workspace-links > .project-nav-link {
+  position: relative;
+}
+.project-sidebar-workspace-links > .project-nav-link + .project-nav-link::before {
+  position: absolute;
+  top: 0;
+  right: 10px;
+  left: 10px;
+  height: 1px;
+  background: color-mix(in srgb, var(--line) 72%, transparent);
+  content: "";
+  pointer-events: none;
 }

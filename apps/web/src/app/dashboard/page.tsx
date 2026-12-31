@@ -38,7 +38,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   const accessByInstallation = new Map(accessChecks.map((item) => [item.id, item] as const));
   const verifiedInstallations = installationRows.filter((installation) => accessByInstallation.get(installation.id)?.valid);
   const selectedRepositories = selectedRows.filter((repository) =>
-    accessByInstallation.get(repository.installation_id)?.repositoryIds.has(Number(repository.repository_id)),
+    (accessByInstallation.get(repository.installation_id)?.valid && accessByInstallation.get(repository.installation_id)?.repositoryIds.has(Number(repository.repository_id))),
   );
 
   const { data: snapshots } = selectedRepositories.length

@@ -2435,3 +2435,18 @@ body {
 .account-profile-summary strong,.account-preference-row strong{overflow-wrap:anywhere;color:var(--text);font-size:12px;font-weight:650}
 .account-profile-summary small,.account-preference-row small{color:var(--muted);font-size:10px;line-height:1.5}
 .account-preference-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 0;border-top:1px solid var(--line)}
+
+/* Account and access removal controls */
+.account-danger-zone{margin-top:16px;border-color:color-mix(in srgb,var(--danger) 38%,var(--line))}
+.account-danger-zone .workspace-settings-card-heading>span{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--line));background:var(--danger-bg)}
+.account-danger-content{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px;border:1px solid color-mix(in srgb,var(--danger) 25%,var(--line));border-radius:8px;background:color-mix(in srgb,var(--danger) 4%,var(--surface))}
+.account-danger-content>div{min-width:0}
+.account-danger-content strong{color:var(--text);font-size:11px;font-weight:650}
+.account-danger-content p{max-width:700px;margin:5px 0 0;color:var(--muted-strong);font-size:10px;line-height:1.65}
+.connection-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
+.connection-row-actions .manage-link{margin-left:0}
+.destructive-action{display:inline-flex;align-items:center;min-width:0}
+.destructive-action-error{display:block;max-width:190px;margin-left:7px;color:var(--danger);font-size:9px;line-height:1.4}
+.repository-overview-row>.destructive-action{margin-left:2px}
+@media(max-width:980px){.connection-row{flex-wrap:wrap}.connection-row-actions{flex:1 0 100%;justify-content:flex-start;padding-left:46px}.repository-overview-row{flex-wrap:wrap}.repository-overview-row>.destructive-action{margin-left:45px}}
+@media(max-width:560px){.account-danger-content{align-items:flex-start;flex-direction:column}.connection-row-actions{flex-wrap:wrap;padding-left:0}.repository-overview-row>.destructive-action{margin-left:45px}}

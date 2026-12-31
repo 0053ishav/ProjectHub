@@ -8,7 +8,7 @@ import { ProjectSwitcher } from "@/components/project-switcher";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { RepositoryPicker } from "@/components/repository-picker";
 import { Button } from "@/components/ui/button";
-import { FolderGit2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, FolderGit2 } from "lucide-react";
 
 type Props = { searchParams: Promise<{ installationId?: string }> };
 
@@ -53,7 +53,7 @@ export default async function RepositoriesPage({ searchParams }: Props) {
             <div className="workspace-content">
               <div className="dashboard-intro">
                 <div><div className="eyebrow">SOURCE REPOSITORIES</div><h1>Repositories</h1><p>Manage which GitHub repositories are included in your workspace.</p></div>
-                <Button asChild variant="secondary" size="sm"><Link href="/dashboard/connections">Manage connections <span aria-hidden="true">↗</span></Link></Button>
+                <Button asChild variant="secondary" size="sm"><Link href="/dashboard/connections">Manage connections <ExternalLink aria-hidden="true" className="size-3" /></Link></Button>
               </div>
               <section className="dashboard-section">
                 <div className="dashboard-section-heading"><div><div className="section-kicker">SELECTED SOURCES</div><h2>{selected?.length ?? 0} repositories</h2><p>Each repository remains the source of truth for its project documents.</p></div></div>
@@ -62,8 +62,8 @@ export default async function RepositoriesPage({ searchParams }: Props) {
                   return <article className="repository-overview-row" key={item.repository_id}>
                     <span className="repository-overview-icon"><FolderGit2 aria-hidden="true" /></span>
                     <span className="repository-overview-copy"><strong>{item.full_name}</strong><small>{installation?.account_login ?? "GitHub installation"} · {item.default_branch} · {item.is_private ? "Private" : "Public"}</small></span>
-                    {projectNames.has(Number(item.repository_id)) ? <Link className="repository-overview-open" href={"/dashboard/projects/" + item.repository_id}>Open project ↗</Link> : null}
-                    {installation ? <Link className="repository-overview-manage" href={"/dashboard/repositories?installationId=" + installation.installation_id}>Manage selection ↗</Link> : null}
+                    {projectNames.has(Number(item.repository_id)) ? <Link className="repository-overview-open" href={"/dashboard/projects/" + item.repository_id}>Open project <ExternalLink aria-hidden="true" className="size-3" /></Link> : null}
+                    {installation ? <Link className="repository-overview-manage" href={"/dashboard/repositories?installationId=" + installation.installation_id}>Manage selection <ExternalLink aria-hidden="true" className="size-3" /></Link> : null}
                   </article>;
                 })}</div> : <div className="dashboard-empty"><div className="empty-illustration">⌘</div><h3>No repositories selected</h3><p>Connect a GitHub installation and choose repositories to add them to your workspace.</p><Button asChild variant="default"><Link href="/dashboard/connections">View GitHub connections</Link></Button></div>}
               </section>
@@ -137,7 +137,7 @@ export default async function RepositoriesPage({ searchParams }: Props) {
               </div>
               <Button asChild variant="secondary" size="sm">
                 <Link href="/dashboard/projects" aria-label="Back to projects">
-                  <span aria-hidden="true">←</span> Back to projects
+                  <ArrowLeft aria-hidden="true" className="size-3" /> Back to projects
                 </Link>
               </Button>
             </div>

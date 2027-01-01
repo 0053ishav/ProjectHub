@@ -40,6 +40,7 @@ export function SidebarProvider({
   const previousOpen = React.useRef(open);
   const desktopPreference = React.useRef(defaultOpen);
   const preferenceLoaded = React.useRef(false);
+  const skipNextPersist = React.useRef(false);
 
   React.useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
@@ -53,6 +54,7 @@ export function SidebarProvider({
           // Storage may be unavailable; retain the default preference.
         }
         preferenceLoaded.current = true;
+        skipNextPersist.current = true;
       }
       setIsMobile(mobile);
       setOpen(mobile ? false : desktopPreference.current);
@@ -68,6 +70,10 @@ export function SidebarProvider({
 
   React.useEffect(() => {
     if (isMobile || !preferenceLoaded.current) return;
+    if (skipNextPersist.current) {
+      skipNextPersist.current = false;
+      return;
+    }
     desktopPreference.current = open;
     try {
       window.localStorage.setItem(storageKey, open ? "expanded" : "collapsed");

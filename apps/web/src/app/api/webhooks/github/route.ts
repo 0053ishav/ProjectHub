@@ -26,11 +26,12 @@ function positiveInteger(value: unknown): value is number {
 }
 
 export async function POST(request: NextRequest) {
-  const raw = await request.text();
-  if (Buffer.byteLength(raw, "utf8") > 1_048_576) {
+  const rawBytes = Buffer.from(await request.arrayBuffer());
+  if (rawBytes.byteLength > 1_048_576) {
     return Response.json({ error: "Payload too large." }, { status: 413 });
   }
 
+  const raw = rawBytes.toString("utf8");
   const signature = request.headers.get("x-hub-signature-256") ?? "";
   const deliveryId = request.headers.get("x-github-delivery") ?? "";
   const event = request.headers.get("x-github-event") ?? "";
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "GitHub webhook is not configured." }, { status: 503 });
   }
 
-  const expected = "sha256=" + createHmac("sha256", secret).update(raw).digest("hex");
+  const expected = "sha256=" + createHmac("sha256", secret).update(rawBytes).digest("hex");
   const providedBuffer = Buffer.from(signature);
   const expectedBuffer = Buffer.from(expected);
   if (providedBuffer.length !== expectedBuffer.length || !timingSafeEqual(providedBuffer, expectedBuffer)) {
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
   const action = typeof payload.action === "string" ? payload.action : "";
   const installationId = payload.installation?.id;
   const repositoryId = payload.repository?.id;
-  if (event === "installation" && !positiveInteger(installationId)) {
+  if ((event === "installation" || event === "installation_repositories" || event === "push") && !positiveInteger(installationId)) {
     return Response.json({ error: "Missing installation ID." }, { status: 400 });
   }
   if ((event === "push" || event === "repository") && !positiveInteger(repositoryId)) {

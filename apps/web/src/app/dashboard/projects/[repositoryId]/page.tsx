@@ -92,7 +92,8 @@ export default async function ProjectPage({ params }: Props) {
   const warnings = snapshot?.warnings ?? [];
   const base = `/dashboard/projects/${repositoryId}`;
   const snapshotIsStale = Boolean(record?.stale_after && new Date(record.stale_after) < new Date());
-  const hasHealthWarnings = warnings.length > 0 || unavailableCount > 0 || blockedMilestones > 0 || snapshotIsStale;
+  const syncStatus = record?.sync_status === "current" && snapshotIsStale ? "stale" : record?.sync_status ?? (snapshotIsStale ? "stale" : "current");
+  const hasHealthWarnings = warnings.length > 0 || unavailableCount > 0 || blockedMilestones > 0 || snapshotIsStale || syncStatus === "failed";
   const changelog = snapshot ? await loadChangelogPreview(repository, snapshot) : null;
 
   return (
@@ -112,6 +113,12 @@ export default async function ProjectPage({ params }: Props) {
             <Link href={base + "/activity"} className="project-dashboard-updated"><Activity aria-hidden="true" /><span><small>SNAPSHOT UPDATED</small><strong>{record?.fetched_at ? new Date(record.fetched_at).toLocaleString() : "Unknown"}</strong></span><ArrowRight aria-hidden="true" /></Link>
           </section>
 
+          {syncStatus !== "current" ? (
+            <div className={"project-sync-notice " + syncStatus} role="status">
+              <strong>{syncStatus === "queued" ? "Synchronization queued" : syncStatus === "syncing" ? "Synchronizing repository" : syncStatus === "failed" ? "Synchronization needs attention" : "Snapshot is stale"}</strong>
+              <span>{syncStatus === "failed" ? record?.last_sync_error ?? "The latest synchronization failed. The previous snapshot remains available." : syncStatus === "stale" ? "The scheduled reconciliation will check GitHub for newer project content." : "Project Hub is refreshing this repository from its configured GitHub branch."}</span>
+            </div>
+          ) : null}
           <section className="project-kpi-grid" aria-label="Project summary">
             <article className="project-kpi-card project-kpi-primary">
               <div className="project-kpi-top"><span>Roadmap progress</span><Route aria-hidden="true" /></div>

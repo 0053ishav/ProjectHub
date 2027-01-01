@@ -1,0 +1,9 @@
+{
+  "schedules": {
+    "project-hub-github-sync": {
+      "path": "/api/cron/github-sync",
+      "schedule": "*/10 * * * *",
+      "requestMethod": "GET"
+    }
+  }
+}

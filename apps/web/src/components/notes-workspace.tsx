@@ -119,7 +119,7 @@ export function NotesWorkspace(props: Props) {
             scope, repositoryId, id: active.id,
             title: title.trim() || "Untitled note",
             content,
-            document: blocks,
+            document: blocks ?? undefined,
           }),
         });
         const result = await response.json();

@@ -2758,17 +2758,25 @@ button:disabled,
 @media(max-width:900px){.excalidraw-canvas-shell{height:68vh;min-height:520px}}
 @media(max-width:650px){.excalidraw-canvas-shell{height:65vh;min-height:460px}.notes-block-editor{padding:8px;min-height:420px}.notes-block-editor .bn-editor{padding:8px 10px}}
 
-/* Native fullscreen whiteboard canvas */
-.excalidraw-canvas-shell:fullscreen {
+/* Native fullscreen whiteboard workspace; keep its toolbar available for exit. */
+.whiteboard-editor:fullscreen {
+  display: flex;
   width: 100vw;
   height: 100vh;
-  min-height: 100vh;
+  min-height: 0;
   max-height: 100vh;
+  padding: 12px;
+  overflow: hidden;
   border: 0;
   border-radius: 0;
-  background: #fff;
+  background: var(--surface);
 }
-.excalidraw-canvas-shell:fullscreen .excalidraw {
+.whiteboard-editor:fullscreen .excalidraw-canvas-shell {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.whiteboard-editor:fullscreen .excalidraw {
   width: 100%;
   height: 100%;
 }

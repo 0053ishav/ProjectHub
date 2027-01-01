@@ -12,6 +12,7 @@ import { MarkdownContent } from "@/components/phms-views";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ArrowLeft, BookOpen, Cable, ChevronRight, ExternalLink, FileText, FolderKanban, GitBranch, History, LogOut } from "lucide-react";
+import { DocumentationAnchorLink } from "@/components/documentation-anchor-link";
 
 type SnapshotDocument = {
   id: string;
@@ -94,25 +95,25 @@ export default async function ProjectDocumentationPage({ params }: Props) {
   return (
     <SidebarProvider storageKey="project-hub-docs-sidebar">
       <main className="project-workspace">
-        <Sidebar className="project-sidebar docs-sidebar" collapsible="offcanvas">
+        <Sidebar className="project-sidebar docs-sidebar" collapsible="offcanvas" label="Documentation navigation">
           <SidebarHeader>
             <WorkspaceSwitcher className="project-workspace-switcher" />
             <ProjectSidebarSearch items={searchItems} />
             <Link className="project-nav-link workspace-back-link docs-workspace-back-link" href={`/dashboard/projects/${repositoryId}`}><ArrowLeft aria-hidden="true" />Projects</Link>
           </SidebarHeader>
           <SidebarContent>
-            <div className="project-sidebar-scroll-area">
+            
             <div className="project-nav-label docs-sidebar-heading"><BookOpen aria-hidden="true" /> DOCUMENTATION</div>
             {sections.length ? sections.map((section) => (
               <div className="project-document-group" key={section}>
                 <div className="project-document-group-label">{section}</div>
                 <nav className="project-nav document-nav" aria-label={section + " documents"}>
                   {documents.filter((document) => (document.section?.trim() || "General") === section).map((document) => (
-                    <a key={document.id} href={"#doc-" + document.id} className="project-nav-link">
+                    <DocumentationAnchorLink key={document.id} documentId={document.id} className="project-nav-link">
                       {document.type === "architecture" ? <GitBranch className="doc-nav-icon" aria-hidden="true" /> : <FileText className="doc-nav-icon" aria-hidden="true" />}
                       <span className="doc-nav-title">{document.title}</span>
                       {document.status === "unavailable" ? <i className="doc-unavailable" /> : null}
-                    </a>
+                    </DocumentationAnchorLink>
                   ))}
                 </nav>
               </div>
@@ -121,7 +122,6 @@ export default async function ProjectDocumentationPage({ params }: Props) {
             <Link href={`/dashboard/projects/${repositoryId}/changelog`} className="project-nav-link"><History aria-hidden="true" />Changelog</Link>
             <Link href="/dashboard/projects" className="project-nav-link"><FolderKanban aria-hidden="true" />All projects</Link>
             <Link href="/dashboard/connections" className="project-nav-link"><Cable aria-hidden="true" />Connections</Link>
-            </div>
           </SidebarContent>
           <SidebarFooter>
             <div className="project-sidebar-footer project-sidebar-user">

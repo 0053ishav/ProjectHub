@@ -2,11 +2,8 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { WorkspaceSidebar } from "@/components/workspace-sidebar";
-import { ProjectSwitcher } from "@/components/project-switcher";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ButtonLink } from "@/components/ui/button-link";
+import { WorkspaceLayout } from "@/components/workspace-layout";
 import { Card } from "@/components/ui/card";
 import { DestructiveAction } from "@/components/destructive-action";
 import { ConnectionHealthCheck } from "@/components/connection-health-check";
@@ -30,10 +27,8 @@ export default async function ConnectionsPage() {
   const { data: selectedProjects } = await admin.from("selected_repositories").select("repository_id, full_name").eq("user_id", user.id).order("full_name", { ascending: true });
   const projectSwitcherItems = (selectedProjects ?? []).map((repo) => ({ repositoryId: repo.repository_id, name: repo.full_name, fullName: repo.full_name }));
 
-  return <SidebarProvider><main className="workspace-shell">
-    <WorkspaceSidebar user={user} active="connections" projects={projectSwitcherItems} />
-    <section className="workspace-main">
-      <header className="workspace-topbar"><SidebarTrigger /><ProjectSwitcher projects={projectSwitcherItems} /><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Connections</strong></div><div className="workspace-top-actions"><span className="live-indicator"><i /> Live access checks</span><ThemeToggle /></div></header>
+  return (
+    <WorkspaceLayout user={user} active="connections" projects={projectSwitcherItems} title="Connections" status="Live access checks">
       <div className="workspace-content">
         <div className="dashboard-intro"><div><div className="eyebrow">ACCESS & PERMISSIONS</div><h1>Connections</h1><p>Manage the GitHub App installations that provide read-only project access.</p></div><ButtonLink className="button button-primary" href="/api/github/install"><Plus className="size-3.5" aria-hidden="true" /> Add connection <ExternalLink className="external-nav-mark size-3" aria-hidden="true" /></ButtonLink></div>
         {error ? <p className="notice error">Connection records could not be loaded. Refresh the page and try again.</p> : null}
@@ -60,7 +55,7 @@ export default async function ConnectionsPage() {
           </div>
         </Card>)}</div> : <div className="dashboard-empty"><div className="empty-illustration">⌘</div><h3>No GitHub connections yet</h3><p>Install the Project Hub GitHub App to discover repositories. Project Hub requests read-only access.</p><ButtonLink className="button button-primary" href="/api/github/install">Connect GitHub App <ExternalLink className="external-nav-mark size-3" aria-hidden="true" /></ButtonLink></div>}
         <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> CONNECTIONS</span><span>No repository write permissions are requested.</span></footer>
-      </div>
-    </section>
-  </main></SidebarProvider>;
+          </div>
+    </WorkspaceLayout>
+  );
 }

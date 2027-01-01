@@ -1,12 +1,8 @@
-import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { WorkspaceSidebar } from "@/components/workspace-sidebar";
-import { ProjectSwitcher } from "@/components/project-switcher";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Card } from "@/components/ui/card";
 import { Activity, ArrowRight, BarChart3, CheckCircle2, CircleDot, CreditCard, LayoutTemplate, ShieldCheck, Users } from "lucide-react";
+import { WorkspaceLayout } from "@/components/workspace-layout";
 
 const features = {
   team: {
@@ -105,16 +101,7 @@ export async function WorkspaceFutureFeaturePage({ feature }: { feature: Feature
   const Icon = item.icon;
 
   return (
-    <SidebarProvider>
-      <main className="workspace-shell">
-        <WorkspaceSidebar user={user} active={feature} projects={projectSwitcherItems} />
-        <section className="workspace-main">
-          <header className="workspace-topbar">
-            <SidebarTrigger />
-            <ProjectSwitcher projects={projectSwitcherItems} />
-            <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>{item.title}</strong></div>
-            <div className="workspace-top-actions"><span className="live-indicator"><i /> Product roadmap</span><ThemeToggle /></div>
-          </header>
+    <WorkspaceLayout user={user} active={feature} projects={projectSwitcherItems} title={item.title} status="Product roadmap">
           <div className="workspace-content">
             <div className="workspace-future-heading">
               <div className="workspace-future-title-row">
@@ -146,8 +133,6 @@ export async function WorkspaceFutureFeaturePage({ feature }: { feature: Feature
 
             <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> PRODUCT ROADMAP</span><span>Planned scope can evolve as the product develops.</span></footer>
           </div>
-        </section>
-      </main>
-    </SidebarProvider>
+        </WorkspaceLayout>
   );
 }

@@ -8,9 +8,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import type { ProjectSnapshot, SnapshotDocument } from "@/lib/project-workspace";
-import { Activity, ArrowLeft, Cable, ChevronRight, ExternalLink, FileText, Flag, FolderKanban, LayoutDashboard, LogOut, Route } from "lucide-react";
+import { Activity, ArrowLeft, Cable, ChevronRight, ExternalLink, FileText, Flag, FolderKanban, LayoutDashboard, LogOut, NotebookPen, Route } from "lucide-react";
 
-type Section = "overview" | "roadmap" | "milestones" | "activity";
+type Section = "overview" | "roadmap" | "milestones" | "activity" | "notes";
 type Props = {
   repository: { repository_id: number; full_name: string; default_branch: string; is_private: boolean };
   snapshot: ProjectSnapshot | null;
@@ -23,6 +23,7 @@ type Props = {
 
 const sectionLinks = [
   { id: "overview", label: "Overview", href: "", Icon: LayoutDashboard },
+  { id: "notes", label: "Notes", href: "/notes", Icon: NotebookPen },
   { id: "roadmap", label: "Roadmap", href: "/roadmap", Icon: Route },
   { id: "milestones", label: "Milestones", href: "/milestones", Icon: Flag },
 ] as const;

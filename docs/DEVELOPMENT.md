@@ -3,7 +3,7 @@ phms_version: "0.1"
 type: "custom"
 title: "Development Guide"
 status: "draft"
-updated_at: "2026-12-31"
+updated_at: "2027-01-01"
 ---
 
 # Development
@@ -161,3 +161,13 @@ For production, configure the same variables in the hosting provider's server-si
 - GitHub App webhooks are received at `/api/webhooks/github`. Configure the App's webhook URL and secret, and subscribe to the `installation` event to synchronize deletion and suspension state. The webhook validates GitHub's HMAC SHA-256 signature.
 - Project Activity provides a manual PHMS snapshot refresh. It resolves the tracked branch and reads the manifest and registered documents at one pinned commit SHA.
 - Repository management supports individual and bulk removal from Project Hub. This never deletes GitHub repository contents.
+
+## Notes and whiteboards
+
+Workspace Notes and Project Notes are private to the signed-in Project Hub account. Notes are stored in Supabase and are not added to the connected GitHub repository or PHMS manifest. Project notes are tied to the selected repository and are removed when that repository is removed. Workspace notes are independent of project repositories.
+
+The notes editor uses BlockNote (`@blocknote/core`, `@blocknote/react`, and `@blocknote/shadcn`, MPL-2.0) with native block JSON stored in the `document` JSONB column. It includes slash commands, headings, lists, checklists, formatting, tables, drag-and-drop blocks and Markdown export. Existing Markdown notes are imported into blocks when opened. Changes autosave after a short idle period. Notes are personal in this release; they are not shared with other workspace members.
+
+Whiteboards are also stored in Supabase. A board can be linked to one selected project or remain workspace-level. The canvas embeds the official Excalidraw React component (`@excalidraw/excalidraw`, MIT), including its native drawing tools, selection, images, text, undo/redo, libraries and built-in editing experience. Native Excalidraw scene JSON (including embedded file data) is stored in Supabase. Export formats include PNG, SVG and `.excalidraw` JSON. Whiteboards are private to the signed-in account; real-time collaboration and shared cursors are intentionally out of scope until team collaboration is implemented.
+
+The notes and whiteboard APIs use server-side ownership checks and the service-role client for writes. The database tables have RLS enabled with owner-scoped authenticated SELECT policies; browser clients do not receive direct write grants. The whiteboard scene is JSONB with a 16 MiB size cap; notes retain a Markdown compatibility field capped at 1 MiB alongside the native BlockNote JSON document capped at 1 MiB. The Excalidraw and BlockNote components are loaded client-side; Excalidraw requires its stylesheet and a parent with an explicit height.

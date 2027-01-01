@@ -2,15 +2,13 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { WorkspaceSidebar } from "@/components/workspace-sidebar";
-import { ProjectSwitcher } from "@/components/project-switcher";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Card } from "@/components/ui/card";
 import { DestructiveAction } from "@/components/destructive-action";
 import { AccountProfileForm } from "@/components/account-profile-form";
 import { AccountDataExport } from "@/components/account-data-export";
 import { AccountSessions } from "@/components/account-sessions";
 import { ArrowUpRight, Fingerprint, LockKeyhole, Palette, UserRound } from "lucide-react";
+import { WorkspaceLayout } from "@/components/workspace-layout";
 
 export const dynamic = "force-dynamic";
 
@@ -34,16 +32,7 @@ export default async function AccountPage() {
   const initials = String(displayName).split(/\s+/).filter(Boolean).slice(0, 2).map((part: string) => part[0]).join("").toUpperCase() || "U";
 
   return (
-    <SidebarProvider>
-      <main className="workspace-shell">
-        <WorkspaceSidebar user={user} active="account" projects={projectSwitcherItems} />
-        <section className="workspace-main">
-          <header className="workspace-topbar">
-            <SidebarTrigger />
-            <ProjectSwitcher projects={projectSwitcherItems} />
-            <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Account</strong></div>
-            <div className="workspace-top-actions"><span className="live-indicator"><i /> Personal account</span></div>
-          </header>
+    <WorkspaceLayout user={user} active="account" projects={projectSwitcherItems} title="Account" status="Personal account" showTheme={false}>
           <div className="workspace-content">
             <div className="dashboard-intro">
               <div><div className="eyebrow">PERSONAL</div><h1>Account</h1><p>Manage your personal identity, sign-in details, and preferences.</p></div>
@@ -130,8 +119,6 @@ export default async function AccountPage() {
 
             <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> ACCOUNT</span><span>Personal account settings are separate from workspace configuration.</span></footer>
           </div>
-        </section>
-      </main>
-    </SidebarProvider>
+        </WorkspaceLayout>
   );
 }

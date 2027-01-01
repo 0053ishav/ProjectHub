@@ -2,13 +2,10 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { verifyInstallationAccess } from "@/lib/github-access";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { WorkspaceSidebar } from "@/components/workspace-sidebar";
-import { ProjectSwitcher } from "@/components/project-switcher";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ButtonLink } from "@/components/ui/button-link";
 import { Card } from "@/components/ui/card";
 import { WorkspacePortfolioTable } from "@/components/workspace-portfolio-table";
+import { WorkspaceLayout } from "@/components/workspace-layout";
 
 type Props = { searchParams: Promise<{ installed?: string; github_error?: string }> };
 type WorkspaceMilestone = { id?: string; title?: string; status?: string; target_date?: string };
@@ -164,15 +161,7 @@ export default async function DashboardPage({ searchParams }: Props) {
   const dataLoadFailed = Boolean(installationError || repositoryError);
 
   return (
-    <SidebarProvider>
-      <main className="workspace-shell">
-        <WorkspaceSidebar user={user} active="overview" projects={projectSwitcherItems} />
-        <section className="workspace-main">
-          <header className="workspace-topbar"><SidebarTrigger /><ProjectSwitcher projects={projectSwitcherItems} />
-            <div className="breadcrumbs"><span>Workspace</span><span className="breadcrumb-separator">/</span><strong>Overview</strong></div>
-            <div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub access verified</span><ThemeToggle /></div>
-          </header>
-
+    <WorkspaceLayout user={user} active="overview" projects={projectSwitcherItems} title="Overview" status="GitHub access verified">
           <div className="workspace-content workspace-overview">
             <div className="dashboard-intro">
               <div><div className="eyebrow">WORKSPACE OVERVIEW</div><h1>Your project portfolio.</h1><p>A live view of project health, delivery progress, and what needs attention.</p></div>
@@ -234,8 +223,6 @@ export default async function DashboardPage({ searchParams }: Props) {
 
             <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> POWERED BY PHMS</span><span>Repositories remain the source of truth.</span></footer>
           </div>
-        </section>
-      </main>
-    </SidebarProvider>
+        </WorkspaceLayout>
   );
 }

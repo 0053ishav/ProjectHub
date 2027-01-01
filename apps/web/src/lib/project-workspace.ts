@@ -46,7 +46,7 @@ export async function loadProjectWorkspace(repositoryId: number) {
   }
 
   const { data: record } = await admin.from("project_snapshots")
-    .select("snapshot, commit_sha, fetched_at, stale_after")
+    .select("snapshot, commit_sha, fetched_at, stale_after, sync_status, last_sync_attempt_at, last_sync_error")
     .eq("user_id", user.id).eq("repository_id", repositoryId)
     .eq("branch", repository.default_branch).order("fetched_at", { ascending: false })
     .limit(1).maybeSingle();

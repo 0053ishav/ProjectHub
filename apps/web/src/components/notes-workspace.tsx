@@ -4,14 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import type { Block } from "@blocknote/core";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
-import Link from "next/link";
 import { Copy, Download, FilePlus2, MoreHorizontal, Pin, Search, Trash2, Pencil } from "lucide-react";
-import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { ProjectWorkspaceLayout } from "@/components/project-workspace-layout";
-import { ProjectSwitcher } from "@/components/project-switcher";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import type { ProjectSnapshot } from "@/lib/project-workspace";
+import { WorkspaceLayout } from "@/components/workspace-layout";
 
 type Note = { id: string; title: string; content: string; document: Block[] | null; pinned: boolean; created_at: string; updated_at: string };
 type Props = {
@@ -295,14 +291,8 @@ export function NotesWorkspace(props: Props) {
     return <ProjectWorkspaceLayout repository={props.repository} snapshot={props.snapshot ?? null} projects={props.projects ?? []} userLabel={props.userLabel ?? "Signed in"} email={props.email ?? undefined} activeSection="notes">{editor}</ProjectWorkspaceLayout>;
   }
   return (
-    <SidebarProvider>
-      <main className="workspace-shell">
-        <WorkspaceSidebar user={{ email: props.email, user_metadata: { full_name: props.userLabel } }} active="notes" projects={props.projects ?? []}/>
-        <section className="workspace-main">
-          <header className="workspace-topbar"><SidebarTrigger/><ProjectSwitcher projects={(props.projects ?? []).map((project) => ({ repositoryId: project.repositoryId, name: project.name, fullName: project.fullName }))}/><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>Notes</strong></div><ThemeToggle/></header>
-          <div className="workspace-content">{editor}</div>
-        </section>
-      </main>
-    </SidebarProvider>
+    <WorkspaceLayout user={{ email: props.email, user_metadata: { full_name: props.userLabel } }} active="notes" projects={props.projects ?? []} title="Notes">
+      <div className="workspace-content">{editor}</div>
+    </WorkspaceLayout>
   );
 }

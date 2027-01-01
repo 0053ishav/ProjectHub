@@ -65,13 +65,13 @@ This is the fast required PR check. Its job context remains **Project Hub valida
 
 ### Full PR validation
 
-`.github/workflows/full-validation.yml` is manually dispatched from the PR head branch. Enter the PR number when dispatching. The workflow verifies that the selected branch SHA is still the current head SHA of that open PR before running:
+`.github/workflows/full-validation.yml` is a mandatory, one-shot PR gate. The repository must have a `run-full-validation` label (create it once in repository Settings → Labels, if it does not already exist).
 
-- The Next.js production build.
-- Complete package test suites.
-- PHMS reusable documentation validation.
+To request full validation, open the PR and apply the `run-full-validation` label. This starts the production build, complete package test suites, and PHMS reusable documentation validation against the exact PR head SHA. The workflow removes the label after the run, whether validation succeeds or fails.
 
-If another commit is pushed after a successful run, run full validation again against the new head. A previous result does not validate later commits.
+The required **Full validation gate** check passes only when the label-requested run, PR-head verification, production build, package tests, and PHMS validation all succeed. Without a fresh label request, the gate fails and blocks merging. A new commit invalidates the previous successful gate; apply the label again to validate the new commit.
+
+In the `Protect main` ruleset, add **Full validation gate** to required status checks alongside **Project Hub validation**. Do not require the individual build or PHMS job names; the aggregate gate is the stable merge condition.
 
 ### Release validation
 

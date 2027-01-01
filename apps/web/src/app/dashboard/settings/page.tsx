@@ -1,11 +1,8 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { WorkspaceSidebar } from "@/components/workspace-sidebar";
-import { ProjectSwitcher } from "@/components/project-switcher";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Card } from "@/components/ui/card";
+import { WorkspaceLayout } from "@/components/workspace-layout";
 import { Cable, ExternalLink, FolderGit2, ShieldCheck, UserRound } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -27,17 +24,7 @@ export default async function WorkspaceSettingsPage() {
   }));
 
   return (
-    <SidebarProvider>
-      <main className="workspace-shell">
-        <WorkspaceSidebar user={user} active="settings" projects={projectSwitcherItems} />
-        <section className="workspace-main">
-          <header className="workspace-topbar">
-            <SidebarTrigger />
-            <ProjectSwitcher projects={projectSwitcherItems} />
-            <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Settings</strong></div>
-            <div className="workspace-top-actions"><span className="live-indicator"><i /> Workspace settings</span><ThemeToggle /></div>
-          </header>
-          <div className="workspace-content">
+    <WorkspaceLayout user={user} active="settings" projects={projectSwitcherItems} title="Settings" status="Workspace settings">
             <div className="dashboard-intro">
               <div><div className="eyebrow">PREFERENCES</div><h1>Workspace settings</h1><p>Review your workspace identity, connected services, and access model.</p></div>
             </div>
@@ -80,8 +67,6 @@ export default async function WorkspaceSettingsPage() {
 
             <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> WORKSPACE SETTINGS</span><span>Settings reflect the current personal-workspace model.</span></footer>
           </div>
-        </section>
-      </main>
-    </SidebarProvider>
+        </WorkspaceLayout>
   );
 }

@@ -1,19 +1,16 @@
 name: Project Hub full validation
 
 on:
-  workflow_dispatch:
-    inputs:
-      pr_number:
-        description: Pull request number whose current head must be validated
-        required: true
-        type: number
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review, labeled]
 
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: write
 
 concurrency:
-  group: full-validation-${{ github.workflow }}-${{ github.ref }}
+  group: full-validation-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -21,39 +18,38 @@ jobs:
     name: Verify PR head
     runs-on: ubuntu-latest
     steps:
-      - name: Check out selected branch
-        uses: actions/checkout@v4
-      - name: Verify selected ref is the current PR head
-        uses: actions/github-script@v7
+      - name: Verify PR is open and event SHA is current
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         with:
           script: |
-            const number = Number(context.payload.inputs.pr_number);
+            const expectedSha = context.payload.pull_request.head.sha;
             const { data: pr } = await github.rest.pulls.get({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              pull_number: number,
+              pull_number: context.payload.pull_request.number,
             });
-            core.info(`PR #${number} head: ${pr.head.sha}`);
-            core.info(`Workflow checkout: ${context.sha}`);
-            if (pr.state !== "open") {
-              core.setFailed("The selected pull request is not open.");
-            } else if (pr.head.sha !== context.sha) {
-              core.setFailed("This run is not checking the latest PR head. Re-run the workflow with the PR head branch selected.");
+            core.info(`PR head: ${pr.head.sha}`);
+            core.info(`Event head: ${expectedSha}`);
+            if (pr.state !== "open" || pr.head.sha !== expectedSha) {
+              core.setFailed("The PR is closed or its head changed after this event. Request full validation again on the latest commit.");
             }
 
   full-validation:
-    name: Full validation
+    name: Production build and package tests
+    if: github.event.action == 'labeled' && github.event.label.name == 'run-full-validation'
     needs: verify-target
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Check out exact PR head
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
         with:
           version: 10.0.0
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -73,7 +69,52 @@ jobs:
 
   phms:
     name: PHMS documentation validation
+    if: github.event.action == 'labeled' && github.event.label.name == 'run-full-validation'
     needs: verify-target
     uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@419dacd0dd877502b5f5cbce4c0990d01b6d3af4
     with:
       project-path: .
+
+  consume-request:
+    name: Consume full validation request
+    if: always() && github.event.action == 'labeled' && github.event.label.name == 'run-full-validation'
+    needs: [full-validation, phms]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove one-shot request label
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            await github.rest.issues.removeLabel({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.payload.pull_request.number,
+              name: "run-full-validation",
+            }).catch((error) => {
+              if (error.status !== 404) throw error;
+            });
+
+  full-validation-gate:
+    name: Full validation gate
+    if: always()
+    needs: [verify-target, full-validation, phms, consume-request]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require a successful requested validation
+        env:
+          REQUESTED: ${{ github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' }}
+          VERIFY_RESULT: ${{ needs.verify-target.result }}
+          BUILD_RESULT: ${{ needs.full-validation.result }}
+          PHMS_RESULT: ${{ needs.phms.result }}
+          CONSUME_RESULT: ${{ needs.consume-request.result }}
+        run: |
+          echo "Requested: $REQUESTED"
+          echo "PR head verification: $VERIFY_RESULT"
+          echo "Production build and package tests: $BUILD_RESULT"
+          echo "PHMS validation: $PHMS_RESULT"
+          echo "Request cleanup: $CONSUME_RESULT"
+          if [ "$REQUESTED" != "true" ] || [ "$VERIFY_RESULT" != "success" ] || [ "$BUILD_RESULT" != "success" ] || [ "$PHMS_RESULT" != "success" ] || [ "$CONSUME_RESULT" != "success" ]; then
+            echo "::error::Full validation is required. Apply the run-full-validation label to request validation for the current PR commit."
+            exit 1
+          fi
+          echo "Full validation passed for the requested PR commit."

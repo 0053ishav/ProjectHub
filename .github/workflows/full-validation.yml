@@ -77,7 +77,7 @@ jobs:
 
   consume-request:
     name: Consume full validation request
-    if: always() && github.event.action == 'labeled' && github.event.label.name == 'run-full-validation'
+    if: always() && contains(fromJSON('["labeled", "synchronize"]'), github.event.action) && contains(github.event.pull_request.labels.*.name, 'run-full-validation')
     needs: [full-validation, phms]
     runs-on: ubuntu-latest
     steps:

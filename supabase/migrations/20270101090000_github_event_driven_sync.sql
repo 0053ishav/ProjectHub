@@ -95,7 +95,7 @@ begin
           last_error = 'GitHub App installation suspended.', updated_at = now()
       where installation_row_id in (
         select id from public.github_installations where installation_id = p_installation_id
-      ) and status = 'pending';
+      ) and status in ('pending', 'processing');
       update public.project_snapshots ps
       set sync_status = 'failed', last_sync_error = 'GitHub App installation suspended.'
       where exists (
@@ -281,7 +281,7 @@ declare
   v_job public.project_sync_jobs%rowtype;
 begin
   select * into v_job from public.project_sync_jobs where id = p_job_id for update;
-  if not found then return; end if;
+  if not found or v_job.status <> 'processing' then return; end if;
 
   if p_success then
     update public.project_sync_jobs

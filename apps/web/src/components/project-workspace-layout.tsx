@@ -49,7 +49,7 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
   return (
     <SidebarProvider>
       <main className="project-workspace">
-        <Sidebar className="project-sidebar" collapsible="none">
+        <Sidebar className="project-sidebar" collapsible="offcanvas">
           <WorkspaceSwitcher className="project-workspace-switcher" />
           <ProjectSidebarSearch items={searchItems} />
           <Link className="project-nav-link workspace-back-link project-back-link" href="/dashboard"><ArrowLeft aria-hidden="true" />Workspace</Link>

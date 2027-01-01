@@ -1,16 +1,31 @@
 "use client";
 
 import * as React from "react";
-import { cn } from "@/lib/utils";
-import { PanelLeft } from "lucide-react";
+import { Dialog } from "@base-ui/react/dialog";
 import { usePathname } from "next/navigation";
+import { PanelLeft, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const MOBILE_QUERY = "(max-width: 760px)";
+
+function subscribeToMobileQuery(callback: () => void) {
+  const media = window.matchMedia(MOBILE_QUERY);
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+}
+
+function getMobileSnapshot() {
+  return window.matchMedia(MOBILE_QUERY).matches;
+}
+
+function getMobileServerSnapshot() {
+  return false;
+}
 
 type SidebarContextValue = {
   open: boolean;
   setOpen: (open: boolean) => void;
   isMobile: boolean;
-  sidebarRef: React.RefObject<HTMLElement | null>;
-  contentRef: React.RefObject<HTMLDivElement | null>;
   triggerRef: React.RefObject<HTMLButtonElement | null>;
 };
 
@@ -31,140 +46,83 @@ export function SidebarProvider({
   defaultOpen?: boolean;
   storageKey?: string;
 }) {
-  const [open, setOpen] = React.useState(defaultOpen);
-  const [isMobile, setIsMobile] = React.useState(false);
+  const [desktopOpen, setDesktopOpen] = React.useState(defaultOpen);
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const isMobile = React.useSyncExternalStore(
+    subscribeToMobileQuery,
+    getMobileSnapshot,
+    getMobileServerSnapshot,
+  );
   const pathname = usePathname();
-  const sidebarRef = React.useRef<HTMLElement>(null);
-  const contentRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
-  const previousOpen = React.useRef(open);
-  const desktopPreference = React.useRef(defaultOpen);
-  const preferenceLoaded = React.useRef(false);
-  const skipNextPersist = React.useRef(false);
+  const didMount = React.useRef(false);
+  const open = isMobile ? mobileOpen : desktopOpen;
 
   React.useEffect(() => {
-    const media = window.matchMedia("(max-width: 760px)");
-    const update = () => {
-      const mobile = media.matches;
-      if (!preferenceLoaded.current) {
-        try {
-          const stored = window.localStorage.getItem(storageKey);
-          if (stored === "expanded" || stored === "collapsed") desktopPreference.current = stored === "expanded";
-        } catch {
-          // Storage may be unavailable; retain the default preference.
-        }
-        preferenceLoaded.current = true;
-        skipNextPersist.current = true;
+    try {
+      const stored = window.localStorage.getItem(storageKey);
+      if (stored === "expanded" || stored === "collapsed") {
+        setDesktopOpen(stored === "expanded");
       }
-      setIsMobile(mobile);
-      setOpen(mobile ? false : desktopPreference.current);
-    };
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
+    } catch {
+      // Storage may be unavailable; keep the configured default.
+    }
   }, [storageKey]);
 
   React.useEffect(() => {
-    if (isMobile) setOpen(false);
-  }, [pathname, isMobile]);
-
-  React.useEffect(() => {
-    if (isMobile || !preferenceLoaded.current) return;
-    if (skipNextPersist.current) {
-      skipNextPersist.current = false;
+    if (!didMount.current) {
+      didMount.current = true;
       return;
     }
-    desktopPreference.current = open;
     try {
-      window.localStorage.setItem(storageKey, open ? "expanded" : "collapsed");
+      window.localStorage.setItem(storageKey, desktopOpen ? "expanded" : "collapsed");
     } catch {
-      // Sidebar remains usable when storage is unavailable.
+      // The sidebar remains usable when storage is unavailable.
     }
-  }, [open, isMobile, storageKey]);
+  }, [desktopOpen, storageKey]);
 
   React.useEffect(() => {
-    if (!isMobile || !open) return;
-    const close = () => setOpen(false);
+    setMobileOpen(false);
+  }, [pathname]);
+
+  React.useEffect(() => {
+    if (!isMobile || !mobileOpen) return;
+    const close = () => setMobileOpen(false);
     window.addEventListener("popstate", close);
     window.addEventListener("hashchange", close);
     return () => {
       window.removeEventListener("popstate", close);
       window.removeEventListener("hashchange", close);
     };
-  }, [isMobile, open]);
-
-  React.useEffect(() => {
-    if (!isMobile || !open) return;
-    const previousOverflow = document.documentElement.style.overflow;
-    const previousBodyOverflow = document.body.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.documentElement.style.overflow = previousOverflow;
-      document.body.style.overflow = previousBodyOverflow;
-    };
-  }, [isMobile, open]);
-
-  React.useEffect(() => {
-    if (!isMobile || !open) return;
-    (contentRef.current ?? sidebarRef.current?.querySelector<HTMLElement>(".project-sidebar-scroll-area"))?.scrollTo({ top: 0, behavior: "instant" });
-    const frame = window.requestAnimationFrame(() => {
-      const first = sidebarRef.current?.querySelector<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
-      );
-      (first ?? sidebarRef.current)?.focus();
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [isMobile, open]);
-
-  React.useEffect(() => {
-    if (previousOpen.current && !open && isMobile) triggerRef.current?.focus();
-    previousOpen.current = open;
-  }, [open, isMobile]);
+  }, [isMobile, mobileOpen]);
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "b") {
-        event.preventDefault();
-        setOpen((value) => !value);
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "b") return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          target.closest("input, textarea, select, [role='textbox'], [contenteditable='true']"))
+      ) {
         return;
       }
-      if (!isMobile || !open) return;
-      if (event.key === "Escape") {
-        event.preventDefault();
-        setOpen(false);
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const root = sidebarRef.current;
-      if (!root) return;
-      const focusable = Array.from(
-        root.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
-        ),
-      ).filter((element) => element.getClientRects().length > 0);
-      if (!focusable.length) {
-        event.preventDefault();
-        root.focus();
-        return;
-      }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+      event.preventDefault();
+      if (isMobile) setMobileOpen((value) => !value);
+      else setDesktopOpen((value) => !value);
     };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [isMobile, open]);
+  }, [isMobile]);
+
+  const setOpen = React.useCallback((next: boolean) => {
+    if (isMobile) setMobileOpen(next);
+    else setDesktopOpen(next);
+  }, [isMobile]);
 
   const value = React.useMemo(
-    () => ({ open, setOpen, isMobile, sidebarRef, contentRef, triggerRef }),
-    [open, isMobile],
+    () => ({ open, setOpen, isMobile, triggerRef }),
+    [open, setOpen, isMobile],
   );
 
   return (
@@ -173,6 +131,35 @@ export function SidebarProvider({
         {children}
       </div>
     </SidebarContext.Provider>
+  );
+}
+
+function SidebarPanel({
+  children,
+  className,
+  collapsed,
+  mobile = false,
+  onNavigate,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  collapsed: boolean;
+  mobile?: boolean;
+  onNavigate?: () => void;
+}) {
+  return (
+    <aside
+      id="project-hub-navigation"
+      className={cn("shadcn-sidebar", className)}
+      data-state={collapsed ? "collapsed" : "expanded"}
+      data-mobile={mobile ? "true" : "false"}
+      data-icon-collapsed={collapsed ? "true" : "false"}
+      onClickCapture={(event) => {
+        if (event.target instanceof Element && event.target.closest("a[href]")) onNavigate?.();
+      }}
+    >
+      {children}
+    </aside>
   );
 }
 
@@ -185,44 +172,49 @@ export function Sidebar({
   className?: string;
   collapsible?: "icon" | "offcanvas" | "none";
 }) {
-  const { open, setOpen, isMobile, sidebarRef } = useSidebar();
-  const collapsed = !open && !isMobile && collapsible === "icon";
-  const hidden = !open && isMobile;
-
-  const handleNavigation = (event: React.MouseEvent<HTMLElement>) => {
-    if (!isMobile || !open) return;
-    const target = event.target;
-    if (target instanceof Element && target.closest("a[href]")) setOpen(false);
-  };
+  const { open, setOpen, isMobile, triggerRef } = useSidebar();
+  const collapsed = !open && collapsible === "icon";
+  const mobileDialogOpen = isMobile && open && collapsible !== "none";
 
   return (
     <>
-      {isMobile && open && collapsible !== "none" ? (
-        <button
-          type="button"
-          className="sidebar-mobile-overlay"
-          aria-label="Close navigation"
-          tabIndex={-1}
-          onClick={() => setOpen(false)}
-        />
+      <div className="sidebar-desktop-panel" data-mobile-hidden={isMobile ? "true" : "false"}>
+        <SidebarPanel className={className} collapsed={!isMobile && collapsed}>
+          {children}
+        </SidebarPanel>
+      </div>
+      {collapsible !== "none" ? (
+        <Dialog.Root
+          open={mobileDialogOpen}
+          onOpenChange={(nextOpen) => {
+            if (isMobile) setOpen(nextOpen);
+          }}
+        >
+          <Dialog.Portal>
+            <Dialog.Backdrop className="sidebar-dialog-backdrop" />
+            <Dialog.Viewport className="sidebar-dialog-viewport">
+              <Dialog.Popup
+                className="sidebar-dialog-popup"
+                finalFocus={triggerRef}
+                aria-label="Navigation"
+              >
+                <Dialog.Title className="sr-only">Navigation</Dialog.Title>
+                <SidebarPanel
+                  className={className}
+                  collapsed={false}
+                  mobile
+                  onNavigate={() => setOpen(false)}
+                >
+                  <Dialog.Close className="sidebar-dialog-close" aria-label="Close navigation">
+                    <X aria-hidden="true" />
+                  </Dialog.Close>
+                  {children}
+                </SidebarPanel>
+              </Dialog.Popup>
+            </Dialog.Viewport>
+          </Dialog.Portal>
+        </Dialog.Root>
       ) : null}
-      <aside
-        ref={sidebarRef}
-        id="project-hub-navigation"
-        className={cn("shadcn-sidebar", className)}
-        data-state={open ? "expanded" : "collapsed"}
-        data-collapsible={collapsible}
-        data-mobile={isMobile ? "true" : "false"}
-        data-hidden={hidden ? "true" : "false"}
-        data-icon-collapsed={collapsed ? "true" : "false"}
-        role={isMobile && open && collapsible !== "none" ? "dialog" : undefined}
-        aria-modal={isMobile && open && collapsible !== "none" ? true : undefined}
-        aria-label={isMobile && open && collapsible !== "none" ? "Navigation" : undefined}
-        tabIndex={-1}
-        onClickCapture={handleNavigation}
-      >
-        {children}
-      </aside>
     </>
   );
 }
@@ -232,8 +224,7 @@ export function SidebarHeader({ children, className }: { children: React.ReactNo
 }
 
 export function SidebarContent({ children, className }: { children: React.ReactNode; className?: string }) {
-  const { contentRef } = useSidebar();
-  return <div ref={contentRef} className={cn("shadcn-sidebar-content", className)}>{children}</div>;
+  return <div data-sidebar-scroll-region="" className={cn("shadcn-sidebar-content", className)}>{children}</div>;
 }
 
 export function SidebarFooter({ children, className }: { children: React.ReactNode; className?: string }) {

@@ -177,6 +177,7 @@ export function Sidebar({
       ) : null}
       <aside
         ref={sidebarRef}
+        id="project-hub-navigation"
         className={cn("shadcn-sidebar", className)}
         data-state={open ? "expanded" : "collapsed"}
         data-collapsible={collapsible}

@@ -70,8 +70,6 @@ jobs:
           pnpm --filter @project-hub/core test
           pnpm --filter @project-hub/phms test
           pnpm --filter @project-hub/github test
-      - name: Validate PHMS documentation
-        run: pnpm dlx @biomejs/biome@2.3.11 lint apps/web/src packages
 
   phms:
     name: PHMS documentation validation

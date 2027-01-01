@@ -1,4 +1,4 @@
-name: Project Hub release validation
+name: Project Hub release
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-validation-${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -52,3 +52,23 @@ jobs:
     uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@419dacd0dd877502b5f5cbce4c0990d01b6d3af4
     with:
       project-path: .
+
+  publish:
+    name: Publish GitHub release and changelog
+    needs:
+      - release-validation
+      - phms
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish release with generated changelog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG_NAME" \
+            --verify-tag \
+            --generate-notes \
+            --title "Project Hub $TAG_NAME"

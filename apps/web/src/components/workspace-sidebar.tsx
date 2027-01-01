@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader } from "@/components/ui/sidebar";
 import { ProjectSidebarSearch } from "@/components/project-sidebar-search";
 import { WorkspaceSwitcher } from "@/components/workspace-switcher";
-import { Activity, ArrowLeft, BarChart3, Cable, CircleHelp, CreditCard, ExternalLink, FileText, FolderGit2, FolderKanban, LayoutDashboard, LayoutTemplate, LogOut, Settings, Shapes, Users } from "lucide-react";
+import { Activity, ArrowLeft, BarChart3, Cable, CircleHelp, CreditCard, ExternalLink, FileText, FolderGit2, FolderKanban, History, LayoutDashboard, LayoutTemplate, LogOut, Settings, Shapes, Users } from "lucide-react";
 
 type WorkspaceUser = {
   email?: string | null;
   user_metadata?: { full_name?: string | null; name?: string | null; user_name?: string | null } | null;
 };
 
-type WorkspaceSection = "overview" | "projects" | "repositories" | "connections" | "settings" | "team" | "billing" | "analytics" | "activity" | "templates" | "account" | "notes" | "whiteboard";
+type WorkspaceSection = "overview" | "projects" | "repositories" | "connections" | "settings" | "team" | "billing" | "analytics" | "activity" | "templates" | "account" | "notes" | "whiteboard" | "releases";
 
 export function WorkspaceSidebar({ user, active, projectContext = false, projects = [] }: { user: WorkspaceUser; active: WorkspaceSection; projectContext?: boolean; projects?: { repositoryId: number; name: string; fullName: string }[] }) {
   const label = user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.user_metadata?.user_name ?? user.email ?? "Signed in";
@@ -21,6 +21,7 @@ export function WorkspaceSidebar({ user, active, projectContext = false, project
     ...projects.map((project) => ({ label: project.name, href: "/dashboard/projects/" + project.repositoryId, group: "Projects", keywords: project.fullName })),
     { label: "Overview", href: "/dashboard", group: "Workspace" },
     { label: "Projects", href: "/dashboard/projects", group: "Workspace" },
+    { label: "Releases", href: "/dashboard/releases", group: "Workspace" },
     { label: "Workspace Notes", href: "/dashboard/notes", group: "Workspace" },
     { label: "Whiteboard", href: "/dashboard/whiteboard", group: "Workspace" },
     { label: "GitHub Connections", href: "/dashboard/connections", group: "Integrations" },
@@ -54,6 +55,7 @@ export function WorkspaceSidebar({ user, active, projectContext = false, project
         <nav className="sidebar-nav" aria-label="Workspace navigation">
           {navLink("overview", "/dashboard", "Overview", LayoutDashboard)}
           {navLink("projects", "/dashboard/projects", "Projects", FolderKanban)}
+          {navLink("releases", "/dashboard/releases", "Releases", History)}
           {navLink("notes", "/dashboard/notes", "Workspace Notes", FileText)}
           {navLink("whiteboard", "/dashboard/whiteboard", "Whiteboard", Shapes)}
         </nav>

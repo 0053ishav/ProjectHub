@@ -94,7 +94,7 @@ export default async function ProjectDocumentationPage({ params }: Props) {
   return (
     <SidebarProvider>
       <main className="project-workspace">
-        <Sidebar className="project-sidebar docs-sidebar" collapsible="none">
+        <Sidebar className="project-sidebar docs-sidebar" collapsible="offcanvas">
           <WorkspaceSwitcher className="project-workspace-switcher" />
           <ProjectSidebarSearch items={searchItems} />
           <Link className="project-nav-link workspace-back-link docs-workspace-back-link" href={`/dashboard/projects/${repositoryId}`}><ArrowLeft aria-hidden="true" />Projects</Link>

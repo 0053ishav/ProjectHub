@@ -162,9 +162,9 @@ export function NotesWorkspace(props: Props) {
       body: JSON.stringify({
         scope,
         repositoryId,
-        title: (note.title || "Untitled note") + " (copy)",
-        content: note.content,
-        document: note.document,
+        title: ((note.id === activeId ? title : note.title) || "Untitled note") + " (copy)",
+        content: note.id === activeId ? content : note.content,
+        document: note.id === activeId ? blocks : note.document,
       }),
     });
     const result = await response.json();

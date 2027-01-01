@@ -25,9 +25,11 @@ function useSidebar() {
 export function SidebarProvider({
   children,
   defaultOpen = true,
+  storageKey = "project-hub-sidebar",
 }: {
   children: React.ReactNode;
   defaultOpen?: boolean;
+  storageKey?: string;
 }) {
   const [open, setOpen] = React.useState(defaultOpen);
   const [isMobile, setIsMobile] = React.useState(false);
@@ -37,30 +39,42 @@ export function SidebarProvider({
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const previousOpen = React.useRef(open);
   const desktopPreference = React.useRef(defaultOpen);
+  const preferenceLoaded = React.useRef(false);
 
   React.useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
     const update = () => {
       const mobile = media.matches;
-      setIsMobile(mobile);
-      if (mobile) {
-        setOpen(false);
-      } else {
-        setOpen(desktopPreference.current);
+      if (!preferenceLoaded.current) {
+        try {
+          const stored = window.localStorage.getItem(storageKey);
+          if (stored === "expanded" || stored === "collapsed") desktopPreference.current = stored === "expanded";
+        } catch {
+          // Storage may be unavailable; retain the default preference.
+        }
+        preferenceLoaded.current = true;
       }
+      setIsMobile(mobile);
+      setOpen(mobile ? false : desktopPreference.current);
     };
     update();
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
-  }, []);
+  }, [storageKey]);
 
   React.useEffect(() => {
     if (isMobile) setOpen(false);
   }, [pathname, isMobile]);
 
   React.useEffect(() => {
-    if (!isMobile) desktopPreference.current = open;
-  }, [open, isMobile]);
+    if (isMobile || !preferenceLoaded.current) return;
+    desktopPreference.current = open;
+    try {
+      window.localStorage.setItem(storageKey, open ? "expanded" : "collapsed");
+    } catch {
+      // Sidebar remains usable when storage is unavailable.
+    }
+  }, [open, isMobile, storageKey]);
 
   React.useEffect(() => {
     if (!isMobile || !open) return;
@@ -76,7 +90,7 @@ export function SidebarProvider({
 
   React.useEffect(() => {
     if (!isMobile || !open) return;
-    contentRef.current?.scrollTo({ top: 0, behavior: "instant" });
+    (contentRef.current ?? sidebarRef.current?.querySelector<HTMLElement>(".project-sidebar-scroll-area"))?.scrollTo({ top: 0, behavior: "instant" });
     const frame = window.requestAnimationFrame(() => {
       const first = sidebarRef.current?.querySelector<HTMLElement>(
         'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',

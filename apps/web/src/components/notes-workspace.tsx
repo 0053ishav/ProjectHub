@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import type { Block } from "@blocknote/core";
-import { useCreateBlockNote } from "@blocknote/react";
-import { BlockNoteView } from "@blocknote/shadcn";
 import { Copy, Download, FilePlus2, MoreHorizontal, Pin, Search, Trash2, Pencil } from "lucide-react";
 import { ProjectWorkspaceLayout } from "@/components/project-workspace-layout";
 import type { ProjectSnapshot } from "@/lib/project-workspace";
@@ -22,27 +21,13 @@ type Props = {
   email?: string | null;
 };
 
-function BlockEditor({ note, theme, onChange }: { note: Note; theme: "light" | "dark"; onChange: (document: Block[], markdown: string) => void }) {
-  const editor = useCreateBlockNote(
-    { initialContent: note.document?.length ? note.document : undefined },
-    [note.id],
-  );
-
-  useEffect(() => {
-    if (!note.document?.length && note.content.trim()) {
-      const blocks = editor.tryParseMarkdownToBlocks(note.content);
-      if (blocks.length) editor.replaceBlocks(editor.document, blocks);
-    }
-  }, [editor, note.id]);
-
-  return (
-    <BlockNoteView
-      editor={editor}
-      theme={theme}
-      onChange={(changedEditor) => onChange(changedEditor.document as Block[], changedEditor.blocksToMarkdownLossy())}
-    />
-  );
-}
+const BlockEditor = dynamic(
+  () => import("@/components/block-editor").then((module) => module.BlockEditor),
+  {
+    ssr: false,
+    loading: () => <div className="notes-editor-loading" aria-label="Loading editor">Loading editor…</div>,
+  },
+);
 
 function downloadMarkdown(filename: string, markdown: string) {
   const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });

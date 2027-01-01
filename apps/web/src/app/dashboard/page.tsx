@@ -180,7 +180,7 @@ export default async function DashboardPage({ searchParams }: Props) {
           <div className="workspace-content workspace-overview">
             <div className="dashboard-intro">
               <div><div className="eyebrow">WORKSPACE OVERVIEW</div><h1>Your project portfolio.</h1><p>A live view of project health, delivery progress, and what needs attention.</p></div>
-              <ButtonLink href="/api/github/install" className="button button-primary"><span aria-hidden="true">＋</span> Connect GitHub</ButtonLink>
+              {hasConnection ? <ButtonLink href="/dashboard/connections" className="button button-primary">Manage GitHub connections</ButtonLink> : <ButtonLink href="/api/github/install" className="button button-primary"><span aria-hidden="true">＋</span> Connect GitHub</ButtonLink>}
             </div>
 
             {params.installed ? <p className="notice success">GitHub App installation connected. Choose repositories to add to your workspace.</p> : null}
@@ -207,7 +207,7 @@ export default async function DashboardPage({ searchParams }: Props) {
 
             <section className="workspace-overview-section">
               <div className="dashboard-section-heading"><div><div className="section-kicker">PORTFOLIO</div><h2>All projects</h2><p>Project status and snapshot health across connected repositories.</p></div><Link className="workspace-section-link" href="/dashboard/projects">View all projects ↗</Link></div>
-              {projects.length ? <WorkspacePortfolioTable projects={projects.map((project) => ({ id: String(project.repository.repository_id), name: project.name, fullName: project.repository.full_name, status: project.status, documents: project.documents, fetchedAt: project.record?.fetched_at ?? null, attention: project.attention }))} /> : <div className="dashboard-empty"><div className="empty-illustration">◈</div><h3>No projects in your workspace</h3><p>Connect GitHub and select repositories with a valid root <code>PROJECT_HUB.md</code> manifest.</p><ButtonLink className="button button-primary" href="/api/github/install">Connect GitHub <span>↗</span></ButtonLink></div>}
+              {projects.length ? <WorkspacePortfolioTable projects={projects.map((project) => ({ id: String(project.repository.repository_id), name: project.name, fullName: project.repository.full_name, status: project.status, documents: project.documents, fetchedAt: project.record?.fetched_at ?? null, attention: project.attention }))} /> : <div className="dashboard-empty"><div className="empty-illustration">◈</div><h3>{hasConnection ? "No projects selected yet" : "No projects in your workspace"}</h3><p>{hasConnection ? "Choose repositories from your connected GitHub installation to add projects to this workspace." : <>Connect GitHub and select repositories with a valid root <code>PROJECT_HUB.md</code> manifest.</>}</p>{hasConnection ? <ButtonLink className="button button-primary" href="/dashboard/repositories">Manage repositories <span>↗</span></ButtonLink> : <ButtonLink className="button button-primary" href="/api/github/install">Connect GitHub <span>↗</span></ButtonLink>}</div>}
             </section>
 
             <section className="workspace-overview-section">
@@ -237,7 +237,7 @@ export default async function DashboardPage({ searchParams }: Props) {
                 <Link href="/dashboard/projects" className="workspace-quick-action"><span className="workspace-quick-action-icon">◈</span><span><strong>Browse projects</strong><small>Open your project portfolio</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
                 <Link href="/dashboard/repositories" className="workspace-quick-action"><span className="workspace-quick-action-icon">⌘</span><span><strong>Manage repositories</strong><small>Choose connected repositories</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
                 <Link href="/dashboard/connections" className="workspace-quick-action"><span className="workspace-quick-action-icon">⇄</span><span><strong>GitHub connections</strong><small>Review installation access</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
-                <Link href="/api/github/install" className="workspace-quick-action"><span className="workspace-quick-action-icon">＋</span><span><strong>Connect GitHub</strong><small>Add another GitHub account</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
+                <Link href="/api/github/install" className="workspace-quick-action"><span className="workspace-quick-action-icon">＋</span><span><strong>Add another GitHub account</strong><small>Connect an additional GitHub installation</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
               </div>
             </section>
 

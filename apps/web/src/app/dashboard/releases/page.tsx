@@ -161,8 +161,14 @@ export default async function WorkspaceReleasesPage({ searchParams }: Props) {
         </section>
 
         <section className="releases-section">
-          <div className="dashboard-section-heading"><div><div className="section-kicker">LATEST ACTIVITY</div><h2>Release timeline</h2><p>Version history sorted by the date recorded in each changelog.</p></div><span className="section-counter">{releaseEntries.length} RELEASES</span></div>
-          {latestEntries.length ? <div className="release-timeline">{latestEntries.map(({ project, release }) => (
+          <form className="release-filters" method="get">
+            <label>Project<select name="project" defaultValue={projectFilter}><option value="all">All projects</option>{projects.map((project) => <option key={project.repositoryId} value={project.repositoryId}>{project.name}</option>)}</select></label>
+            <label>Version type<select name="type" defaultValue={typeFilter}><option value="all">All versions</option><option value="major">Major</option><option value="minor">Minor</option><option value="patch">Patch</option><option value="initial">Initial release</option></select></label>
+            <button type="submit">Apply filters</button>
+            <Link href="/dashboard/releases">Reset</Link>
+          </form>
+          <div className="dashboard-section-heading"><div><div className="section-kicker">LATEST ACTIVITY</div><h2>Release timeline</h2><p>Version history sorted by the date recorded in each changelog.</p></div><span className="section-counter">{filteredReleaseEntries.length} RELEASES</span></div>
+          {filteredReleaseEntries.length ? <div className="release-timeline">{filteredReleaseEntries.map(({ project, release }) => (
             <article className="release-entry" key={project.repositoryId + ":" + release.version}>
               <div className="release-entry-marker"><span /></div>
               <div className="release-entry-main">
@@ -175,8 +181,8 @@ export default async function WorkspaceReleasesPage({ searchParams }: Props) {
         </section>
 
         <section className="releases-section">
-          <div className="dashboard-section-heading"><div><div className="section-kicker">IN DEVELOPMENT</div><h2>Unreleased changes</h2><p>These changes are documented but have not been published as releases.</p></div><span className="section-counter">{unreleasedProjects.length} PROJECTS</span></div>
-          {unreleasedProjects.length ? <div className="unreleased-project-grid">{unreleasedProjects.map((project) => (
+          <div className="dashboard-section-heading"><div><div className="section-kicker">IN DEVELOPMENT</div><h2>Unreleased changes</h2><p>These changes are documented but have not been published as releases.</p></div><span className="section-counter">{filteredUnreleasedProjects.length} PROJECTS</span></div>
+          {filteredUnreleasedProjects.length ? <div className="unreleased-project-grid">{filteredUnreleasedProjects.map((project) => (
             <article className="unreleased-project-card" key={project.repositoryId}>
               <div className="unreleased-card-heading"><div><Link href={"/dashboard/projects/" + project.repositoryId}>{project.name}</Link><small>{project.fullName}</small></div><span>{changeCount(project.unreleased)} CHANGES</span></div>
               <pre>{project.unreleased}</pre>

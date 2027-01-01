@@ -139,6 +139,7 @@ export default async function WorkspaceReleasesPage({ searchParams }: Props) {
     (typeFilter === "all" || releaseKind(project.releases, release.version) === typeFilter),
   );
   const filteredUnreleasedProjects = unreleasedProjects.filter((project) => projectFilter === "all" || String(project.repositoryId) === projectFilter);
+  const latestProjects = projects.filter((project) => project.latest && (projectFilter === "all" || String(project.repositoryId) === projectFilter));
   const switcher = visible.map((repository) => ({
     repositoryId: Number(repository.repository_id),
     name: snapshotById.get(Number(repository.repository_id))?.snapshot?.project?.name ?? repository.full_name,
@@ -158,6 +159,18 @@ export default async function WorkspaceReleasesPage({ searchParams }: Props) {
           <article className="releases-metric"><span>PUBLISHED RELEASES</span><strong>{releaseEntries.length}</strong><small>Version sections found</small></article>
           <article className="releases-metric"><span>UNRELEASED CHANGES</span><strong>{unreleasedProjects.length}</strong><small>Projects with pending notes</small></article>
           <article className="releases-metric"><span>WITHOUT RELEASES</span><strong>{noRelease.length}</strong><small>No published version recorded</small></article>
+        </section>
+
+        <section className="releases-section">
+          <div className="dashboard-section-heading"><div><div className="section-kicker">CURRENT VERSIONS</div><h2>Latest version changelog</h2><p>The newest published version and its notes for each connected project.</p></div><span className="section-counter">{latestProjects.length} PROJECTS</span></div>
+          {latestProjects.length ? <div className="latest-release-grid">{latestProjects.map((project) => (
+            <article className="latest-release-card" key={project.repositoryId}>
+              <div className="latest-release-heading"><div><Link href={"/dashboard/projects/" + project.repositoryId}>{project.name}</Link><small>{project.fullName}</small></div><strong>v{project.latest!.version}</strong></div>
+              <div className="latest-release-date">{project.latest!.date ? "Released " + releaseDate(project.latest!.date) : "Release date not recorded"}</div>
+              {project.latest!.body ? <pre>{project.latest!.body}</pre> : <p className="release-no-notes">No notes recorded for this version.</p>}
+              <Link className="release-card-link" href={"/dashboard/projects/" + project.repositoryId + "/changelog"}>Full changelog ↗</Link>
+            </article>
+          ))}</div> : <div className="releases-empty compact"><strong>No latest versions to show</strong><span>Published version sections from connected project changelogs will appear here.</span></div>}
         </section>
 
         <section className="releases-section">

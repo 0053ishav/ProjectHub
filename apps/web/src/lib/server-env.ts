@@ -13,4 +13,5 @@ export const serverEnv = {
   githubAppClientSecret: () => requiredValue("GITHUB_APP_CLIENT_SECRET", process.env.GITHUB_APP_CLIENT_SECRET),
   githubAppPrivateKey: () => requiredValue("GITHUB_APP_PRIVATE_KEY", process.env.GITHUB_APP_PRIVATE_KEY).replace(/\\n/g, "\n"),
   githubAppWebhookSecret: () => requiredValue("GITHUB_APP_WEBHOOK_SECRET", process.env.GITHUB_APP_WEBHOOK_SECRET),
+  cronSecret: () => requiredValue("CRON_SECRET", process.env.CRON_SECRET),
 };

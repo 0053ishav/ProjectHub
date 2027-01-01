@@ -41,7 +41,7 @@ export function RepositoryPicker({
 
   useEffect(() => {
     let active = true;
-    fetch(\`/api/github/repositories?installationId=\${installationId}\`, { cache: "no-store" })
+    fetch(`/api/github/repositories?installationId=${installationId}`, { cache: "no-store" })
       .then(async (response) => {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error ?? "Could not load repositories.");
@@ -104,8 +104,8 @@ export function RepositoryPicker({
         selected.size === 0
           ? "Repository selection cleared. Cached snapshots for deselected repositories were removed."
           : failed.length
-            ? \`Saved \${payload.saved} repositories. \${loaded} PHMS snapshots loaded; \${failed.length} need attention. Your GitHub connection and repository selections are saved.\`
-            : \`Saved \${payload.saved} repositories. All \${loaded} PHMS snapshots loaded successfully.\`,
+            ? `Saved ${payload.saved} repositories. ${loaded} PHMS snapshots loaded; ${failed.length} need attention. Your GitHub connection and repository selections are saved.`
+            : `Saved ${payload.saved} repositories. All ${loaded} PHMS snapshots loaded successfully.`,
       );
       setRepositories((items) => items.map((item) => ({ ...item, selected: selected.has(item.id) })));
       setCompleted(true);
@@ -140,7 +140,7 @@ export function RepositoryPicker({
         <span className="count">{selectedCount} selected</span>
       </div>
       {error ? <p className="notice error">{error}</p> : null}
-      {notice ? <p className={\`notice \${discoveryFailures.length ? "error" : "success"}\`} role="status">{notice}</p> : null}
+      {notice ? <p className={`notice ${discoveryFailures.length ? "error" : "success"}`} role="status">{notice}</p> : null}
       {discoveryFailures.length ? (
         <div className="empty-state">
           <h3>Some repositories need attention</h3>
@@ -173,7 +173,7 @@ export function RepositoryPicker({
                 <span className="repo-symbol" aria-hidden="true">⌘</span>
                 <span className="repo-details">
                   <strong>{repository.fullName}</strong>
-                  <small>{repository.defaultBranch ? \`Default branch: \${repository.defaultBranch}\` : "No default branch"}</small>
+                  <small>{repository.defaultBranch ? `Default branch: ${repository.defaultBranch}` : "No default branch"}</small>
                 </span>
                 <span className="repo-visibility">{repository.private ? "Private" : "Public"}</span>
               </label>

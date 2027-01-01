@@ -61,7 +61,7 @@ Project Hub uses separate validation tiers so routine commits get fast feedback 
 - Core, PHMS, and GitHub package tests.
 - Gitleaks secret scanning.
 
-This is the fast required PR check. Keep its job name stable because branch protection refers to the check context.
+This is the fast required PR check. Its job context remains **Project Hub validation**, preserving the existing branch-protection ruleset without requiring a settings change.
 
 ### Full PR validation
 

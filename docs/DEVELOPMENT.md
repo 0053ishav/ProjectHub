@@ -48,6 +48,48 @@ pnpm --version
 
 Workspace checks currently cover `@project-hub/core`, `@project-hub/phms`, and `@project-hub/github`. Run an individual package with `pnpm --filter @project-hub/<name> test` or `pnpm --filter @project-hub/<name> typecheck`.
 
+## CI validation tiers
+
+Project Hub uses separate validation tiers so routine commits get fast feedback without repeatedly running expensive production builds.
+
+### Commit checks
+
+`.github/workflows/commit-checks.yml` runs for every pull request update and every push to `main`. It performs:
+
+- Biome lint checks for application and package source using a deliberately small initial rule set (debugger statements and loose equality). Expand the rule set as existing code is cleaned up; formatting is not enforced by Biome yet.
+- Web application and package typechecks.
+- Core, PHMS, and GitHub package tests.
+- Gitleaks secret scanning.
+
+This is the fast required PR check. Its job context remains **Project Hub validation**, preserving the existing branch-protection ruleset without requiring a settings change.
+
+### Full PR validation
+
+`.github/workflows/full-validation.yml` is a mandatory PR merge gate with a label-based request.
+
+The intended PR lifecycle is **Draft → Ready for review → Full validation → Merge**. The workflow creates the `run-full-validation` label automatically the first time it is needed, so no manual label setup is required:
+
+- While a PR is draft, only commit checks run. Full validation stays idle.
+- When the PR is marked ready for review, the workflow automatically applies the one-shot `run-full-validation` label and starts full validation in that same workflow run.
+- Full validation includes the Next.js production build, complete package test suites, and PHMS reusable documentation validation against the exact PR head SHA.
+- The request label is automatically removed after validation, whether it succeeds or fails.
+- Every subsequent commit pushed to a non-draft PR requests full validation again automatically. The previous successful result cannot authorize a newer commit.
+- Applying `run-full-validation` manually to a non-draft PR also requests a run.
+- Adding the `hold-full-validation` label cancels any in-progress full validation and pauses expensive validation on subsequent PR events. The aggregate gate deliberately fails while the hold label is present, so the PR cannot merge on a stale successful result.
+- Removing `hold-full-validation` automatically starts a fresh full validation against the current PR head. Removing the one-shot `run-full-validation` label during normal cleanup does not trigger another run.
+
+The required **Full validation gate** check passes only when PR-head verification, request preparation, production build, package tests, PHMS validation, and request cleanup all succeed. It fails while `hold-full-validation` is present. Draft PRs do not run this workflow; they cannot be merged while draft.
+
+In the `Protect main` ruleset, add **Full validation gate** to required status checks alongside **Project Hub validation**. Do not require the individual build or PHMS job names; the aggregate gate is the stable merge condition.
+
+The workflow creates both `run-full-validation` and `hold-full-validation` labels automatically if they do not already exist. The request label is applied and removed during the PR lifecycle; the hold label remains until a maintainer removes it.
+
+### Release validation
+
+`.github/workflows/release.yml` runs for version tags matching `v*` and can also be started manually. It repeats typechecking, linting, package tests, production build, and PHMS validation as a release safety gate.
+
+All workflows use frozen-lockfile installation and concurrency controls where appropriate. Commit checks cancel superseded runs; release validation does not cancel a run already in progress.
+
 ## Adding a workspace package
 
 1. Create a directory under `apps/` or `packages/`.
@@ -82,13 +124,6 @@ Do not invent a new metadata format or bypass PHMS for convenience.
 - Resolve a branch once, then read the manifest and every registered document at that immutable commit SHA.
 - Verify Git tree entries before reading file contents. Reject symbolic links, non-regular files, truncated trees, unsafe paths, oversized files, and invalid UTF-8.
 - Keep GitHub transport separate from PHMS parsing. Compose the two through `discoverProject` in `@project-hub/core`.
-
-## CI expectations
-
-Pull requests targeting `main` and pushes to `main` run a frozen-lockfile dependency installation and PHMS validation. The PHMS check uses the published reusable validator at the pinned `v0.1.0` tag.
-
-CI runs tests and syntax checks for the core, PHMS, and GitHub packages, including GitHub App JWT signing, OAuth code exchange, installation token scoping, pagination, and API error classification, plus the published PHMS documentation validator. Required branch protection should depend on one stable aggregate check, not individual component jobs.
-
 
 ## Web UI conventions
 
@@ -150,7 +185,6 @@ pnpm --filter @project-hub/web dev
 Open `http://localhost:3000`. Sign in with GitHub, install the Project Hub GitHub App for a personal account or organization, then select repositories. Repository discovery resolves the default branch to one commit SHA and reads only the paths registered in `PROJECT_HUB.md`. The selected repository remains saved even if its manifest is invalid; it will not be counted as a valid PHMS project until discovery succeeds.
 
 For production, configure the same variables in the hosting provider's server-side environment settings. Keep the Supabase service-role key and GitHub App private key out of browser-visible variables and preview deployments that do not need them.
-
 
 ### Account and access management
 

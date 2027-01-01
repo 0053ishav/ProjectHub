@@ -12,10 +12,14 @@ export function SignInButton() {
     setLoading(true);
     setError(null);
     const supabase = createClient();
+    const authOrigin =
+      process.env.NODE_ENV === "development"
+        ? window.location.origin
+        : publicEnv.siteUrl();
     const { error: authError } = await supabase.auth.signInWithOAuth({
       provider: "github",
       options: {
-        redirectTo: `${publicEnv.siteUrl()}/auth/callback`,
+        redirectTo: `${authOrigin}/auth/callback`,
       },
     });
     if (authError) {

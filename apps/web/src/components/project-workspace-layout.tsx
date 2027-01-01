@@ -47,7 +47,7 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
   const activeLabel = activeSection === "activity" ? "Activity & snapshot" : activeSection === "changelog" ? "Changelog" : sectionLinks.find((item) => item.id === activeSection)?.label ?? "Project";
 
   return (
-    <SidebarProvider>
+    <SidebarProvider storageKey="project-hub-project-sidebar">
       <main className="project-workspace">
         <Sidebar className="project-sidebar" collapsible="offcanvas">
           <WorkspaceSwitcher className="project-workspace-switcher" />

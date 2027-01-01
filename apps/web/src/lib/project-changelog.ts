@@ -24,7 +24,10 @@ export type ChangelogPreview = {
   unavailable: boolean;
 };
 
-function parseChangelog(source: string): Pick<ChangelogPreview, "latest" | "unreleased"> {
+export type ChangelogRelease = ChangelogSection;
+export type ParsedChangelog = { releases: ChangelogRelease[]; unreleased: string | null };
+
+export function parseChangelog(source: string): ParsedChangelog {
   const lines = source.replace(/\r\n/g, "\n").split("\n");
   const sections: { heading: string; body: string[] }[] = [];
   let current: { heading: string; body: string[] } | null = null;
@@ -90,7 +93,8 @@ export async function loadChangelogPreview(
       );
     }
 
-    return { path, ...parseChangelog(source), unavailable: false };
+    const parsed = parseChangelog(source);
+    return { path, latest: parsed.releases[0] ?? null, unreleased: parsed.unreleased, unavailable: false };
   } catch (error) {
     if (error instanceof GitHubReadError && error.status === 404) {
       return { path, latest: null, unreleased: null, unavailable: false };

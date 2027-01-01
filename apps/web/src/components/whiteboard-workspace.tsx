@@ -199,6 +199,13 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
       setOpenMenuBoardId(null);
       return;
     }
+    // Let the active editor's autosave persist the title so unsaved drawing
+    // changes are never overwritten by a stale board snapshot.
+    if (activeId === board.id) {
+      setTitle(nextTitle);
+      setOpenMenuBoardId(null);
+      return;
+    }
     try {
       const response = await fetch("/api/whiteboards", {
         method: "PATCH",

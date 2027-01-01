@@ -139,12 +139,14 @@ function SidebarPanel({
   className,
   collapsed,
   mobile = false,
+  offcanvasHidden = false,
   onNavigate,
 }: {
   children: React.ReactNode;
   className?: string;
   collapsed: boolean;
   mobile?: boolean;
+  offcanvasHidden?: boolean;
   onNavigate?: () => void;
 }) {
   return (
@@ -154,6 +156,7 @@ function SidebarPanel({
       data-state={collapsed ? "collapsed" : "expanded"}
       data-mobile={mobile ? "true" : "false"}
       data-icon-collapsed={collapsed ? "true" : "false"}
+      data-offcanvas-hidden={offcanvasHidden ? "true" : "false"}
       onClickCapture={(event) => {
         if (event.target instanceof Element && event.target.closest("a[href]")) onNavigate?.();
       }}
@@ -167,13 +170,16 @@ export function Sidebar({
   children,
   className,
   collapsible = "icon",
+  label = "Workspace navigation",
 }: {
   children: React.ReactNode;
   className?: string;
   collapsible?: "icon" | "offcanvas" | "none";
+  label?: string;
 }) {
   const { open, setOpen, isMobile, triggerRef } = useSidebar();
   const collapsed = !open && collapsible === "icon";
+  const offcanvasHidden = !open && collapsible === "offcanvas";
 
   return (
     <>
@@ -183,7 +189,7 @@ export function Sidebar({
             <Dialog.Backdrop className="sidebar-dialog-backdrop" />
             <Dialog.Viewport className="sidebar-dialog-viewport">
               <Dialog.Popup className="sidebar-dialog-popup" finalFocus={triggerRef}>
-                <Dialog.Title className="sr-only">Navigation</Dialog.Title>
+                <Dialog.Title className="sr-only">{label}</Dialog.Title>
                 <SidebarPanel
                   className={className}
                   collapsed={false}
@@ -201,7 +207,7 @@ export function Sidebar({
         </Dialog.Root>
       ) : (
         <div className="sidebar-desktop-panel">
-          <SidebarPanel className={className} collapsed={!isMobile && collapsed}>
+          <SidebarPanel className={className} collapsed={!isMobile && collapsed} offcanvasHidden={!isMobile && offcanvasHidden}>
             {children}
           </SidebarPanel>
         </div>

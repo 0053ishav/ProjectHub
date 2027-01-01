@@ -38,8 +38,17 @@ export async function POST(request: NextRequest) {
   const title = typeof input.title === "string" ? input.title.trim() : "";
   const content = typeof input.content === "string" ? input.content : "";
   if (!title || title.length > 160 || content.length > 1_048_576) return jsonError("Note title or content is invalid.");
+  if (input.document !== undefined && (!Array.isArray(input.document) || JSON.stringify(input.document).length > 1_048_576)) {
+    return jsonError("Note document is invalid or too large.");
+  }
   const admin = createAdminClient();
-  const values = { user_id: user.id, title, content, pinned: input.pinned === true };
+  const values = {
+    user_id: user.id,
+    title,
+    content,
+    document: input.document ?? null,
+    pinned: input.pinned === true,
+  };
   let result;
   if (scope === "project") {
     const repositoryId = Number(input.repositoryId);

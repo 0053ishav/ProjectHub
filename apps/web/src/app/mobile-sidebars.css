@@ -5,6 +5,12 @@
   display: contents;
 }
 
+@media (min-width: 761px) {
+  .shadcn-sidebar[data-offcanvas-hidden="true"] {
+    display: none;
+  }
+}
+
 .sidebar-dialog-backdrop {
   position: fixed;
   inset: 0;

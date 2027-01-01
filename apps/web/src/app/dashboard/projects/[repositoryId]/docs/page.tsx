@@ -10,7 +10,7 @@ import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import { signOut } from "@/app/actions";
 import { MarkdownContent } from "@/components/phms-views";
 import { Button } from "@/components/ui/button";
-import { Sidebar, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { ArrowLeft, BookOpen, Cable, ChevronRight, ExternalLink, FileText, FolderKanban, GitBranch, History, LogOut } from "lucide-react";
 
 type SnapshotDocument = {
@@ -95,10 +95,13 @@ export default async function ProjectDocumentationPage({ params }: Props) {
     <SidebarProvider storageKey="project-hub-docs-sidebar">
       <main className="project-workspace">
         <Sidebar className="project-sidebar docs-sidebar" collapsible="offcanvas">
-          <WorkspaceSwitcher className="project-workspace-switcher" />
-          <ProjectSidebarSearch items={searchItems} />
-          <Link className="project-nav-link workspace-back-link docs-workspace-back-link" href={`/dashboard/projects/${repositoryId}`}><ArrowLeft aria-hidden="true" />Projects</Link>
-          <div className="project-sidebar-scroll-area">
+          <SidebarHeader>
+            <WorkspaceSwitcher className="project-workspace-switcher" />
+            <ProjectSidebarSearch items={searchItems} />
+            <Link className="project-nav-link workspace-back-link docs-workspace-back-link" href={`/dashboard/projects/${repositoryId}`}><ArrowLeft aria-hidden="true" />Projects</Link>
+          </SidebarHeader>
+          <SidebarContent>
+            <div className="project-sidebar-scroll-area">
             <div className="project-nav-label docs-sidebar-heading"><BookOpen aria-hidden="true" /> DOCUMENTATION</div>
             {sections.length ? sections.map((section) => (
               <div className="project-document-group" key={section}>
@@ -118,12 +121,15 @@ export default async function ProjectDocumentationPage({ params }: Props) {
             <Link href={`/dashboard/projects/${repositoryId}/changelog`} className="project-nav-link"><History aria-hidden="true" />Changelog</Link>
             <Link href="/dashboard/projects" className="project-nav-link"><FolderKanban aria-hidden="true" />All projects</Link>
             <Link href="/dashboard/connections" className="project-nav-link"><Cable aria-hidden="true" />Connections</Link>
-          </div>
-          <div className="project-sidebar-footer project-sidebar-user">
-            <span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span>
-            <span className="project-sidebar-user-info"><strong>{userLabel}</strong><small>Personal account</small></span>
-            <form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out"><LogOut className="size-4" /></Button></form>
-          </div>
+            </div>
+          </SidebarContent>
+          <SidebarFooter>
+            <div className="project-sidebar-footer project-sidebar-user">
+              <span className="user-avatar">{(user.email?.[0] ?? "U").toUpperCase()}</span>
+              <span className="project-sidebar-user-info"><strong>{userLabel}</strong><small>Personal account</small></span>
+              <form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out"><LogOut className="size-4" /></Button></form>
+            </div>
+          </SidebarFooter>
         </Sidebar>
 
         <section className="project-workspace-main">

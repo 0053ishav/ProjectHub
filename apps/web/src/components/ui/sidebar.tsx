@@ -153,7 +153,7 @@ function SidebarPanel({
     <aside
       id="project-hub-navigation"
       className={cn("shadcn-sidebar", className)}
-      data-state={collapsed ? "collapsed" : "expanded"}
+      data-state={collapsed || offcanvasHidden ? "collapsed" : "expanded"}
       data-mobile={mobile ? "true" : "false"}
       data-icon-collapsed={collapsed ? "true" : "false"}
       data-offcanvas-hidden={offcanvasHidden ? "true" : "false"}

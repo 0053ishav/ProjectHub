@@ -93,7 +93,7 @@ export default async function ProjectPage({ params }: Props) {
   const base = `/dashboard/projects/${repositoryId}`;
   const snapshotIsStale = Boolean(record?.stale_after && new Date(record.stale_after) < new Date());
   const syncStatus = record?.sync_status ?? (snapshotIsStale ? "stale" : "current");
-  const hasHealthWarnings = warnings.length > 0 || unavailableCount > 0 || blockedMilestones > 0 || snapshotIsStale;
+  const hasHealthWarnings = warnings.length > 0 || unavailableCount > 0 || blockedMilestones > 0 || snapshotIsStale || syncStatus === "failed";
   const changelog = snapshot ? await loadChangelogPreview(repository, snapshot) : null;
 
   return (

@@ -75,12 +75,14 @@ The intended PR lifecycle is **Draft → Ready for review → Full validation �
 - The request label is automatically removed after validation, whether it succeeds or fails.
 - Every subsequent commit pushed to a non-draft PR requests full validation again automatically. The previous successful result cannot authorize a newer commit.
 - Applying `run-full-validation` manually to a non-draft PR also requests a run.
+- Adding the `hold-full-validation` label cancels any in-progress full validation and pauses expensive validation on subsequent PR events. The aggregate gate deliberately fails while the hold label is present, so the PR cannot merge on a stale successful result.
+- Removing `hold-full-validation` automatically starts a fresh full validation against the current PR head. Removing the one-shot `run-full-validation` label during normal cleanup does not trigger another run.
 
-The required **Full validation gate** check passes only when PR-head verification, request preparation, production build, package tests, PHMS validation, and request cleanup all succeed. Draft PRs do not run this workflow; they cannot be merged while draft.
+The required **Full validation gate** check passes only when PR-head verification, request preparation, production build, package tests, PHMS validation, and request cleanup all succeed. It fails while `hold-full-validation` is present. Draft PRs do not run this workflow; they cannot be merged while draft.
 
 In the `Protect main` ruleset, add **Full validation gate** to required status checks alongside **Project Hub validation**. Do not require the individual build or PHMS job names; the aggregate gate is the stable merge condition.
 
-The workflow creates the `run-full-validation` label automatically if it does not already exist, then applies and removes it during the PR lifecycle.
+The workflow creates both `run-full-validation` and `hold-full-validation` labels automatically if they do not already exist. The request label is applied and removed during the PR lifecycle; the hold label remains until a maintainer removes it.
 
 ### Release validation
 

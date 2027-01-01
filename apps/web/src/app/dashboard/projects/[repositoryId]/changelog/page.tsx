@@ -16,17 +16,7 @@ export default async function ProjectChangelogPage({ params }: Props) {
   const { repository, snapshot, projects, userLabel, user } = await loadProjectWorkspace(repositoryId);
   let changelog: string | null = null;
   let unavailable = false;
-  let changelogPath = "CHANGELOG.md";
-
-  const registered = snapshot?.documents.find((document) => document.type === "changelog");
-  if (registered) {
-    changelogPath = registered.path;
-    if (registered.status === "loaded" && registered.parsed) {
-      changelog = registered.parsed.body;
-    } else {
-      unavailable = true;
-    }
-  } else if (snapshot) {
+  if (snapshot) {
     try {
       const [owner, name] = repository.full_name.split("/");
       if (!owner || !name) throw new Error("Invalid repository identity.");
@@ -35,15 +25,12 @@ export default async function ProjectChangelogPage({ params }: Props) {
       const github = createGitHubReadAdapter({ tokenProvider: async () => token.token });
       changelog = await github.readFile(
         { repositoryId, owner, name, fullName: repository.full_name, defaultBranch: repository.default_branch, url: "https://github.com/" + repository.full_name },
-        changelogPath,
+        "CHANGELOG.md",
         snapshot.commitSha,
       );
     } catch (error) {
-      if (error instanceof GitHubReadError && error.status === 404) {
-        changelog = null;
-      } else {
-        unavailable = true;
-      }
+      if (error instanceof GitHubReadError && error.status === 404) changelog = null;
+      else unavailable = true;
     }
   }
 
@@ -54,7 +41,7 @@ export default async function ProjectChangelogPage({ params }: Props) {
         <h1>Changelog</h1>
         <p>Release history and notable changes maintained by this repository.</p>
         <div className="docs-page-meta">
-          <span>Source: <code>{changelogPath}</code></span>
+          <span>Source: <code>CHANGELOG.md</code></span>
           <span>Branch: <code>{snapshot?.branch ?? repository.default_branch}</code></span>
           {snapshot ? <span>Commit: <code>{snapshot.commitSha.slice(0, 7)}</code></span> : null}
         </div>
@@ -66,12 +53,12 @@ export default async function ProjectChangelogPage({ params }: Props) {
       ) : unavailable ? (
         <div className="workspace-empty compact">
           <h2>Changelog unavailable</h2>
-          <p>Project Hub could not read <code>{changelogPath}</code> from the pinned repository snapshot. Check GitHub access and refresh the project snapshot.</p>
+          <p>Project Hub could not read the root <code>CHANGELOG.md</code> from the pinned repository snapshot. Check GitHub access and refresh the project snapshot.</p>
         </div>
       ) : (
         <div className="workspace-empty compact">
           <h2>No changelog yet</h2>
-          <p>Add a root <code>CHANGELOG.md</code> to this repository, or register a document with type <code>changelog</code> in <code>PROJECT_HUB.md</code> to use a custom path. Project Hub will display the file from the project's pinned commit.</p>
+          <p>Add an optional root <code>CHANGELOG.md</code> to this repository. Project Hub reads it from the project's pinned commit.</p>
         </div>
       )}
     </ProjectWorkspaceLayout>

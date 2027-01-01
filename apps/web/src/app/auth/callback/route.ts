@@ -4,7 +4,12 @@ import { publicEnv } from "@/lib/public-env";
 
 export async function GET(request: NextRequest) {
   const code = request.nextUrl.searchParams.get("code");
-  const origin = publicEnv.siteUrl();
+  // In development, preserve the host that initiated OAuth (localhost or a LAN IP).
+  // Production always uses the configured canonical application origin.
+  const origin =
+    process.env.NODE_ENV === "development"
+      ? request.nextUrl.origin
+      : publicEnv.siteUrl();
 
   if (!code) {
     return NextResponse.redirect(new URL("/login?error=oauth", origin), {

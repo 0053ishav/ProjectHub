@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -15,13 +16,28 @@ type Repository = {
   selected: boolean;
 };
 
-export function RepositoryPicker({ installationId }: { installationId: number }) {
+type DiscoveryResult = {
+  repositoryId: number;
+  ok: boolean;
+  projectName?: string;
+  message?: string;
+};
+
+export function RepositoryPicker({
+  installationId,
+  onboarding = false,
+}: {
+  installationId: number;
+  onboarding?: boolean;
+}) {
   const [repositories, setRepositories] = useState<Repository[]>([]);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [discoveryFailures, setDiscoveryFailures] = useState<DiscoveryResult[]>([]);
+  const [completed, setCompleted] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -45,10 +61,12 @@ export function RepositoryPicker({ installationId }: { installationId: number })
 
   const selectedCount = selected.size;
   const allSelected = repositories.length > 0 && selectedCount === repositories.length;
-
   const visibleRepositories = useMemo(() => repositories, [repositories]);
 
   function toggle(id: number) {
+    setCompleted(false);
+    setNotice(null);
+    setDiscoveryFailures([]);
     setSelected((current) => {
       const next = new Set(current);
       if (next.has(id)) next.delete(id);
@@ -57,10 +75,27 @@ export function RepositoryPicker({ installationId }: { installationId: number })
     });
   }
 
+  function toggleAll() {
+    setCompleted(false);
+    setNotice(null);
+    setDiscoveryFailures([]);
+    setSelected(allSelected ? new Set() : new Set(repositories.map((item) => item.id)));
+  }
+
+  function finishWithoutRepositories() {
+    // The installation is already persisted by the GitHub callback. Do not submit
+    // an empty repository selection here: that would delete existing selections.
+    setError(null);
+    setNotice("GitHub is connected. You can select repositories later from Connections.");
+    setCompleted(true);
+  }
+
   async function save() {
     setSaving(true);
     setError(null);
     setNotice(null);
+    setDiscoveryFailures([]);
+    setCompleted(false);
     try {
       const response = await fetch("/api/github/repositories", {
         method: "POST",
@@ -69,17 +104,19 @@ export function RepositoryPicker({ installationId }: { installationId: number })
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error ?? "Could not save repository selection.");
-      const results = payload.discovery as { repositoryId: number; ok: boolean; projectName?: string; message?: string }[];
+      const results = payload.discovery as DiscoveryResult[];
       const failed = results.filter((item) => !item.ok);
       const loaded = results.length - failed.length;
+      setDiscoveryFailures(failed);
       setNotice(
         selected.size === 0
           ? "Repository selection cleared. Cached snapshots for deselected repositories were removed."
           : failed.length
-            ? `Saved ${payload.saved} repositories. ${loaded} PHMS snapshots loaded; ${failed.length} need a valid root PROJECT_HUB.md manifest or another discovery fix.`
+            ? `Saved ${payload.saved} repositories. ${loaded} PHMS snapshots loaded; ${failed.length} need attention. Your GitHub connection and repository selections are saved.`
             : `Saved ${payload.saved} repositories. All ${loaded} PHMS snapshots loaded successfully.`,
       );
       setRepositories((items) => items.map((item) => ({ ...item, selected: selected.has(item.id) })));
+      setCompleted(true);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Could not save repository selection.");
     } finally {
@@ -88,25 +125,51 @@ export function RepositoryPicker({ installationId }: { installationId: number })
   }
 
   if (loading) return <p className="muted">Loading repositories from GitHub…</p>;
-  if (error && repositories.length === 0) return <p className="notice error">{error}</p>;
+  if (error && repositories.length === 0) {
+    return (
+      <div className="panel">
+        <p className="notice error">{error}</p>
+        <Button asChild variant="secondary"><Link href="/dashboard/connections">Return to connections</Link></Button>
+      </div>
+    );
+  }
 
   return (
     <Card className="panel">
       <div className="panel-heading">
         <div>
-          <h2>Choose repositories</h2>
-          <p className="muted">Only repositories available to this GitHub App installation are shown.</p>
+          <h2>{onboarding ? "Select repositories to integrate" : "Choose repositories"}</h2>
+          <p className="muted">
+            {onboarding
+              ? "Select one or more repositories. You can change this selection later from Connections or Repositories."
+              : "Only repositories available to this GitHub App installation are shown."}
+          </p>
         </div>
         <span className="count">{selectedCount} selected</span>
       </div>
       {error ? <p className="notice error">{error}</p> : null}
-      {notice ? <p className="notice success">{notice}</p> : null}
+      {notice ? <p className={`notice ${discoveryFailures.length ? "error" : "success"}`} role="status">{notice}</p> : null}
+      {discoveryFailures.length ? (
+        <div className="empty-state">
+          <h3>Some repositories need attention</h3>
+          <p className="muted">The repositories remain connected. Check their root PHMS manifest and required documents, then retry discovery from the project.</p>
+          <ul>
+            {discoveryFailures.map((item) => (
+              <li key={item.repositoryId}>{repositories.find((repository) => repository.id === item.repositoryId)?.fullName ?? item.repositoryId}: {item.message ?? "Snapshot discovery failed."}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {visibleRepositories.length === 0 ? (
-        <div className="empty-state"><h3>No repositories available</h3><p className="muted">Grant this GitHub App access to repositories, then reload.</p></div>
+        <div className="empty-state">
+          <h3>No repositories available</h3>
+          <p className="muted">Grant this GitHub App access to repositories, then reload. You can also finish setup with this connection and select repositories later.</p>
+          {onboarding ? <Button className="button button-primary" onClick={finishWithoutRepositories}>Finish without repositories</Button> : null}
+        </div>
       ) : (
         <>
           <div className="repo-toolbar">
-            <Button variant="ghost" size="sm" className="text-button" onClick={() => setSelected(allSelected ? new Set() : new Set(repositories.map((item) => item.id)))}>
+            <Button variant="ghost" size="sm" className="text-button" onClick={toggleAll}>
               {allSelected ? "Clear selection" : "Select all"}
             </Button>
             <span className="muted small">{repositories.length} accessible</span>
@@ -132,6 +195,15 @@ export function RepositoryPicker({ installationId }: { installationId: number })
           </div>
         </>
       )}
+      {onboarding && completed ? (
+        <div className="panel-footer">
+          <span className="muted small">Setup is complete. You can manage these repositories any time.</span>
+          <Button asChild className="button button-primary"><Link href="/dashboard">Continue to workspace</Link></Button>
+        </div>
+      ) : null}
+      {onboarding && selectedCount === 0 && !completed && visibleRepositories.length > 0 ? (
+        <p className="muted small">No repositories selected. Saving this selection will remove any previously selected repositories from this installation.</p>
+      ) : null}
     </Card>
   );
 }

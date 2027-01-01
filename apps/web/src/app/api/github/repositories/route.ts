@@ -141,9 +141,6 @@ export async function POST(request: NextRequest) {
 
     const discovery = [];
     for (const repository of chosen) {
-      const scopedToken = await github.createInstallationToken(installation.installation_id, {
-        repositoryIds: [repository!.id],
-      });
       const normalized = normalizeRepository({
         repositoryId: repository!.id,
         owner: repository!.owner,
@@ -151,6 +148,9 @@ export async function POST(request: NextRequest) {
         defaultBranch: repository!.defaultBranch!,
       });
       try {
+        const scopedToken = await github.createInstallationToken(installation.installation_id, {
+          repositoryIds: [repository!.id],
+        });
         const readAdapter = createGitHubReadAdapter({
           tokenProvider: async () => scopedToken.token,
         });

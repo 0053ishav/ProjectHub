@@ -31,7 +31,7 @@ export function WorkspaceLayout({
   const sidebarProjects = projects.map((project) => ({ ...project, repositoryId: Number(project.repositoryId) }));
 
   return (
-    <SidebarProvider>
+    <SidebarProvider storageKey="project-hub-workspace-sidebar">
       <main className="workspace-shell">
         <WorkspaceSidebar user={user} active={active} projects={sidebarProjects} />
         <section className="workspace-main">

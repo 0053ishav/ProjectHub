@@ -30,6 +30,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Typecheck web application
         run: pnpm --filter @project-hub/web typecheck
+      - name: Lint application and packages
+        run: pnpm dlx @biomejs/biome@2.3.11 lint apps/web/src packages
       - name: Build web application
         run: pnpm --filter @project-hub/web build
         env:

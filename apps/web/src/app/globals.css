@@ -2794,8 +2794,7 @@ button:disabled,
 .whiteboard-list-row {
   position: relative;
   display: flex;
-  align-items: stretch;
-  gap: 3px;
+  align-items: center;
   min-width: 0;
   border: 1px solid transparent;
   border-radius: 7px;
@@ -2805,38 +2804,65 @@ button:disabled,
   background: var(--surface);
 }
 .whiteboard-list-row .whiteboard-list-item {
+  display: grid;
   flex: 1;
+  gap: 5px;
   min-width: 0;
+  padding: 10px;
+  text-align: left;
   border: 0;
+  border-radius: 7px;
   background: transparent;
+  color: var(--text);
 }
 .whiteboard-list-row.active .whiteboard-list-item {
   background: transparent;
 }
+.whiteboard-list-item span {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.whiteboard-list-item small {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.whiteboard-list-menu-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  padding-right: 5px;
+}
 .whiteboard-more-button {
   display: grid;
-  flex: 0 0 28px;
+  flex: 0 0 27px;
   place-items: center;
-  align-self: flex-start;
-  width: 28px;
-  height: 28px;
-  margin: 5px 4px 0 0;
+  width: 27px;
+  height: 27px;
   border: 1px solid transparent;
   border-radius: 5px;
   background: transparent;
   color: var(--muted);
+  opacity: .72;
 }
 .whiteboard-more-button:hover,
-.whiteboard-more-button[aria-expanded="true"] {
+.whiteboard-more-button[aria-expanded="true"],
+.whiteboard-list-row.active .whiteboard-more-button {
   border-color: var(--line);
   background: var(--surface-2);
   color: var(--text);
+  opacity: 1;
 }
 .whiteboard-board-menu {
   position: absolute;
-  z-index: 20;
-  top: 34px;
-  right: 5px;
+  z-index: 30;
+  top: calc(100% + 4px);
+  right: 4px;
   display: grid;
   min-width: 138px;
   padding: 4px;

@@ -1,0 +1,81 @@
+name: Project Hub full validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number whose current head must be validated
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: full-validation-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify-target:
+    name: Verify PR head
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v4
+      - name: Verify selected ref is the current PR head
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const number = Number(context.payload.inputs.pr_number);
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: number,
+            });
+            core.info(`PR #${number} head: ${pr.head.sha}`);
+            core.info(`Workflow checkout: ${context.sha}`);
+            if (pr.state !== "open") {
+              core.setFailed("The selected pull request is not open.");
+            } else if (pr.head.sha !== context.sha) {
+              core.setFailed("This run is not checking the latest PR head. Re-run the workflow with the PR head branch selected.");
+            }
+
+  full-validation:
+    name: Full validation
+    needs: verify-target
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.0.0
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Build web application
+        run: pnpm --filter @project-hub/web build
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: https://project-hub-ci.supabase.co
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      - name: Run complete package test suites
+        run: |
+          pnpm --filter @project-hub/core test
+          pnpm --filter @project-hub/phms test
+          pnpm --filter @project-hub/github test
+      - name: Validate PHMS documentation
+        run: pnpm dlx @biomejs/biome@2.3.11 lint apps/web/src packages
+
+  phms:
+    name: PHMS documentation validation
+    needs: verify-target
+    uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@v0.1.0
+    with:
+      project-path: .

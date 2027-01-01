@@ -11,21 +11,30 @@ export async function GET(request: NextRequest) {
   const origin = publicEnv.siteUrl();
   const state = request.nextUrl.searchParams.get("state");
   const cookieValue = request.cookies.get(INSTALL_STATE_COOKIE)?.value;
-  const installationId = Number(request.nextUrl.searchParams.get("installation_id"));
-  const setupAction = request.nextUrl.searchParams.get("setup_action");
 
   const fail = (reason: string) => {
-    const response = NextResponse.redirect(new URL(`/dashboard?github_error=${encodeURIComponent(reason)}`, origin));
+    const response = NextResponse.redirect(
+      new URL(\`/dashboard/connections?github_error=\${encodeURIComponent(reason)}\`, origin),
+    );
     response.cookies.delete(INSTALL_STATE_COOKIE);
     response.headers.set("Cache-Control", "private, no-store");
     return response;
   };
 
-  if (!Number.isSafeInteger(installationId) || installationId <= 0) return fail("invalid_installation");
-  if (setupAction !== "install" && setupAction !== "update") return fail("invalid_setup_action");
-
   const user = await requireUser();
   if (!isValidInstallState(cookieValue, state, user.id)) return fail("invalid_state");
+
+  const setupAction = request.nextUrl.searchParams.get("setup_action");
+  if (setupAction === "request" || !request.nextUrl.searchParams.has("installation_id")) {
+    return fail("installation_cancelled");
+  }
+  if (setupAction !== "install" && setupAction !== "update") return fail("invalid_setup_action");
+
+  const rawInstallationId = request.nextUrl.searchParams.get("installation_id");
+  const installationId = Number(rawInstallationId);
+  if (!rawInstallationId || !Number.isSafeInteger(installationId) || installationId <= 0) {
+    return fail("invalid_installation");
+  }
 
   const github = createGitHubApp();
   try {
@@ -49,7 +58,11 @@ export async function GET(request: NextRequest) {
 
     if (error) throw error;
 
-    const response = NextResponse.redirect(new URL("/dashboard?installed=1", origin));
+    // Installation only grants access. The user explicitly chooses which repositories
+    // Project Hub should integrate on the next screen.
+    const response = NextResponse.redirect(
+      new URL(\`/dashboard/repositories?installationId=\${installation.id}&onboarding=1\`, origin),
+    );
     response.cookies.delete(INSTALL_STATE_COOKIE);
     response.headers.set("Cache-Control", "private, no-store");
     return response;

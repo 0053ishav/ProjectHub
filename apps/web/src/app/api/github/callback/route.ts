@@ -25,9 +25,8 @@ export async function GET(request: NextRequest) {
   if (!isValidInstallState(cookieValue, state, user.id)) return fail("invalid_state");
 
   const setupAction = request.nextUrl.searchParams.get("setup_action");
-  if (setupAction === "request" || !request.nextUrl.searchParams.has("installation_id")) {
-    return fail("installation_cancelled");
-  }
+  if (setupAction === "request") return fail("installation_request_pending");
+  if (!request.nextUrl.searchParams.has("installation_id")) return fail("installation_cancelled");
   if (setupAction !== "install" && setupAction !== "update") return fail("invalid_setup_action");
 
   const rawInstallationId = request.nextUrl.searchParams.get("installation_id");

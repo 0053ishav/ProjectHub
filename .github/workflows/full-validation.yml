@@ -34,6 +34,15 @@ jobs:
               issue_number: context.issue.number,
             });
             if (!labels.some((label) => label.name === "run-full-validation")) {
+              await github.rest.issues.createLabel({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                name: "run-full-validation",
+                color: "1d76db",
+                description: "One-shot request for mandatory full PR validation",
+              }).catch((error) => {
+                if (error.status !== 422) throw error;
+              });
               await github.rest.issues.addLabels({
                 owner: context.repo.owner,
                 repo: context.repo.repo,

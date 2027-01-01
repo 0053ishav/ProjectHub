@@ -61,8 +61,9 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
 
   const handleExcalidrawChange = useCallback<ExcalidrawOnChange>((elements, appState, files) => {
     if (!initializedRef.current) return;
-    // Scene updates use the API data directly; Excalidraw utilities stay browser-only.
-    const serialized = JSON.stringify({ type: "excalidraw", version: 2, source: "project-hub", elements, appState, files });
+    // Collaborators are runtime-only Map data; never persist them as JSON.
+    const { collaborators: _collaborators, ...persistedAppState } = appState;
+    const serialized = JSON.stringify({ type: "excalidraw", version: 2, source: "project-hub", elements, appState: persistedAppState, files });
     setScene(JSON.parse(serialized) as Scene);
     setSceneDirty(true);
   }, []);
@@ -233,7 +234,13 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
                           key={active.id}
                           theme={theme}
                           name={title || "Project Hub whiteboard"}
-                          initialData={(active.scene?.type === "excalidraw" ? active.scene : emptyScene) as never}
+                          initialData={{
+                            ...(active.scene?.type === "excalidraw" ? active.scene : emptyScene),
+                            appState: {
+                              ...(active.scene?.type === "excalidraw" ? active.scene.appState : emptyScene.appState),
+                              collaborators: new Map(),
+                            },
+                          } as never}
                           excalidrawAPI={handleExcalidrawAPI}
                           onChange={handleExcalidrawChange}
                           autoFocus

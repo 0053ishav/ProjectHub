@@ -7,6 +7,7 @@ import "@excalidraw/excalidraw/index.css";
 import Link from "next/link";
 import { ArrowDownToLine, Copy, FilePlus2, Maximize2, Minimize2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
+import { ProjectSwitcher } from "@/components/project-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 
@@ -257,7 +258,7 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
       <main className="workspace-shell">
         <WorkspaceSidebar user={user ?? {}} active="whiteboard" projects={projects.map((project) => ({ repositoryId: project.repository_id, name: project.full_name, fullName: project.full_name }))}/>
         <section className="workspace-main">
-          <header className="workspace-topbar"><SidebarTrigger/><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>Whiteboard</strong></div><ThemeToggle/></header>
+          <header className="workspace-topbar"><SidebarTrigger/><ProjectSwitcher projects={projects.map((project) => ({ repositoryId: project.repository_id, name: project.full_name, fullName: project.full_name }))}/><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>Whiteboard</strong></div><ThemeToggle/></header>
           <div className="workspace-content">
             <div className="whiteboard-workspace">
               <header className="whiteboard-heading">

@@ -6,7 +6,7 @@ import { ProjectSwitcher, type ProjectSwitcherItem } from "@/components/project-
 import { WorkspaceSwitcher } from "@/components/workspace-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { Sidebar, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import type { ProjectSnapshot, SnapshotDocument } from "@/lib/project-workspace";
 import { Activity, ArrowLeft, Cable, ChevronRight, ExternalLink, FileText, Flag, FolderKanban, History, LayoutDashboard, LogOut, NotebookPen, Route } from "lucide-react";
 
@@ -50,10 +50,13 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
     <SidebarProvider storageKey="project-hub-project-sidebar">
       <main className="project-workspace">
         <Sidebar className="project-sidebar" collapsible="offcanvas">
-          <WorkspaceSwitcher className="project-workspace-switcher" />
-          <ProjectSidebarSearch items={searchItems} />
-          <Link className="project-nav-link workspace-back-link project-back-link" href="/dashboard"><ArrowLeft aria-hidden="true" />Workspace</Link>
-          <div className="project-sidebar-scroll-area">
+          <SidebarHeader>
+            <WorkspaceSwitcher className="project-workspace-switcher" />
+            <ProjectSidebarSearch items={searchItems} />
+            <Link className="project-nav-link workspace-back-link project-back-link" href="/dashboard"><ArrowLeft aria-hidden="true" />Workspace</Link>
+          </SidebarHeader>
+          <SidebarContent>
+            <div className="project-sidebar-scroll-area">
             <div className="project-nav-label">PROJECT</div>
             <nav className="project-nav" aria-label="Project navigation">
               {sectionLinks.map(({ id: section, label, href, Icon }) => (
@@ -77,12 +80,15 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
               <Link href="/dashboard/projects" className="project-nav-link"><FolderKanban aria-hidden="true" />All projects</Link>
               <Link href="/dashboard/connections" className="project-nav-link"><Cable aria-hidden="true" />Connections</Link>
             </div>
-          </div>
-          <div className="project-sidebar-footer project-sidebar-user">
-            <span className="user-avatar">{(email?.[0] ?? "U").toUpperCase()}</span>
-            <span className="project-sidebar-user-info"><strong>{userLabel}</strong><small>Personal account</small></span>
-            <form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out"><LogOut className="size-4" /></Button></form>
-          </div>
+            </div>
+          </SidebarContent>
+          <SidebarFooter>
+            <div className="project-sidebar-footer project-sidebar-user">
+              <span className="user-avatar">{(email?.[0] ?? "U").toUpperCase()}</span>
+              <span className="project-sidebar-user-info"><strong>{userLabel}</strong><small>Personal account</small></span>
+              <form action={signOut}><Button type="submit" variant="ghost" size="icon" className="signout-icon" aria-label="Sign out" title="Sign out"><LogOut className="size-4" /></Button></form>
+            </div>
+          </SidebarFooter>
         </Sidebar>
         <section className="project-workspace-main">
           <header className="project-workspace-topbar">

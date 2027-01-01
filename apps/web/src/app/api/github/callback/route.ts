@@ -22,8 +22,6 @@ export async function GET(request: NextRequest) {
   };
 
   const user = await requireUser();
-  if (!isValidInstallState(cookieValue, state, user.id)) return fail("invalid_state");
-
   const setupAction = request.nextUrl.searchParams.get("setup_action");
   if (setupAction === "request") return fail("installation_request_pending");
   if (!request.nextUrl.searchParams.has("installation_id")) return fail("installation_cancelled");
@@ -35,6 +33,27 @@ export async function GET(request: NextRequest) {
     return fail("invalid_installation");
   }
 
+  const hasInstallState = state !== null || cookieValue !== undefined;
+  const validInstallState = isValidInstallState(cookieValue, state, user.id);
+  if (setupAction === "install" && !validInstallState) return fail("invalid_state");
+  if (setupAction === "update" && hasInstallState && !validInstallState) {
+    return fail("invalid_state");
+  }
+
+  const admin = createAdminClient();
+  if (setupAction === "update" && !hasInstallState) {
+    // GitHub's direct "Configure" flow does not carry the browser state cookie.
+    // Permit it only for an installation already linked to this authenticated user.
+    const { data: linkedInstallation, error: lookupError } = await admin
+      .from("github_installations")
+      .select("installation_id")
+      .eq("user_id", user.id)
+      .eq("installation_id", installationId)
+      .maybeSingle();
+
+    if (lookupError || !linkedInstallation) return fail("invalid_state");
+  }
+
   const github = createGitHubApp();
   try {
     const installation = await github.getInstallation(installationId);
@@ -44,7 +63,6 @@ export async function GET(request: NextRequest) {
     const token = await github.createInstallationToken(installationId);
     await github.listInstallationRepositories(token.token);
 
-    const admin = createAdminClient();
     const { error } = await admin.from("github_installations").upsert({
       user_id: user.id,
       installation_id: installation.id,

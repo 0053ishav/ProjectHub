@@ -83,9 +83,9 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "Missing or invalid branch ref." }, { status: 400 });
   }
 
-  const removedRepositoryIds = (payload.repositories_removed ?? [])
-    .map((repository) => repository.id)
-    .filter(positiveInteger);
+  const removedRepositoryIds = Array.isArray(payload.repositories_removed)
+    ? payload.repositories_removed.map((repository) => repository.id).filter(positiveInteger)
+    : [];
 
   const admin = createAdminClient();
   const { data, error } = await admin.rpc("process_github_webhook_delivery", {

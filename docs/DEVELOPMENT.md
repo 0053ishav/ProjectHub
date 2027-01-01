@@ -48,6 +48,37 @@ pnpm --version
 
 Workspace checks currently cover `@project-hub/core`, `@project-hub/phms`, and `@project-hub/github`. Run an individual package with `pnpm --filter @project-hub/<name> test` or `pnpm --filter @project-hub/<name> typecheck`.
 
+## CI validation tiers
+
+Project Hub uses separate validation tiers so routine commits get fast feedback without repeatedly running expensive production builds.
+
+### Commit checks
+
+`.github/workflows/commit-checks.yml` runs for every pull request update and every push to `main`. It performs:
+
+- Biome lint checks for application and package source.
+- Web application and package typechecks.
+- Core, PHMS, and GitHub package tests.
+- Gitleaks secret scanning.
+
+This is the fast required PR check. Keep its job name stable because branch protection refers to the check context.
+
+### Full PR validation
+
+`.github/workflows/full-validation.yml` is manually dispatched from the PR head branch. Enter the PR number when dispatching. The workflow verifies that the selected branch SHA is still the current head SHA of that open PR before running:
+
+- The Next.js production build.
+- Complete package test suites.
+- PHMS reusable documentation validation.
+
+If another commit is pushed after a successful run, run full validation again against the new head. A previous result does not validate later commits.
+
+### Release validation
+
+`.github/workflows/release.yml` runs for version tags matching `v*` and can also be started manually. It repeats typechecking, linting, package tests, production build, and PHMS validation as a release safety gate.
+
+All workflows use frozen-lockfile installation and concurrency controls where appropriate. Commit checks cancel superseded runs; release validation does not cancel a run already in progress.
+
 ## Adding a workspace package
 
 1. Create a directory under `apps/` or `packages/`.
@@ -82,13 +113,6 @@ Do not invent a new metadata format or bypass PHMS for convenience.
 - Resolve a branch once, then read the manifest and every registered document at that immutable commit SHA.
 - Verify Git tree entries before reading file contents. Reject symbolic links, non-regular files, truncated trees, unsafe paths, oversized files, and invalid UTF-8.
 - Keep GitHub transport separate from PHMS parsing. Compose the two through `discoverProject` in `@project-hub/core`.
-
-## CI expectations
-
-Pull requests targeting `main` and pushes to `main` run a frozen-lockfile dependency installation and PHMS validation. The PHMS check uses the published reusable validator at the pinned `v0.1.0` tag.
-
-CI runs tests and syntax checks for the core, PHMS, and GitHub packages, including GitHub App JWT signing, OAuth code exchange, installation token scoping, pagination, and API error classification, plus the published PHMS documentation validator. Required branch protection should depend on one stable aggregate check, not individual component jobs.
-
 
 ## Web UI conventions
 
@@ -150,7 +174,6 @@ pnpm --filter @project-hub/web dev
 Open `http://localhost:3000`. Sign in with GitHub, install the Project Hub GitHub App for a personal account or organization, then select repositories. Repository discovery resolves the default branch to one commit SHA and reads only the paths registered in `PROJECT_HUB.md`. The selected repository remains saved even if its manifest is invalid; it will not be counted as a valid PHMS project until discovery succeeds.
 
 For production, configure the same variables in the hosting provider's server-side environment settings. Keep the Supabase service-role key and GitHub App private key out of browser-visible variables and preview deployments that do not need them.
-
 
 ### Account and access management
 

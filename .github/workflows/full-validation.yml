@@ -137,10 +137,9 @@ jobs:
   phms:
     name: PHMS documentation validation
     if: >-
-      always() &&
       !github.event.pull_request.draft &&
-      (github.event.action == 'labeled' &&
-         (github.event.label.name == 'run-full-validation' || github.event.label.name == 'hold-full-validation') ||
+      !contains(github.event.pull_request.labels.*.name, 'hold-full-validation') &&
+      (github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
        github.event.action == 'unlabeled' && github.event.label.name == 'hold-full-validation' ||
        github.event.action != 'labeled' && github.event.action != 'unlabeled')
     needs: verify-target
@@ -171,8 +170,11 @@ jobs:
     name: Full validation gate
     if: >-
       always() &&
-      (github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
-       github.event.action != 'labeled' && !github.event.pull_request.draft)
+      !github.event.pull_request.draft &&
+      (github.event.action == 'labeled' &&
+         (github.event.label.name == 'run-full-validation' || github.event.label.name == 'hold-full-validation') ||
+       github.event.action == 'unlabeled' && github.event.label.name == 'hold-full-validation' ||
+       github.event.action != 'labeled' && github.event.action != 'unlabeled')
     needs: [prepare-request, verify-target, full-validation, phms, consume-request]
     runs-on: ubuntu-latest
     steps:

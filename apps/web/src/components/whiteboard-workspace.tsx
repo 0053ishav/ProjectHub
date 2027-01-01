@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps 
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import "@excalidraw/excalidraw/index.css";
 import Link from "next/link";
-import { ArrowDownToLine, Copy, FilePlus2, Trash2 } from "lucide-react";
+import { ArrowDownToLine, Copy, FilePlus2, Maximize2, Minimize2, Trash2 } from "lucide-react";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -48,9 +48,20 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
   const initializedRef = useRef(false);
   const [error, setError] = useState("");
   const [theme, setTheme] = useState<"light" | "dark">("dark");
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
+  const canvasShellRef = useRef<HTMLDivElement | null>(null);
   const active = boards.find((board) => board.id === activeId) ?? null;
   const linkedProject = useMemo(() => projects.find((project) => project.repository_id.toString() === repositoryId), [projects, repositoryId]);
+  // Keep initialData referentially stable. Recreating it on each onChange-driven
+  // parent render can make Excalidraw re-apply its initial state in a render loop.
+  const excalidrawInitialData = useMemo(() => {
+    const source = active?.scene?.type === "excalidraw" ? active.scene : emptyScene;
+    return {
+      ...source,
+      appState: { ...(source.appState ?? {}), collaborators: new Map() },
+    };
+  }, [active?.id, active?.scene]);
 
   // Excalidraw expects stable callback identities. Recreating these on every
   // parent render can make its internal effects repeatedly emit scene changes.
@@ -76,6 +87,26 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
     observer.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === canvasShellRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  async function toggleCanvasFullscreen() {
+    const shell = canvasShellRef.current;
+    if (!shell) return;
+    try {
+      if (document.fullscreenElement === shell) {
+        await document.exitFullscreen();
+      } else {
+        await shell.requestFullscreen();
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not toggle fullscreen.");
+    }
+  }
 
   useEffect(() => {
     if (!active) {
@@ -216,6 +247,7 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
                             <option value="">Workspace board</option>
                             {projects.map((project) => <option key={project.repository_id} value={project.repository_id}>{project.full_name}</option>)}
                           </select>
+                          <button className="icon-button" title={isFullscreen ? "Exit fullscreen" : "Fullscreen"} aria-label={isFullscreen ? "Exit whiteboard fullscreen" : "Open whiteboard fullscreen"} onClick={() => void toggleCanvasFullscreen()}>{isFullscreen ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}</button>
                           <button className="icon-button" title="Duplicate board" onClick={() => createBoard(active)}><Copy size={15}/></button>
                           <button className="icon-button danger" title="Delete board" onClick={deleteBoard}><Trash2 size={15}/></button>
                           <div className="whiteboard-export">
@@ -229,18 +261,12 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
                         </div>
                       </div>
                       {active.scene?.type !== "excalidraw" ? <p className="whiteboard-migration-notice">This board was created by the earlier Project Hub canvas prototype. It will be converted to a fresh native Excalidraw board when you make your first change.</p> : null}
-                      <div className="excalidraw-canvas-shell" key={active.id}>
+                      <div ref={canvasShellRef} className="excalidraw-canvas-shell" key={active.id}>
                         <Excalidraw
                           key={active.id}
                           theme={theme}
                           name={title || "Project Hub whiteboard"}
-                          initialData={{
-                            ...(active.scene?.type === "excalidraw" ? active.scene : emptyScene),
-                            appState: {
-                              ...(active.scene?.type === "excalidraw" ? active.scene.appState : emptyScene.appState),
-                              collaborators: new Map(),
-                            },
-                          } as never}
+                          initialData={excalidrawInitialData as never}
                           excalidrawAPI={handleExcalidrawAPI}
                           onChange={handleExcalidrawChange}
                           autoFocus

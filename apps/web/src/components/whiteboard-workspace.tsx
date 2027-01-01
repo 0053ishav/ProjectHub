@@ -3,7 +3,6 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
-import { exportToBlob, exportToSvg, serializeAsJSON } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
 import Link from "next/link";
 import { ArrowDownToLine, Copy, FilePlus2, Trash2 } from "lucide-react";
@@ -62,7 +61,7 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
 
   const handleExcalidrawChange = useCallback<ExcalidrawOnChange>((elements, appState, files) => {
     if (!initializedRef.current) return;
-    const serialized = serializeAsJSON(elements, appState, files, "local");
+    // The serializer is loaded in the browser-only export path; scene updates use the API data directly.\n    const serialized = JSON.stringify({ type: "excalidraw", version: 2, source: "project-hub", elements, appState, files });
     setScene(JSON.parse(serialized) as Scene);
     setSceneDirty(true);
   }, []);
@@ -159,6 +158,7 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
   }
 
   async function exportBoard(format: "png" | "svg" | "excalidraw") {
+    const { exportToBlob, exportToSvg, serializeAsJSON } = await import("@excalidraw/excalidraw");
     const api = apiRef.current;
     if (!api) { setError("The board is still loading."); return; }
     try {

@@ -7,15 +7,49 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write
+  issues: write
+  pull-requests: read
 
 concurrency:
   group: full-validation-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
+  prepare-request:
+    name: Prepare full validation request
+    if: >-
+      github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
+      github.event.action != 'labeled' && !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - name: Apply request label for ready PR
+        if: github.event.action != 'labeled'
+        uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
+        with:
+          script: |
+            const { data: labels } = await github.rest.issues.listLabelsOnIssue({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            if (!labels.some((label) => label.name === "run-full-validation")) {
+              await github.rest.issues.addLabels({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                labels: ["run-full-validation"],
+              });
+            }
+      - name: Confirm manual label request
+        if: github.event.action == 'labeled'
+        run: echo "Full validation was explicitly requested with the run-full-validation label."
+
   verify-target:
     name: Verify PR head
+    if: >-
+      github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
+      github.event.action != 'labeled' && !github.event.pull_request.draft
+    needs: prepare-request
     runs-on: ubuntu-latest
     steps:
       - name: Verify PR is open and event SHA is current
@@ -26,17 +60,19 @@ jobs:
             const { data: pr } = await github.rest.pulls.get({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              pull_number: context.payload.pull_request.number,
+              pull_number: context.issue.number,
             });
             core.info(`PR head: ${pr.head.sha}`);
             core.info(`Event head: ${expectedSha}`);
-            if (pr.state !== "open" || pr.head.sha !== expectedSha) {
-              core.setFailed("The PR is closed or its head changed after this event. Request full validation again on the latest commit.");
+            if (pr.state !== "open" || pr.draft || pr.head.sha !== expectedSha) {
+              core.setFailed("The PR is closed, draft, or its head changed after this event.");
             }
 
   full-validation:
     name: Production build and package tests
-    if: github.event.action == 'labeled' && github.event.label.name == 'run-full-validation'
+    if: >-
+      github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
+      github.event.action != 'labeled' && !github.event.pull_request.draft
     needs: verify-target
     runs-on: ubuntu-latest
     steps:
@@ -69,7 +105,9 @@ jobs:
 
   phms:
     name: PHMS documentation validation
-    if: github.event.action == 'labeled' && github.event.label.name == 'run-full-validation'
+    if: >-
+      github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
+      github.event.action != 'labeled' && !github.event.pull_request.draft
     needs: verify-target
     uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@419dacd0dd877502b5f5cbce4c0990d01b6d3af4
     with:
@@ -77,8 +115,8 @@ jobs:
 
   consume-request:
     name: Consume full validation request
-    if: always() && contains(fromJSON('["labeled", "synchronize"]'), github.event.action) && contains(github.event.pull_request.labels.*.name, 'run-full-validation')
-    needs: [full-validation, phms]
+    if: always() && needs.prepare-request.result == 'success'
+    needs: [prepare-request, full-validation, phms]
     runs-on: ubuntu-latest
     steps:
       - name: Remove one-shot request label
@@ -88,7 +126,7 @@ jobs:
             await github.rest.issues.removeLabel({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              issue_number: context.payload.pull_request.number,
+              issue_number: context.issue.number,
               name: "run-full-validation",
             }).catch((error) => {
               if (error.status !== 404) throw error;
@@ -96,25 +134,28 @@ jobs:
 
   full-validation-gate:
     name: Full validation gate
-    if: always()
-    needs: [verify-target, full-validation, phms, consume-request]
+    if: >-
+      always() &&
+      (github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
+       github.event.action != 'labeled' && !github.event.pull_request.draft)
+    needs: [prepare-request, verify-target, full-validation, phms, consume-request]
     runs-on: ubuntu-latest
     steps:
-      - name: Require a successful requested validation
+      - name: Require successful full validation for this PR head
         env:
-          REQUESTED: ${{ github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' }}
+          PREPARE_RESULT: ${{ needs.prepare-request.result }}
           VERIFY_RESULT: ${{ needs.verify-target.result }}
           BUILD_RESULT: ${{ needs.full-validation.result }}
           PHMS_RESULT: ${{ needs.phms.result }}
           CONSUME_RESULT: ${{ needs.consume-request.result }}
         run: |
-          echo "Requested: $REQUESTED"
+          echo "Request preparation: $PREPARE_RESULT"
           echo "PR head verification: $VERIFY_RESULT"
           echo "Production build and package tests: $BUILD_RESULT"
           echo "PHMS validation: $PHMS_RESULT"
           echo "Request cleanup: $CONSUME_RESULT"
-          if [ "$REQUESTED" != "true" ] || [ "$VERIFY_RESULT" != "success" ] || [ "$BUILD_RESULT" != "success" ] || [ "$PHMS_RESULT" != "success" ] || [ "$CONSUME_RESULT" != "success" ]; then
-            echo "::error::Full validation is required. Apply the run-full-validation label to request validation for the current PR commit."
+          if [ "$PREPARE_RESULT" != "success" ] || [ "$VERIFY_RESULT" != "success" ] || [ "$BUILD_RESULT" != "success" ] || [ "$PHMS_RESULT" != "success" ] || [ "$CONSUME_RESULT" != "success" ]; then
+            echo "::error::Full validation did not pass for this PR head. Keep the PR in draft while working; mark it ready for review to request validation."
             exit 1
           fi
-          echo "Full validation passed for the requested PR commit."
+          echo "Full validation passed for the requested PR head."

@@ -4,12 +4,8 @@ import dynamic from "next/dynamic";
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import "@excalidraw/excalidraw/index.css";
-import Link from "next/link";
 import { ArrowDownToLine, Copy, FilePlus2, Maximize2, Minimize2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
-import { WorkspaceSidebar } from "@/components/workspace-sidebar";
-import { ProjectSwitcher } from "@/components/project-switcher";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { WorkspaceLayout } from "@/components/workspace-layout";
 
 const Excalidraw = dynamic(
   () => import("@excalidraw/excalidraw").then((module) => module.Excalidraw),
@@ -254,11 +250,7 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
   }
 
   return (
-    <SidebarProvider>
-      <main className="workspace-shell">
-        <WorkspaceSidebar user={user ?? {}} active="whiteboard" projects={projects.map((project) => ({ repositoryId: project.repository_id, name: project.full_name, fullName: project.full_name }))}/>
-        <section className="workspace-main">
-          <header className="workspace-topbar"><SidebarTrigger/><ProjectSwitcher projects={projects.map((project) => ({ repositoryId: project.repository_id, name: project.full_name, fullName: project.full_name }))}/><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>Whiteboard</strong></div><ThemeToggle/></header>
+    <WorkspaceLayout user={user ?? {}} active="whiteboard" projects={projects.map((project) => ({ repositoryId: project.repository_id, name: project.full_name, fullName: project.full_name }))} title="Whiteboard">
           <div className="workspace-content">
             <div className="whiteboard-workspace">
               <header className="whiteboard-heading">
@@ -342,8 +334,6 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
               {error ? <p className="notes-error" role="alert">{error}</p> : null}
             </div>
           </div>
-        </section>
-      </main>
-    </SidebarProvider>
+    </WorkspaceLayout>
   );
 }

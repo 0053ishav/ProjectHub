@@ -47,7 +47,22 @@ function changeCount(markdown: string | null) {
   return markdown.split("\n").filter((line) => /^\s*[-*+]\s+/.test(line)).length;
 }
 
-export default async function WorkspaceReleasesPage() {
+type Props = { searchParams: Promise<{ project?: string; type?: string }> };
+
+function releaseKind(releases: ChangelogRelease[], version: string) {
+  const index = releases.findIndex((release) => release.version === version);
+  const current = releases[index]?.version.split(".").map(Number);
+  const previous = releases[index + 1]?.version.split(".").map(Number);
+  if (!current || !previous) return "initial";
+  if (current[0] !== previous[0]) return "major";
+  if (current[1] !== previous[1]) return "minor";
+  return "patch";
+}
+
+export default async function WorkspaceReleasesPage({ searchParams }: Props) {
+  const filters = await searchParams;
+  const projectFilter = filters.project ?? "all";
+  const typeFilter = filters.type ?? "all";
   const user = await requireUser();
   const admin = createAdminClient();
   const [{ data: installations }, { data: selected }] = await Promise.all([
@@ -119,7 +134,11 @@ export default async function WorkspaceReleasesPage() {
   const unreleasedProjects = projects.filter((project) => project.unreleased);
   const tracked = projects.filter((project) => project.releases.length || project.unreleased);
   const noRelease = projects.filter((project) => !project.latest && !project.unavailable);
-  const latestEntries = releaseEntries.slice(0, 8);
+  const filteredReleaseEntries = releaseEntries.filter(({ project, release }) =>
+    (projectFilter === "all" || String(project.repositoryId) === projectFilter) &&
+    (typeFilter === "all" || releaseKind(project.releases, release.version) === typeFilter),
+  );
+  const filteredUnreleasedProjects = unreleasedProjects.filter((project) => projectFilter === "all" || String(project.repositoryId) === projectFilter);
   const switcher = visible.map((repository) => ({
     repositoryId: Number(repository.repository_id),
     name: snapshotById.get(Number(repository.repository_id))?.snapshot?.project?.name ?? repository.full_name,

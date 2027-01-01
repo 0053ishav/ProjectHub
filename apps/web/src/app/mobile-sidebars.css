@@ -131,7 +131,7 @@
     display: none;
   }
 
-  .project-workspace-topbar > .project-switcher {
+  .project-workspace-topbar > .topbar-project-switcher {
     flex: 0 1 auto;
     min-width: 0;
     max-width: 52%;
@@ -243,7 +243,7 @@
 }
 
 @media (max-width: 390px) {
-  .project-workspace-topbar > .project-switcher {
+  .project-workspace-topbar > .topbar-project-switcher {
     max-width: 48%;
   }
 

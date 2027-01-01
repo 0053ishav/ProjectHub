@@ -2780,3 +2780,78 @@ button:disabled,
   width: 100%;
   height: 100%;
 }
+
+/* Per-board actions in the whiteboard list */
+.whiteboard-list-row {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+}
+.whiteboard-list-row.active {
+  border-color: var(--line);
+  background: var(--surface);
+}
+.whiteboard-list-row .whiteboard-list-item {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+.whiteboard-list-row.active .whiteboard-list-item {
+  background: transparent;
+}
+.whiteboard-more-button {
+  display: grid;
+  flex: 0 0 28px;
+  place-items: center;
+  align-self: flex-start;
+  width: 28px;
+  height: 28px;
+  margin: 5px 4px 0 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+}
+.whiteboard-more-button:hover,
+.whiteboard-more-button[aria-expanded="true"] {
+  border-color: var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+}
+.whiteboard-board-menu {
+  position: absolute;
+  z-index: 20;
+  top: 34px;
+  right: 5px;
+  display: grid;
+  min-width: 138px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: 0 12px 30px #0003;
+}
+.whiteboard-board-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font-size: 10px;
+}
+.whiteboard-board-menu button:hover {
+  background: var(--surface-2);
+}
+.whiteboard-board-menu button.danger {
+  color: var(--danger, #e05252);
+}

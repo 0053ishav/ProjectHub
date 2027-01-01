@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps 
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import "@excalidraw/excalidraw/index.css";
 import Link from "next/link";
-import { ArrowDownToLine, Copy, FilePlus2, Maximize2, Minimize2, Trash2 } from "lucide-react";
+import { ArrowDownToLine, Copy, FilePlus2, Maximize2, Minimize2, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -49,6 +49,7 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
   const [error, setError] = useState("");
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [openMenuBoardId, setOpenMenuBoardId] = useState<string | null>(null);
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
   const canvasShellRef = useRef<HTMLElement | null>(null);
   const active = boards.find((board) => board.id === activeId) ?? null;
@@ -181,13 +182,43 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
     setActiveId(result.board.id);
   }
 
-  async function deleteBoard() {
-    if (!active || !window.confirm("Delete “" + active.title + "”? This cannot be undone.")) return;
-    const response = await fetch("/api/whiteboards?id=" + active.id, { method: "DELETE" });
-    if (!response.ok) { setError("Could not delete board."); return; }
-    const remaining = boards.filter((item) => item.id !== active.id);
+  async function deleteBoard(board: Board | null = active) {
+    if (!board || !window.confirm("Delete “" + board.title + "”? This cannot be undone.")) return;
+    const response = await fetch("/api/whiteboards?id=" + encodeURIComponent(board.id), { method: "DELETE" });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) { setError(result.error ?? "Could not delete board."); return; }
+    const remaining = boards.filter((item) => item.id !== board.id);
     setBoards(remaining);
-    setActiveId(remaining[0]?.id ?? "");
+    if (activeId === board.id) setActiveId(remaining[0]?.id ?? "");
+    setOpenMenuBoardId(null);
+  }
+
+  async function renameBoard(board: Board) {
+    const nextTitle = window.prompt("Rename board", board.title)?.trim();
+    if (!nextTitle || nextTitle === board.title) {
+      setOpenMenuBoardId(null);
+      return;
+    }
+    try {
+      const response = await fetch("/api/whiteboards", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: board.id,
+          title: nextTitle,
+          scene: board.scene,
+          repositoryId: board.repository_id,
+        }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "Could not rename board.");
+      setBoards((items) => items.map((item) => item.id === board.id ? result.board : item));
+      if (activeId === board.id) setTitle(nextTitle);
+      setOpenMenuBoardId(null);
+      setError("");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not rename board.");
+    }
   }
 
   async function exportBoard(format: "png" | "svg" | "excalidraw") {
@@ -230,9 +261,30 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
                 <aside className="whiteboard-list">
                   <strong>Your boards</strong>
                   {boards.map((board) => (
-                    <button key={board.id} onClick={() => setActiveId(board.id)} className={"whiteboard-list-item" + (activeId === board.id ? " active" : "")}>
-                      <span>{board.title}</span><small>{board.repository_id ? projects.find((project) => project.repository_id === board.repository_id)?.full_name ?? "Project linked" : "Workspace board"}</small>
-                    </button>
+                    <div key={board.id} className={"whiteboard-list-row" + (activeId === board.id ? " active" : "")}>
+                      <button onClick={() => { setActiveId(board.id); setOpenMenuBoardId(null); }} className="whiteboard-list-item" aria-current={activeId === board.id ? "true" : undefined}>
+                        <span>{board.title}</span>
+                        <small>{board.repository_id ? projects.find((project) => project.repository_id === board.repository_id)?.full_name ?? "Project linked" : "Workspace board"}</small>
+                      </button>
+                      <div className="whiteboard-list-menu-wrap">
+                        <button
+                          className="whiteboard-more-button"
+                          type="button"
+                          title={"More actions for " + board.title}
+                          aria-label={"More actions for " + board.title}
+                          aria-haspopup="menu"
+                          aria-expanded={openMenuBoardId === board.id}
+                          onClick={() => setOpenMenuBoardId((current) => current === board.id ? null : board.id)}
+                        ><MoreHorizontal size={16}/></button>
+                        {openMenuBoardId === board.id ? (
+                          <div className="whiteboard-board-menu" role="menu">
+                            <button type="button" role="menuitem" onClick={() => void renameBoard(board)}><Pencil size={13}/>Rename</button>
+                            <button type="button" role="menuitem" onClick={() => { setOpenMenuBoardId(null); void createBoard(board); }}><Copy size={13}/>Duplicate</button>
+                            <button type="button" role="menuitem" className="danger" onClick={() => void deleteBoard(board)}><Trash2 size={13}/>Delete</button>
+                          </div>
+                        ) : null}
+                      </div>
+                    </div>
                   ))}
                   {!boards.length ? <p>No boards yet.</p> : null}
                 </aside>
@@ -249,7 +301,7 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
                           </select>
                           <button className="icon-button" title={isFullscreen ? "Exit fullscreen" : "Fullscreen"} aria-label={isFullscreen ? "Exit whiteboard fullscreen" : "Open whiteboard fullscreen"} onClick={() => void toggleCanvasFullscreen()}>{isFullscreen ? <Minimize2 size={15}/> : <Maximize2 size={15}/>}</button>
                           <button className="icon-button" title="Duplicate board" onClick={() => createBoard(active)}><Copy size={15}/></button>
-                          <button className="icon-button danger" title="Delete board" onClick={deleteBoard}><Trash2 size={15}/></button>
+                          <button className="icon-button danger" title="Delete board" onClick={() => void deleteBoard(active)}><Trash2 size={15}/></button>
                           <div className="whiteboard-export">
                             <button className="icon-button" title="Export" onClick={() => void exportBoard("excalidraw")}><ArrowDownToLine size={15}/></button>
                             <div>

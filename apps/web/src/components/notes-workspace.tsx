@@ -10,6 +10,7 @@ import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { ProjectWorkspaceLayout } from "@/components/project-workspace-layout";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import type { ProjectSnapshot } from "@/lib/project-workspace";
 
 type Note = { id: string; title: string; content: string; document: Block[] | null; pinned: boolean; created_at: string; updated_at: string };
 type Props = {
@@ -18,7 +19,7 @@ type Props = {
   repositoryId?: number;
   projectName?: string;
   repository?: { repository_id: number; full_name: string; default_branch: string; is_private: boolean };
-  snapshot?: unknown;
+  snapshot?: ProjectSnapshot | null;
   projects?: { repositoryId: number; name: string; fullName: string }[];
   userLabel?: string;
   email?: string | null;

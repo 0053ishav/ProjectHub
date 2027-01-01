@@ -237,7 +237,7 @@ export default async function DashboardPage({ searchParams }: Props) {
                 <Link href="/dashboard/projects" className="workspace-quick-action"><span className="workspace-quick-action-icon">◈</span><span><strong>Browse projects</strong><small>Open your project portfolio</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
                 <Link href="/dashboard/repositories" className="workspace-quick-action"><span className="workspace-quick-action-icon">⌘</span><span><strong>Manage repositories</strong><small>Choose connected repositories</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
                 <Link href="/dashboard/connections" className="workspace-quick-action"><span className="workspace-quick-action-icon">⇄</span><span><strong>GitHub connections</strong><small>Review installation access</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
-                <Link href="/api/github/install" className="workspace-quick-action"><span className="workspace-quick-action-icon">＋</span><span><strong>Connect GitHub</strong><small>Add another GitHub account</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
+                <Link href="/api/github/install" className="workspace-quick-action"><span className="workspace-quick-action-icon">＋</span><span><strong>Add another GitHub account</strong><small>Connect an additional GitHub installation</small></span><span className="workspace-quick-action-arrow">↗</span></Link>
               </div>
             </section>
 

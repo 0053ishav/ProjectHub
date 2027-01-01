@@ -2688,7 +2688,16 @@ button:disabled,
 .notes-search{display:flex;align-items:center;gap:8px;margin:12px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--muted)}
 .notes-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:10px}
 .notes-list{display:grid;gap:3px;padding:0 8px 10px}
-.notes-list-item{display:grid;gap:5px;width:100%;padding:10px;text-align:left;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--text)}
+.notes-list-row{position:relative;display:flex;align-items:center;min-width:0;border:1px solid transparent;border-radius:7px}
+.notes-list-row.active{border-color:var(--line);background:var(--surface)}
+.notes-list-item{display:grid;gap:5px;flex:1;min-width:0;padding:10px;text-align:left;border:0;border-radius:7px;background:transparent;color:var(--text)}
+.notes-list-actions{position:relative;flex:0 0 auto;padding-right:5px}
+.notes-more-button{width:27px;height:27px;border-color:transparent;background:transparent;opacity:.72}
+.notes-more-button:hover,.notes-list-row.active .notes-more-button{border-color:var(--line);background:var(--surface-2);opacity:1}
+.notes-actions-menu{position:absolute;z-index:30;top:calc(100% + 4px);right:4px;display:grid;min-width:142px;padding:4px;border:1px solid var(--line);border-radius:8px;background:var(--surface);box-shadow:0 10px 30px rgb(0 0 0 / .18)}
+.notes-actions-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;border:0;border-radius:5px;background:transparent;color:var(--text);font:inherit;font-size:10px;text-align:left;white-space:nowrap}
+.notes-actions-menu button:hover{background:var(--surface-2)}
+.notes-actions-menu button.danger{color:var(--danger)}
 .notes-list-item.active{border-color:var(--line);background:var(--surface)}
 .notes-list-title{display:flex;align-items:center;gap:6px;overflow:hidden;font-size:11px;font-weight:650;text-overflow:ellipsis;white-space:nowrap}
 .notes-list-title svg{flex:0 0 auto;color:var(--accent)}

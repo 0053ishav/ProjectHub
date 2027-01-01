@@ -1,3 +1,4 @@
+import "./releases.css";
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";

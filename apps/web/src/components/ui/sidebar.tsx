@@ -174,7 +174,6 @@ export function Sidebar({
 }) {
   const { open, setOpen, isMobile, triggerRef } = useSidebar();
   const collapsed = !open && collapsible === "icon";
-  const mobileDialogOpen = isMobile && open && collapsible !== "none";
 
   return (
     <>

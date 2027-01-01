@@ -148,7 +148,7 @@ export default async function WorkspaceReleasesPage() {
               <div className="release-entry-marker"><span /></div>
               <div className="release-entry-main">
                 <div className="release-entry-top"><div><Link href={"/dashboard/projects/" + project.repositoryId} className="release-project-name">{project.name}</Link><span className="release-repository-name">{project.fullName}</span></div><time>{releaseDate(release.date)}</time></div>
-                <div className="release-version-row"><strong>v{release.version}</strong><span>{release.date ? "Published " + releaseDate(release.date) : "Release date not recorded"}</span><Link href={"/dashboard/projects/" + project.repositoryId + "/changelog"}>Full changelog ↗</Link></div>
+                <div className="release-version-row"><strong>v{release.version}</strong><span>{release.date ? "Published " + releaseDate(release.date) : "Release date not recorded"}</span><Link href={"/dashboard/projects/" + project.repositoryId + "/changelog"}>Full changelog ↗</Link><a href={"https://github.com/" + project.fullName + "/releases"} target="_blank" rel="noreferrer">GitHub releases ↗</a></div>
                 {release.body ? <div className="release-entry-body"><pre>{release.body}</pre></div> : <p className="release-no-notes">No notes recorded for this version.</p>}
               </div>
             </article>
@@ -168,14 +168,14 @@ export default async function WorkspaceReleasesPage() {
 
         <section className="releases-section">
           <div className="dashboard-section-heading"><div><div className="section-kicker">COVERAGE</div><h2>Project changelog status</h2><p>Projects without a published version or with an unavailable changelog.</p></div></div>
-          <div className="release-coverage-list">{projects.filter((project) => !project.latest || project.unavailable).map((project) => (
+          <div className="release-coverage-list">{projects.filter((project) => !project.latest || project.unavailable).length ? projects.filter((project) => !project.latest || project.unavailable).map((project) => (
             <Link href={"/dashboard/projects/" + project.repositoryId + "/changelog"} key={project.repositoryId} className="release-coverage-row">
               <span className={project.unavailable ? "release-coverage-indicator unavailable" : "release-coverage-indicator"} />
               <span><strong>{project.name}</strong><small>{project.fullName}</small></span>
               <em>{project.unavailable ? "Changelog unavailable" : "No published release"}</em>
               <span className="release-coverage-arrow">↗</span>
             </Link>
-          ))}</div>
+          )) : <div className="releases-empty compact"><strong>All projects have a published release</strong><span>No missing or unavailable changelogs were detected.</span></div>}</div>
         </section>
         <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> WORKSPACE RELEASES</span><span>Each repository owns its release history.</span></footer>
       </div>

@@ -61,7 +61,8 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
 
   const handleExcalidrawChange = useCallback<ExcalidrawOnChange>((elements, appState, files) => {
     if (!initializedRef.current) return;
-    // The serializer is loaded in the browser-only export path; scene updates use the API data directly.\n    const serialized = JSON.stringify({ type: "excalidraw", version: 2, source: "project-hub", elements, appState, files });
+    // Scene updates use the API data directly; Excalidraw utilities stay browser-only.
+    const serialized = JSON.stringify({ type: "excalidraw", version: 2, source: "project-hub", elements, appState, files });
     setScene(JSON.parse(serialized) as Scene);
     setSceneDirty(true);
   }, []);

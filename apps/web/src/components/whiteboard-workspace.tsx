@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { exportToBlob, exportToSvg, serializeAsJSON } from "@excalidraw/excalidraw";
+import "@excalidraw/excalidraw/index.css";
 import Link from "next/link";
 import { ArrowDownToLine, Copy, FilePlus2, Trash2 } from "lucide-react";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";

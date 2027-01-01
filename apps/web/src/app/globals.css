@@ -1,7 +1,6 @@
 @import "tailwindcss";
 @import "@blocknote/core/fonts/inter.css";
 @import "@blocknote/shadcn/style.css";
-@import "@excalidraw/excalidraw/index.css";
 @source "../../node_modules/@blocknote/shadcn";
 
 @custom-variant dark (&:is([data-theme="dark"] *));

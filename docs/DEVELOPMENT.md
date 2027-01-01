@@ -65,13 +65,22 @@ This is the fast required PR check. Its job context remains **Project Hub valida
 
 ### Full PR validation
 
-`.github/workflows/full-validation.yml` is a mandatory, one-shot PR gate. The repository must have a `run-full-validation` label (create it once in repository Settings → Labels, if it does not already exist).
+`.github/workflows/full-validation.yml` is a mandatory PR merge gate with a label-based request.
 
-To request full validation, open the PR and apply the `run-full-validation` label. This starts the production build, complete package test suites, and PHMS reusable documentation validation against the exact PR head SHA. The workflow removes the label after the run, whether validation succeeds or fails.
+The intended PR lifecycle is **Draft → Ready for review → Full validation → Merge**:
 
-The required **Full validation gate** check passes only when the label-requested run, PR-head verification, production build, package tests, and PHMS validation all succeed. Without a fresh label request, the gate fails and blocks merging. A new commit invalidates the previous successful gate; apply the label again to validate the new commit.
+- While a PR is draft, only commit checks run. Full validation stays idle.
+- When the PR is marked ready for review, the workflow automatically applies the one-shot `run-full-validation` label and starts full validation in that same workflow run.
+- Full validation includes the Next.js production build, complete package test suites, and PHMS reusable documentation validation against the exact PR head SHA.
+- The request label is automatically removed after validation, whether it succeeds or fails.
+- Every subsequent commit pushed to a non-draft PR requests full validation again automatically. The previous successful result cannot authorize a newer commit.
+- Applying `run-full-validation` manually to a non-draft PR also requests a run.
+
+The required **Full validation gate** check passes only when PR-head verification, request preparation, production build, package tests, PHMS validation, and request cleanup all succeed. Draft PRs do not run this workflow; they cannot be merged while draft.
 
 In the `Protect main` ruleset, add **Full validation gate** to required status checks alongside **Project Hub validation**. Do not require the individual build or PHMS job names; the aggregate gate is the stable merge condition.
+
+Create the `run-full-validation` label once in repository Settings → Labels. The workflow applies and removes it automatically during the PR lifecycle.
 
 ### Release validation
 

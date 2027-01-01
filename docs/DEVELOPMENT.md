@@ -67,7 +67,7 @@ This is the fast required PR check. Its job context remains **Project Hub valida
 
 `.github/workflows/full-validation.yml` is a mandatory PR merge gate with a label-based request.
 
-The intended PR lifecycle is **Draft → Ready for review → Full validation → Merge**:
+The intended PR lifecycle is **Draft → Ready for review → Full validation → Merge**. The workflow creates the `run-full-validation` label automatically the first time it is needed, so no manual label setup is required:
 
 - While a PR is draft, only commit checks run. Full validation stays idle.
 - When the PR is marked ready for review, the workflow automatically applies the one-shot `run-full-validation` label and starts full validation in that same workflow run.
@@ -80,7 +80,7 @@ The required **Full validation gate** check passes only when PR-head verificatio
 
 In the `Protect main` ruleset, add **Full validation gate** to required status checks alongside **Project Hub validation**. Do not require the individual build or PHMS job names; the aggregate gate is the stable merge condition.
 
-Create the `run-full-validation` label once in repository Settings → Labels. The workflow applies and removes it automatically during the PR lifecycle.
+The workflow creates the `run-full-validation` label automatically if it does not already exist, then applies and removes it during the PR lifecycle.
 
 ### Release validation
 

@@ -99,7 +99,7 @@ export function SidebarProvider({
     (contentRef.current ?? sidebarRef.current?.querySelector<HTMLElement>(".project-sidebar-scroll-area"))?.scrollTo({ top: 0, behavior: "instant" });
     const frame = window.requestAnimationFrame(() => {
       const first = sidebarRef.current?.querySelector<HTMLElement>(
-        'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        'a[href], button:not([disabled]), input:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
       );
       (first ?? sidebarRef.current)?.focus();
     });
@@ -129,9 +129,9 @@ export function SidebarProvider({
       if (!root) return;
       const focusable = Array.from(
         root.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])',
         ),
-      ).filter((element) => element.offsetParent !== null);
+      ).filter((element) => element.getClientRects().length > 0);
       if (!focusable.length) {
         event.preventDefault();
         root.focus();

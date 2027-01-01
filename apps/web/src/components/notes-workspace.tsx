@@ -8,6 +8,7 @@ import Link from "next/link";
 import { Copy, Download, FilePlus2, MoreHorizontal, Pin, Search, Trash2, Pencil } from "lucide-react";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { ProjectWorkspaceLayout } from "@/components/project-workspace-layout";
+import { ProjectSwitcher } from "@/components/project-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import type { ProjectSnapshot } from "@/lib/project-workspace";
@@ -298,7 +299,7 @@ export function NotesWorkspace(props: Props) {
       <main className="workspace-shell">
         <WorkspaceSidebar user={{ email: props.email, user_metadata: { full_name: props.userLabel } }} active="notes" projects={props.projects ?? []}/>
         <section className="workspace-main">
-          <header className="workspace-topbar"><SidebarTrigger/><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>Notes</strong></div><ThemeToggle/></header>
+          <header className="workspace-topbar"><SidebarTrigger/><ProjectSwitcher projects={(props.projects ?? []).map((project) => ({ repositoryId: project.repositoryId, name: project.name, fullName: project.fullName }))}/><div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span>/</span><strong>Notes</strong></div><ThemeToggle/></header>
           <div className="workspace-content">{editor}</div>
         </section>
       </main>

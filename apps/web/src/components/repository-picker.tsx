@@ -82,6 +82,14 @@ export function RepositoryPicker({
     setSelected(allSelected ? new Set() : new Set(repositories.map((item) => item.id)));
   }
 
+  function finishWithoutRepositories() {
+    // The installation is already persisted by the GitHub callback. Do not submit
+    // an empty repository selection here: that would delete existing selections.
+    setError(null);
+    setNotice("GitHub is connected. You can select repositories later from Connections.");
+    setCompleted(true);
+  }
+
   async function save() {
     setSaving(true);
     setError(null);
@@ -156,7 +164,7 @@ export function RepositoryPicker({
         <div className="empty-state">
           <h3>No repositories available</h3>
           <p className="muted">Grant this GitHub App access to repositories, then reload. You can also finish setup with this connection and select repositories later.</p>
-          {onboarding ? <Button className="button button-primary" onClick={save} disabled={saving}>{saving ? "Saving…" : "Finish without repositories"}</Button> : null}
+          {onboarding ? <Button className="button button-primary" onClick={finishWithoutRepositories}>Finish without repositories</Button> : null}
         </div>
       ) : (
         <>
@@ -193,8 +201,8 @@ export function RepositoryPicker({
           <Button asChild className="button button-primary"><Link href="/dashboard">Continue to workspace</Link></Button>
         </div>
       ) : null}
-      {onboarding && selectedCount === 0 && !completed ? (
-        <p className="muted small">You can save an empty selection and finish setup now. The connection will remain available.</p>
+      {onboarding && selectedCount === 0 && !completed && visibleRepositories.length > 0 ? (
+        <p className="muted small">No repositories selected. Saving this selection will remove any previously selected repositories from this installation.</p>
       ) : null}
     </Card>
   );

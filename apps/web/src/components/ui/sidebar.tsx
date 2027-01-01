@@ -178,26 +178,12 @@ export function Sidebar({
 
   return (
     <>
-      <div className="sidebar-desktop-panel" data-mobile-hidden={isMobile ? "true" : "false"}>
-        <SidebarPanel className={className} collapsed={!isMobile && collapsed}>
-          {children}
-        </SidebarPanel>
-      </div>
-      {collapsible !== "none" ? (
-        <Dialog.Root
-          open={mobileDialogOpen}
-          onOpenChange={(nextOpen) => {
-            if (isMobile) setOpen(nextOpen);
-          }}
-        >
+      {isMobile && collapsible !== "none" ? (
+        <Dialog.Root open={open} onOpenChange={(nextOpen) => setOpen(nextOpen)}>
           <Dialog.Portal>
             <Dialog.Backdrop className="sidebar-dialog-backdrop" />
             <Dialog.Viewport className="sidebar-dialog-viewport">
-              <Dialog.Popup
-                className="sidebar-dialog-popup"
-                finalFocus={triggerRef}
-                aria-label="Navigation"
-              >
+              <Dialog.Popup className="sidebar-dialog-popup" finalFocus={triggerRef}>
                 <Dialog.Title className="sr-only">Navigation</Dialog.Title>
                 <SidebarPanel
                   className={className}
@@ -214,7 +200,13 @@ export function Sidebar({
             </Dialog.Viewport>
           </Dialog.Portal>
         </Dialog.Root>
-      ) : null}
+      ) : (
+        <div className="sidebar-desktop-panel">
+          <SidebarPanel className={className} collapsed={!isMobile && collapsed}>
+            {children}
+          </SidebarPanel>
+        </div>
+      )}
     </>
   );
 }

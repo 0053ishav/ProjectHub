@@ -164,7 +164,7 @@ declare
   v_count integer;
 begin
   delete from public.project_sync_jobs
-  where status in ('completed', 'failed') and completed_at < now() - interval '30 days';
+  where status in ('completed', 'failed') and coalesce(completed_at, updated_at) < now() - interval '30 days';
   delete from public.github_webhook_deliveries
   where received_at < now() - interval '90 days';
 

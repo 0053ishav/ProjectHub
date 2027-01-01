@@ -63,4 +63,4 @@ jobs:
           --log-opts="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
       - name: Scan main commit history
         if: github.event_name == 'push'
-        run: gitleaks git --redact --exit-code 2 --log-opts="HEAD~1..HEAD"
+        run: gitleaks git --redact --exit-code 2 --log-opts="${{ github.event.before }}..${{ github.sha }}"

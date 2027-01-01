@@ -2,15 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { WorkspaceSidebar } from "@/components/workspace-sidebar";
-import { ProjectSwitcher } from "@/components/project-switcher";
-import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { RepositoryPicker } from "@/components/repository-picker";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, ArrowRight, FolderGit2 } from "lucide-react";
 import { DestructiveAction } from "@/components/destructive-action";
 import { RepositoryBulkRemove } from "@/components/repository-bulk-remove";
+import { WorkspaceLayout } from "@/components/workspace-layout";
 
 type Props = { searchParams: Promise<{ installationId?: string }> };
 
@@ -42,16 +39,7 @@ export default async function RepositoriesPage({ searchParams }: Props) {
       fullName: item.full_name,
     }));
     return (
-      <SidebarProvider>
-        <main className="workspace-shell">
-          <WorkspaceSidebar user={user} active="repositories" projects={projectSwitcherItems} />
-          <section className="workspace-main">
-            <header className="workspace-topbar">
-              <SidebarTrigger />
-              <ProjectSwitcher projects={projectSwitcherItems} />
-              <div className="breadcrumbs"><Link href="/dashboard">Workspace</Link><span className="breadcrumb-separator">/</span><strong>Repositories</strong></div>
-              <div className="workspace-top-actions"><span className="live-indicator"><i /> GitHub access</span><ThemeToggle /></div>
-            </header>
+      <WorkspaceLayout user={user} active="repositories" projects={projectSwitcherItems} title="Repositories" status="GitHub access">
             <div className="workspace-content">
               <div className="dashboard-intro">
                 <div><div className="eyebrow">SOURCE REPOSITORIES</div><h1>Repositories</h1><p>Manage which GitHub repositories are included in your workspace.</p></div>
@@ -82,9 +70,7 @@ export default async function RepositoriesPage({ searchParams }: Props) {
               </section>
               <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> REPOSITORIES</span><span>GitHub remains the source of truth.</span></footer>
             </div>
-          </section>
-        </main>
-      </SidebarProvider>
+      </WorkspaceLayout>
     );
   }
 

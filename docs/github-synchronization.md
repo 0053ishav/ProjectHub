@@ -37,7 +37,7 @@ The web application root is `apps/web`; the schedule is therefore defined in `ap
 
 Add `CRON_SECRET` to Vercel Production Environment Variables. Use a long, random value and keep it server-only. The worker rejects requests without the matching bearer token. Do not prefix this variable with `NEXT_PUBLIC_`.
 
-The Vercel Schedule runs every ten minutes. This stays within the current Hobby allowance of 5,000 scheduled runs per month while allowing a five-minute freshness reconciliation window to be processed on the next run. The database reconciliation bucket is 15 minutes, so repeated worker invocations do not create duplicate reconciliation jobs.
+The Vercel Schedule runs every ten minutes (about 4,320 invocations in a 30-day month), within the current Hobby allowance of 5,000 scheduled runs. The database reconciliation bucket is 15 minutes, so repeated worker invocations do not create duplicate reconciliation jobs.
 
 ## Supabase migration
 

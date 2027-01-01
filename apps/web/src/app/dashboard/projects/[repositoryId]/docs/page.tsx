@@ -11,7 +11,7 @@ import { signOut } from "@/app/actions";
 import { MarkdownContent } from "@/components/phms-views";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
-import { ArrowLeft, BookOpen, Cable, ChevronRight, ExternalLink, FileText, FolderKanban, GitBranch, LogOut } from "lucide-react";
+import { ArrowLeft, BookOpen, Cable, ChevronRight, ExternalLink, FileText, FolderKanban, GitBranch, History, LogOut } from "lucide-react";
 
 type SnapshotDocument = {
   id: string;
@@ -81,6 +81,7 @@ export default async function ProjectDocumentationPage({ params }: Props) {
     { label: "Roadmap", href: "/dashboard/projects/" + repositoryId + "/roadmap", group: "Project" },
     { label: "Milestones", href: "/dashboard/projects/" + repositoryId + "/milestones", group: "Project" },
     { label: "Activity & snapshot", href: "/dashboard/projects/" + repositoryId + "/activity", group: "Project resources" },
+    { label: "Changelog", href: "/dashboard/projects/" + repositoryId + "/changelog", group: "Project resources" },
     { label: "Connect GitHub", href: "/api/github/install", group: "Actions" },
     ...documents.map((document) => ({
     label: document.title,
@@ -114,6 +115,7 @@ export default async function ProjectDocumentationPage({ params }: Props) {
               </div>
             )) : <p className="docs-sidebar-empty">No documents are registered in PROJECT_HUB.md.</p>}
             <div className="project-sidebar-divider" />
+            <Link href={`/dashboard/projects/${repositoryId}/changelog`} className="project-nav-link"><History aria-hidden="true" />Changelog</Link>
             <Link href="/dashboard/projects" className="project-nav-link"><FolderKanban aria-hidden="true" />All projects</Link>
             <Link href="/dashboard/connections" className="project-nav-link"><Cable aria-hidden="true" />Connections</Link>
           </div>

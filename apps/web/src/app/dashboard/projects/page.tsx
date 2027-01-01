@@ -27,7 +27,7 @@ export default async function ProjectsPage() {
   const firstInstallation = (installations ?? []).find((item) => accessById.get(item.id)?.valid);
   const projectSwitcherItems = visibleRepositories.map((repo) => ({ repositoryId: repo.repository_id, name: snapshotById.get(Number(repo.repository_id))?.project_name ?? repo.full_name, fullName: repo.full_name }));
 
-  return <WorkspaceLayout user={user} active="projects" projects={projectSwitcherItems} title="Projects" status="GitHub access verified">
+  return (\n    <WorkspaceLayout user={user} active="projects" projects={projectSwitcherItems} title="Projects" status="GitHub access verified">
         <div className="dashboard-intro"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>Projects</h1><p>Repositories selected for your Project Hub workspace.</p></div><ButtonLink className="button button-primary" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}>{firstInstallation ? "＋ Add repository" : "Connect GitHub"} <span>↗</span></ButtonLink></div>
         {installationError || repositoryError ? <p className="notice error">Project data could not be loaded. Refresh the page and try again.</p> : null}
         <div className="dashboard-section-heading projects-page-heading"><div><div className="section-kicker">PROJECT DIRECTORY</div><h2>All projects</h2><p>{visibleRepositories.length} selected {visibleRepositories.length === 1 ? "repository" : "repositories"}</p></div><span className="section-counter">{snapshotById.size} PHMS READY</span></div>
@@ -41,5 +41,5 @@ export default async function ProjectsPage() {
         })}<Link className="project-add-card" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}><span>＋</span><strong>Add a project</strong><small>Select another repository</small></Link></div> : <div className="dashboard-empty"><div className="empty-illustration">◈</div><h3>No projects in your workspace</h3><p>Connect GitHub and select repositories with a valid root <code>PROJECT_HUB.md</code> manifest.</p><ButtonLink className="button button-primary" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}>{firstInstallation ? "Choose repositories" : "Connect GitHub"} <span>↗</span></ButtonLink></div>}
         <footer className="workspace-footer"><span>PROJECT HUB <b>·</b> PROJECT DIRECTORY</span><span>GitHub repositories remain the source of truth.</span></footer>
           </div>
-        </WorkspaceLayout>;
+    </WorkspaceLayout>\n  );
 }

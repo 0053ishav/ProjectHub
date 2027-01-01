@@ -21,7 +21,7 @@ export function WorkspaceLayout({
   children,
 }: {
   user: WorkspaceUser;
-  active: "overview" | "projects" | "repositories" | "connections" | "settings" | "team" | "billing" | "analytics" | "activity" | "templates" | "account" | "notes" | "whiteboard";
+  active: "overview" | "projects" | "repositories" | "connections" | "settings" | "team" | "billing" | "analytics" | "activity" | "templates" | "account" | "notes" | "whiteboard" | "releases";
   projects: ProjectSwitcherItem[];
   title: string;
   status?: ReactNode;

@@ -8,9 +8,9 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import type { ProjectSnapshot, SnapshotDocument } from "@/lib/project-workspace";
-import { Activity, ArrowLeft, Cable, ChevronRight, ExternalLink, FileText, Flag, FolderKanban, LayoutDashboard, LogOut, NotebookPen, Route } from "lucide-react";
+import { Activity, ArrowLeft, Cable, ChevronRight, ExternalLink, FileText, Flag, FolderKanban, History, LayoutDashboard, LogOut, NotebookPen, Route } from "lucide-react";
 
-type Section = "overview" | "roadmap" | "milestones" | "activity" | "notes";
+type Section = "overview" | "roadmap" | "milestones" | "activity" | "notes" | "changelog";
 type Props = {
   repository: { repository_id: number; full_name: string; default_branch: string; is_private: boolean };
   snapshot: ProjectSnapshot | null;
@@ -32,6 +32,7 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
   const id = repository.repository_id;
   const base = `/dashboard/projects/${id}`;
   const documents: SnapshotDocument[] = snapshot?.documents ?? [];
+  const documentation = documents.filter((document) => document.type !== "changelog");
   const loaded = documents.filter((document) => document.status === "loaded" && document.parsed);
   const roadmapCount = loaded.reduce((sum, document) => sum + document.parsed!.structuredBlocks.filter((block) => block.type === "roadmap").length, 0);
   const milestoneCount = loaded.reduce((sum, document) => sum + document.parsed!.structuredBlocks.filter((block) => block.type === "milestones").length, 0);
@@ -40,9 +41,10 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
     { label: "Connect GitHub", href: "/api/github/install", group: "Actions" },
     ...sectionLinks.map((item) => ({ label: item.label, href: base + item.href, group: "Project" })),
     { label: "Activity & snapshot", href: base + "/activity", group: "Project resources" },
-    ...documents.map((document) => ({ label: document.title, href: base + "/docs#doc-" + document.id, group: document.section?.trim() || "Documentation" })),
+    { label: "Changelog", href: base + "/changelog", group: "Project resources" },
+    ...documentation.map((document) => ({ label: document.title, href: base + "/docs#doc-" + document.id, group: document.section?.trim() || "Documentation" })),
   ];
-  const activeLabel = activeSection === "activity" ? "Activity & snapshot" : sectionLinks.find((item) => item.id === activeSection)?.label ?? "Project";
+  const activeLabel = activeSection === "activity" ? "Activity & snapshot" : activeSection === "changelog" ? "Changelog" : sectionLinks.find((item) => item.id === activeSection)?.label ?? "Project";
 
   return (
     <SidebarProvider>
@@ -62,11 +64,12 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
               ))}
             </nav>
             <Link href={base + "/docs"} className="project-nav-link project-document-entry">
-              <FileText aria-hidden="true" /><span>Documentation</span><span className="project-document-count">{documents.length}</span><ChevronRight className="project-document-arrow" aria-hidden="true" />
+              <FileText aria-hidden="true" /><span>Documentation</span><span className="project-document-count">{documentation.length}</span><ChevronRight className="project-document-arrow" aria-hidden="true" />
             </Link>
             <div className="project-nav-label project-activity-label">PROJECT RESOURCES</div>
             <nav className="project-nav" aria-label="Project resources">
               <Link href={base + "/activity"} className={"project-nav-link" + (activeSection === "activity" ? " active" : "")} aria-current={activeSection === "activity" ? "page" : undefined}><Activity aria-hidden="true" />Activity & snapshot</Link>
+              <Link href={base + "/changelog"} className={"project-nav-link" + (activeSection === "changelog" ? " active" : "")} aria-current={activeSection === "changelog" ? "page" : undefined}><History aria-hidden="true" />Changelog</Link>
               <a href={"https://github.com/" + repository.full_name} target="_blank" rel="noreferrer" className="project-nav-link"><ExternalLink aria-hidden="true" />GitHub repository <small>↗</small></a>
             </nav>
             <div className="project-sidebar-workspace-links">

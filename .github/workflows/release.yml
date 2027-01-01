@@ -1,4 +1,4 @@
-name: Project Hub release validation
+name: Project Hub release
 
 on:
   push:
@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-validation-${{ github.ref }}
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -52,3 +52,40 @@ jobs:
     uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@419dacd0dd877502b5f5cbce4c0990d01b6d3af4
     with:
       project-path: .
+
+  publish:
+    name: Publish GitHub release from CHANGELOG.md
+    needs:
+      - release-validation
+      - phms
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out tagged changelog
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Extract release notes from CHANGELOG.md
+        id: notes
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          VERSION="${TAG_NAME#v}"
+          awk -v version="$VERSION" '
+            index($0, "## [" version "]") == 1 { in_section=1; next }
+            in_section && /^## / { exit }
+            in_section { print }
+          ' CHANGELOG.md | sed '/^[[:space:]]*$/d' > "$RUNNER_TEMP/release-notes.md"
+          if [ ! -s "$RUNNER_TEMP/release-notes.md" ]; then
+            echo "No non-empty CHANGELOG.md section found for $TAG_NAME" >&2
+            exit 1
+          fi
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG_NAME" \
+            --verify-tag \
+            --notes-file "$RUNNER_TEMP/release-notes.md" \
+            --title "Project Hub $TAG_NAME"

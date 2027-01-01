@@ -62,7 +62,7 @@ export async function loadProjectWorkspace(repositoryId: number) {
   return {
     user,
     userLabel: user.user_metadata?.full_name ?? user.user_metadata?.name ?? user.user_metadata?.user_name ?? user.email ?? "Signed in",
-    repository,
+    repository: { ...repository, installation_id: installation.installation_id },
     record,
     snapshot,
     projects,

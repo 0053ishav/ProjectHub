@@ -564,9 +564,6 @@ html,body{background:var(--bg);color:var(--text)}body{transition:background-colo
     justify-content: flex-start;
     padding-left: 12px;
   }
-  .shadcn-sidebar[data-mobile="true"] {
-    transition: transform 260ms cubic-bezier(.2,.8,.2,1);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .workspace-shell,

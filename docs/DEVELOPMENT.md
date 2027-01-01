@@ -56,7 +56,7 @@ Project Hub uses separate validation tiers so routine commits get fast feedback 
 
 `.github/workflows/commit-checks.yml` runs for every pull request update and every push to `main`. It performs:
 
-- Biome lint checks for application and package source.
+- Biome lint checks for application and package source using a deliberately small initial rule set (debugger statements and loose equality). Expand the rule set as existing code is cleaned up; formatting is not enforced by Biome yet.
 - Web application and package typechecks.
 - Core, PHMS, and GitHub package tests.
 - Gitleaks secret scanning.

@@ -104,26 +104,7 @@ export default async function RepositoriesPage({ searchParams }: Props) {
   }));
 
   return (
-    <SidebarProvider>
-      <main className="workspace-shell">
-        <WorkspaceSidebar user={user} active="repositories" projects={projectSwitcherItems} />
-        <section className="workspace-main">
-          <header className="workspace-topbar">
-            <SidebarTrigger />
-            <ProjectSwitcher projects={projectSwitcherItems} />
-            <div className="breadcrumbs">
-              <Link href="/dashboard">Workspace</Link>
-              <span className="breadcrumb-separator">/</span>
-              <Link href="/dashboard/projects">Projects</Link>
-              <span className="breadcrumb-separator">/</span>
-              <strong>Repositories</strong>
-            </div>
-            <div className="workspace-top-actions">
-              <span className="live-indicator"><i /> GitHub connection</span>
-              <ThemeToggle />
-            </div>
-          </header>
-
+    <WorkspaceLayout user={user} active="repositories" projects={projectSwitcherItems} title="Repositories" status="GitHub connection">
           <div className="workspace-content">
             <div className="dashboard-intro">
               <div>
@@ -159,8 +140,6 @@ export default async function RepositoriesPage({ searchParams }: Props) {
               <span>Only repositories you select are added to this workspace.</span>
             </footer>
           </div>
-        </section>
-      </main>
-    </SidebarProvider>
+    </WorkspaceLayout>
   );
 }

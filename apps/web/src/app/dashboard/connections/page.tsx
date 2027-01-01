@@ -15,6 +15,7 @@ export const dynamic = "force-dynamic";
 
 const installationErrorMessages: Record<string, string> = {
   installation_cancelled: "GitHub installation was cancelled. No connection was added.",
+  installation_request_pending: "Your organization has received the GitHub App installation request. An organization owner must approve it before Project Hub can connect.",
   invalid_state: "The installation session expired or could not be verified. Start the connection again.",
   invalid_setup_action: "GitHub returned an unsupported installation response. Please try again.",
   invalid_installation: "GitHub did not return a valid installation. Please try again.",

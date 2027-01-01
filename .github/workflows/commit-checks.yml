@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   commit-checks:
-    name: Project Hub commit checks
+    name: Project Hub validation
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository

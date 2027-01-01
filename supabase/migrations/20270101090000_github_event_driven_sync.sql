@@ -163,6 +163,11 @@ declare
   v_bucket bigint := floor(extract(epoch from now()) / 900)::bigint;
   v_count integer;
 begin
+  delete from public.project_sync_jobs
+  where status in ('completed', 'failed') and completed_at < now() - interval '30 days';
+  delete from public.github_webhook_deliveries
+  where received_at < now() - interval '90 days';
+
   insert into public.project_sync_jobs(
     dedupe_key, user_id, repository_id, installation_row_id, branch
   )

@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
 
   const fail = (reason: string) => {
     const response = NextResponse.redirect(
-      new URL(\`/dashboard/connections?github_error=\${encodeURIComponent(reason)}\`, origin),
+      new URL(`/dashboard/connections?github_error=${encodeURIComponent(reason)}`, origin),
     );
     response.cookies.delete(INSTALL_STATE_COOKIE);
     response.headers.set("Cache-Control", "private, no-store");
@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
     // Installation only grants access. The user explicitly chooses which repositories
     // Project Hub should integrate on the next screen.
     const response = NextResponse.redirect(
-      new URL(\`/dashboard/repositories?installationId=\${installation.id}&onboarding=1\`, origin),
+      new URL(`/dashboard/repositories?installationId=${installation.id}&onboarding=1`, origin),
     );
     response.cookies.delete(INSTALL_STATE_COOKIE);
     response.headers.set("Cache-Control", "private, no-store");

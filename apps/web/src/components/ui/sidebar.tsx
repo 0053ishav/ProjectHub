@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { PanelLeft } from "lucide-react";
+import { usePathname } from "next/navigation";
 
 type SidebarContextValue = {
   open: boolean;
@@ -20,6 +21,7 @@ function useSidebar() {
 export function SidebarProvider({ children, defaultOpen = true }: { children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = React.useState(defaultOpen);
   const [isMobile, setIsMobile] = React.useState(false);
+  const pathname = usePathname();
 
   React.useEffect(() => {
     const media = window.matchMedia("(max-width: 760px)");
@@ -29,6 +31,10 @@ export function SidebarProvider({ children, defaultOpen = true }: { children: Re
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
+
+  React.useEffect(() => {
+    if (isMobile) setOpen(false);
+  }, [pathname, isMobile]);
 
   React.useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -61,7 +67,7 @@ export function Sidebar({ children, className, collapsible = "icon" }: {
   const hidden = !open && isMobile;
   return (
     <>
-      {isMobile && open ? <button type="button" className="sidebar-mobile-overlay" aria-label="Close navigation" onClick={() => setOpen(false)} /> : null}
+      {isMobile && open && collapsible !== "none" ? <button type="button" className="sidebar-mobile-overlay" aria-label="Close navigation" onClick={() => setOpen(false)} /> : null}
       <aside className={cn("shadcn-sidebar", className)} data-state={open ? "expanded" : "collapsed"} data-collapsible={collapsible} data-mobile={isMobile ? "true" : "false"} data-hidden={hidden ? "true" : "false"} data-icon-collapsed={collapsed ? "true" : "false"}>
         {children}
       </aside>
@@ -84,7 +90,7 @@ export function SidebarFooter({ children, className }: { children: React.ReactNo
 export function SidebarTrigger({ className }: { className?: string }) {
   const { open, setOpen } = useSidebar();
   return (
-    <button type="button" className={cn("sidebar-trigger", className)} aria-label="Toggle sidebar" title="Toggle sidebar (Ctrl+B)" onClick={() => setOpen(!open)}>
+    <button type="button" className={cn("sidebar-trigger", className)} aria-label="Toggle navigation" aria-expanded={open} title="Toggle navigation (Ctrl+B)" onClick={() => setOpen(!open)}>
       <PanelLeft className="size-4" aria-hidden="true" />
     </button>
   );

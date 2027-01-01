@@ -28,10 +28,12 @@ export function WorkspaceLayout({
   showTheme?: boolean;
   children: ReactNode;
 }) {
+  const sidebarProjects = projects.map((project) => ({ ...project, repositoryId: Number(project.repositoryId) }));
+
   return (
     <SidebarProvider>
       <main className="workspace-shell">
-        <WorkspaceSidebar user={user} active={active} projects={projects} />
+        <WorkspaceSidebar user={user} active={active} projects={sidebarProjects} />
         <section className="workspace-main">
           <WorkspaceTopbar projects={projects} title={title} status={status} showTheme={showTheme} />
           {children}

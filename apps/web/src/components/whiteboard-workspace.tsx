@@ -50,7 +50,7 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
-  const canvasShellRef = useRef<HTMLDivElement | null>(null);
+  const canvasShellRef = useRef<HTMLElement | null>(null);
   const active = boards.find((board) => board.id === activeId) ?? null;
   const linkedProject = useMemo(() => projects.find((project) => project.repository_id.toString() === repositoryId), [projects, repositoryId]);
   // Keep initialData referentially stable. Recreating it on each onChange-driven
@@ -236,7 +236,7 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
                   ))}
                   {!boards.length ? <p>No boards yet.</p> : null}
                 </aside>
-                <section className="whiteboard-editor">
+                <section ref={canvasShellRef} className="whiteboard-editor">
                   {active ? (
                     <>
                       <div className="whiteboard-editor-heading">
@@ -261,7 +261,7 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
                         </div>
                       </div>
                       {active.scene?.type !== "excalidraw" ? <p className="whiteboard-migration-notice">This board was created by the earlier Project Hub canvas prototype. It will be converted to a fresh native Excalidraw board when you make your first change.</p> : null}
-                      <div ref={canvasShellRef} className="excalidraw-canvas-shell" key={active.id}>
+                      <div className="excalidraw-canvas-shell" key={active.id}>
                         <Excalidraw
                           key={active.id}
                           theme={theme}

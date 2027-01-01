@@ -1,16 +1,15 @@
 # Changelog
 
+All notable changes to Project Hub are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
 ## [Unreleased]
 
 ### Added
 - Workspace-level release hub aggregating published versions and unreleased changes across connected projects.
 - Latest cross-project release preview on the workspace dashboard.
-
-
-All notable changes to Project Hub are documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.0.0] - 2027-01-01
 

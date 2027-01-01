@@ -3,7 +3,7 @@ name: Project Hub full validation
 on:
   pull_request:
     branches: [main]
-    types: [opened, reopened, synchronize, ready_for_review, labeled]
+    types: [opened, reopened, synchronize, ready_for_review, labeled, unlabeled]
 
 permissions:
   contents: read
@@ -19,8 +19,10 @@ jobs:
     name: Prepare full validation request
     if: >-
       !github.event.pull_request.draft &&
+      !contains(github.event.pull_request.labels.*.name, 'hold-full-validation') &&
       (github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
-       github.event.action != 'labeled')
+       github.event.action == 'unlabeled' && github.event.label.name == 'hold-full-validation' ||
+       github.event.action != 'labeled' && github.event.action != 'unlabeled')
     runs-on: ubuntu-latest
     steps:
       - name: Apply request label for ready PR
@@ -33,16 +35,29 @@ jobs:
               repo: context.repo.repo,
               issue_number: context.issue.number,
             });
-            if (!labels.some((label) => label.name === "run-full-validation")) {
-              await github.rest.issues.createLabel({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
+            for (const label of [
+              {
                 name: "run-full-validation",
                 color: "1d76db",
                 description: "One-shot request for mandatory full PR validation",
-              }).catch((error) => {
-                if (error.status !== 422) throw error;
-              });
+              },
+              {
+                name: "hold-full-validation",
+                color: "b60205",
+                description: "Pause expensive full PR validation; merge remains blocked",
+              },
+            ]) {
+              if (!labels.some((existing) => existing.name === label.name)) {
+                await github.rest.issues.createLabel({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  ...label,
+                }).catch((error) => {
+                  if (error.status !== 422) throw error;
+                });
+              }
+            }
+            if (!labels.some((label) => label.name === "run-full-validation")) {
               await github.rest.issues.addLabels({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
@@ -58,8 +73,10 @@ jobs:
     name: Verify PR head
     if: >-
       !github.event.pull_request.draft &&
+      !contains(github.event.pull_request.labels.*.name, 'hold-full-validation') &&
       (github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
-       github.event.action != 'labeled')
+       github.event.action == 'unlabeled' && github.event.label.name == 'hold-full-validation' ||
+       github.event.action != 'labeled' && github.event.action != 'unlabeled')
     needs: prepare-request
     runs-on: ubuntu-latest
     steps:
@@ -83,8 +100,10 @@ jobs:
     name: Production build and package tests
     if: >-
       !github.event.pull_request.draft &&
+      !contains(github.event.pull_request.labels.*.name, 'hold-full-validation') &&
       (github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
-       github.event.action != 'labeled')
+       github.event.action == 'unlabeled' && github.event.label.name == 'hold-full-validation' ||
+       github.event.action != 'labeled' && github.event.action != 'unlabeled')
     needs: verify-target
     runs-on: ubuntu-latest
     steps:
@@ -118,9 +137,12 @@ jobs:
   phms:
     name: PHMS documentation validation
     if: >-
+      always() &&
       !github.event.pull_request.draft &&
-      (github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
-       github.event.action != 'labeled')
+      (github.event.action == 'labeled' &&
+         (github.event.label.name == 'run-full-validation' || github.event.label.name == 'hold-full-validation') ||
+       github.event.action == 'unlabeled' && github.event.label.name == 'hold-full-validation' ||
+       github.event.action != 'labeled' && github.event.action != 'unlabeled')
     needs: verify-target
     uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@419dacd0dd877502b5f5cbce4c0990d01b6d3af4
     with:
@@ -161,7 +183,13 @@ jobs:
           BUILD_RESULT: ${{ needs.full-validation.result }}
           PHMS_RESULT: ${{ needs.phms.result }}
           CONSUME_RESULT: ${{ needs.consume-request.result }}
+          HOLD_LABEL_PRESENT: ${{ contains(github.event.pull_request.labels.*.name, 'hold-full-validation') }}
         run: |
+          echo "Hold label present: $HOLD_LABEL_PRESENT"
+          if [ "$HOLD_LABEL_PRESENT" = "true" ]; then
+            echo "::error::Full validation is on hold. Remove the hold-full-validation label to resume validation; merging remains blocked."
+            exit 1
+          fi
           echo "Request preparation: $PREPARE_RESULT"
           echo "PR head verification: $VERIFY_RESULT"
           echo "Production build and package tests: $BUILD_RESULT"

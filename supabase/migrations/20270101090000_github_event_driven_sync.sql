@@ -205,6 +205,12 @@ begin
    and ps.branch = sr.default_branch
   where gi.suspended_at is null
     and (ps.id is null or ps.stale_after is null or ps.stale_after <= now())
+    and not exists (
+      select 1 from public.project_sync_jobs active_job
+      where active_job.user_id = sr.user_id
+        and active_job.repository_id = sr.repository_id
+        and active_job.status in ('pending', 'processing')
+    )
   on conflict (dedupe_key) do nothing;
   get diagnostics v_count = row_count;
 

@@ -56,7 +56,7 @@ export function parseChangelog(source: string): ParsedChangelog {
 
 export async function loadChangelogPreview(
   repository: Repository,
-  snapshot: ProjectSnapshot,
+  snapshot: Pick<ProjectSnapshot, "commitSha">,
 ): Promise<ChangelogPreview> {
   const path = "CHANGELOG.md";
 

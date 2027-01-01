@@ -72,7 +72,7 @@ export default async function ProjectDocumentationPage({ params }: Props) {
     fullName: item.full_name,
   }));
 
-  const documents = snapshot.documents ?? [];
+  const documents = (snapshot.documents ?? []).filter((document) => document.type !== "changelog");
   const sections = Array.from(new Set(documents.map((document) => document.section?.trim() || "General")));
   const userLabel = user.user_metadata?.user_name ?? user.email ?? "Signed in";
   const searchItems = [

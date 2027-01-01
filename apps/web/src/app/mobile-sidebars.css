@@ -1,113 +1,130 @@
-/* Mobile project and documentation navigation refinements */
+/* Mobile project and documentation sidebars use the same drawer pattern as workspace navigation. */
 @media (max-width: 760px) {
   .project-workspace {
-    display: flex;
-    flex-direction: column;
+    display: block;
     min-width: 0;
-    gap: 0;
   }
 
   .project-sidebar[data-mobile="true"] {
-    position: relative !important;
-    inset: auto !important;
-    z-index: 8;
-    order: 0;
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    z-index: 50;
     display: flex;
-    flex: 0 0 auto;
-    width: 100%;
+    flex-direction: column;
+    width: min(320px, calc(100vw - 56px));
     min-width: 0;
-    height: auto;
-    max-height: none;
-    padding: 8px 12px;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 16px 12px 12px;
     overflow: hidden;
     border: 0;
-    border-bottom: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+    border-radius: 0;
     background: var(--surface);
-    box-shadow: none;
-    transform: none !important;
-    pointer-events: auto !important;
+    box-shadow: 18px 0 54px rgb(0 0 0 / .24);
+    transform: translateX(0);
+    transition: transform 220ms ease;
+    pointer-events: auto;
   }
 
-  .project-sidebar[data-mobile="true"] > .project-workspace-switcher,
-  .project-sidebar[data-mobile="true"] > .project-sidebar-search,
-  .project-sidebar[data-mobile="true"] > .project-sidebar-search-trigger,
-  .project-sidebar[data-mobile="true"] > .project-back-link,
-  .project-sidebar[data-mobile="true"] > .project-sidebar-footer {
-    display: none !important;
+  .project-sidebar[data-mobile="true"][data-hidden="true"] {
+    transform: translateX(-105%);
+    pointer-events: none;
+  }
+
+  .project-sidebar[data-mobile="true"] .project-workspace-switcher {
+    display: block;
+    flex: 0 0 auto;
+    padding: 0 4px 14px;
+  }
+
+  .project-sidebar[data-mobile="true"] .project-sidebar-search {
+    display: block;
+    flex: 0 0 auto;
+    margin-bottom: 10px;
+  }
+
+  .project-sidebar[data-mobile="true"] .project-back-link,
+  .project-sidebar[data-mobile="true"] .docs-workspace-back-link {
+    display: flex;
+    flex: 0 0 auto;
+    min-height: 40px;
+    margin: 0 4px 8px;
   }
 
   .project-sidebar[data-mobile="true"] .project-sidebar-scroll-area {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 6px;
+    display: block;
+    flex: 1 1 auto;
+    min-height: 0;
     width: 100%;
-    min-width: 0;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 0 0 2px;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-    -webkit-overflow-scrolling: touch;
+    padding: 2px 4px 12px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
   }
 
-  .project-sidebar[data-mobile="true"] .project-sidebar-scroll-area::-webkit-scrollbar {
-    display: none;
-  }
-
-  .project-sidebar[data-mobile="true"] .project-nav-label,
-  .project-sidebar[data-mobile="true"] .project-sidebar-workspace-links {
-    display: none !important;
+  .project-sidebar[data-mobile="true"] .project-nav-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 17px 9px 7px;
   }
 
   .project-sidebar[data-mobile="true"] .project-nav {
-    display: flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 5px;
-    width: max-content;
-    min-width: max-content;
+    display: grid;
+    gap: 3px;
+    width: 100%;
+    min-width: 0;
     overflow: visible;
     padding: 0;
   }
 
   .project-sidebar[data-mobile="true"] .project-nav-link,
   .project-sidebar[data-mobile="true"] .project-document-entry {
-    display: inline-flex;
-    flex: 0 0 auto;
-    align-items: center;
-    gap: 7px;
-    min-height: 38px;
-    max-width: 210px;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
     padding: 0 11px;
-    border: 1px solid transparent;
     border-radius: 7px;
-    white-space: nowrap;
-    font-size: 11px;
-  }
-
-  .project-sidebar[data-mobile="true"] .project-nav-link.active,
-  .project-sidebar[data-mobile="true"] .project-document-entry[aria-current="page"] {
-    border-color: color-mix(in srgb, var(--accent) 28%, var(--line));
-    background: var(--accent-soft);
-    color: var(--accent);
+    white-space: normal;
+    font-size: 12px;
   }
 
   .project-sidebar[data-mobile="true"] .project-nav-link svg,
   .project-sidebar[data-mobile="true"] .project-document-entry svg {
-    width: 15px;
-    height: 15px;
     flex: 0 0 auto;
   }
 
-  .project-sidebar[data-mobile="true"] .project-nav-link small,
-  .project-sidebar[data-mobile="true"] .project-document-count,
-  .project-sidebar[data-mobile="true"] .project-document-arrow {
-    display: none;
+  .project-sidebar[data-mobile="true"] .project-nav-link.active,
+  .project-sidebar[data-mobile="true"] .project-document-entry[aria-current="page"] {
+    border-color: color-mix(in srgb, var(--accent) 24%, var(--line));
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .project-sidebar[data-mobile="true"] .project-sidebar-workspace-links {
+    display: block;
+  }
+
+  .project-sidebar[data-mobile="true"] .project-sidebar-divider {
+    display: block;
+    margin: 12px 4px;
+  }
+
+  .project-sidebar[data-mobile="true"] .project-sidebar-footer {
+    display: flex;
+    flex: 0 0 auto;
+    margin-top: auto;
+    padding: 10px 4px 2px;
+  }
+
+  .project-sidebar[data-mobile="true"] .project-sidebar-user-info {
+    display: grid;
   }
 
   .project-workspace-main {
-    order: 1;
     width: 100%;
     min-width: 0;
   }
@@ -126,9 +143,11 @@
     background: var(--bg);
   }
 
-  /* These sidebars are always-visible mobile rails, not off-canvas drawers. */
   .project-workspace-topbar > .sidebar-trigger {
-    display: none;
+    display: inline-flex;
+    flex: 0 0 36px;
+    width: 36px;
+    height: 36px;
   }
 
   .project-workspace-topbar > .topbar-project-switcher {
@@ -161,84 +180,56 @@
     padding: 22px 14px 72px;
   }
 
-  /* Documentation gets grouped, horizontally scrollable document links. */
-  .docs-sidebar[data-mobile="true"] {
-    max-height: 126px;
-    padding: 8px 10px;
-  }
-
-  .docs-sidebar[data-mobile="true"] .project-sidebar-scroll-area {
-    display: flex;
-    align-items: stretch;
-    gap: 14px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding-bottom: 3px;
-  }
-
-  .docs-sidebar[data-mobile="true"] .docs-sidebar-heading {
-    display: none;
-  }
-
   .docs-sidebar[data-mobile="true"] .project-document-group {
-    display: grid;
-    flex: 0 0 auto;
-    align-content: center;
-    gap: 4px;
-    max-width: min(78vw, 420px);
+    display: block;
+    margin-bottom: 12px;
   }
 
   .docs-sidebar[data-mobile="true"] .project-document-group-label {
-    padding: 0 4px;
-    font-size: 8px;
-    line-height: 1.4;
+    padding: 17px 9px 7px;
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
   }
 
   .docs-sidebar[data-mobile="true"] .project-document-group .document-nav {
-    display: flex;
-    flex: 0 0 auto;
-    gap: 4px;
-    width: max-content;
+    display: grid;
+    gap: 3px;
+    width: 100%;
     min-width: 0;
-    overflow: visible;
-    padding: 0;
   }
 
   .docs-sidebar[data-mobile="true"] .document-nav .project-nav-link {
-    max-width: 190px;
-    min-height: 34px;
-    padding: 0 9px;
-    border: 1px solid var(--line);
-    background: var(--surface-raised);
+    justify-content: flex-start;
+    min-height: 40px;
+    padding: 0 11px;
+    border: 1px solid transparent;
+    background: transparent;
   }
 
-  .docs-sidebar[data-mobile="true"] .document-nav .project-nav-link:active {
-    border-color: var(--accent);
-    background: var(--accent-soft);
+  .docs-sidebar[data-mobile="true"] .document-nav .project-nav-link:active,
+  .docs-sidebar[data-mobile="true"] .document-nav .project-nav-link:focus-visible {
+    border-color: var(--line);
+    background: var(--surface-2);
   }
 
   .docs-sidebar[data-mobile="true"] .doc-nav-title {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .docs-sidebar[data-mobile="true"] .project-sidebar-divider {
-    display: none;
-  }
-
-  .docs-sidebar[data-mobile="true"] .project-sidebar-scroll-area > .project-nav-link {
-    flex: 0 0 auto;
-    min-height: 34px;
-    padding: 0 9px;
-    border: 1px solid var(--line);
-    background: var(--surface-raised);
+  .docs-sidebar[data-mobile="true"] .docs-sidebar-heading {
+    display: flex;
   }
 
   .docs-sidebar[data-mobile="true"] .docs-sidebar-empty {
-    flex: 0 0 auto;
-    align-self: center;
-    margin: 0;
-    font-size: 10px;
+    padding: 12px 9px;
+    color: var(--muted);
+    font-size: 11px;
   }
 }
 
@@ -251,8 +242,10 @@
     padding-right: 11px;
     padding-left: 11px;
   }
+}
 
-  .docs-sidebar[data-mobile="true"] {
-    max-height: 118px;
+@media (prefers-reduced-motion: reduce) {
+  .project-sidebar[data-mobile="true"] {
+    transition: none;
   }
 }

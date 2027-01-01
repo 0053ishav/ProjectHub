@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react";
 import type { ExcalidrawImperativeAPI } from "@excalidraw/excalidraw/types";
 import { exportToBlob, exportToSvg, serializeAsJSON } from "@excalidraw/excalidraw";
 import "@excalidraw/excalidraw/index.css";
@@ -15,6 +15,9 @@ const Excalidraw = dynamic(
   () => import("@excalidraw/excalidraw").then((module) => module.Excalidraw),
   { ssr: false, loading: () => <div className="excalidraw-loading">Loading Excalidraw canvas…</div> },
 );
+
+type ExcalidrawProps = ComponentProps<typeof Excalidraw>;
+type ExcalidrawOnChange = NonNullable<ExcalidrawProps["onChange"]>;
 
 type Scene = Record<string, unknown> & { type?: string; elements?: unknown[]; appState?: Record<string, unknown>; files?: Record<string, unknown> };
 type Board = { id: string; title: string; repository_id: number | null; scene: Scene; updated_at: string };
@@ -49,6 +52,20 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
   const active = boards.find((board) => board.id === activeId) ?? null;
   const linkedProject = useMemo(() => projects.find((project) => project.repository_id.toString() === repositoryId), [projects, repositoryId]);
+
+  // Excalidraw expects stable callback identities. Recreating these on every
+  // parent render can make its internal effects repeatedly emit scene changes.
+  const handleExcalidrawAPI = useCallback<NonNullable<ExcalidrawProps["excalidrawAPI"]>>((api) => {
+    apiRef.current = api;
+    if (api) window.setTimeout(() => { initializedRef.current = true; }, 0);
+  }, []);
+
+  const handleExcalidrawChange = useCallback<ExcalidrawOnChange>((elements, appState, files) => {
+    if (!initializedRef.current) return;
+    const serialized = serializeAsJSON(elements, appState, files, "local");
+    setScene(JSON.parse(serialized) as Scene);
+    setSceneDirty(true);
+  }, []);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -216,13 +233,8 @@ export function WhiteboardWorkspace({ initialBoards, projects, user }: {
                           theme={theme}
                           name={title || "Project Hub whiteboard"}
                           initialData={(active.scene?.type === "excalidraw" ? active.scene : emptyScene) as never}
-                          excalidrawAPI={(api) => { apiRef.current = api; if (api) window.setTimeout(() => { initializedRef.current = true; }, 0); }}
-                          onChange={(elements, appState, files) => {
-                            if (!initializedRef.current) return;
-                            const serialized = serializeAsJSON(elements, appState, files, "local");
-                            setScene(JSON.parse(serialized) as Scene);
-                            setSceneDirty(true);
-                          }}
+                          excalidrawAPI={handleExcalidrawAPI}
+                          onChange={handleExcalidrawChange}
                           autoFocus
                         />
                       </div>

@@ -3,7 +3,8 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**"]
+      "outputs": ["dist/**", ".next/**"],
+      "env": ["SUPABASE_SERVICE_ROLE_KEY", "CRON_SECRET"]
     },
     "dev": {
       "cache": false,

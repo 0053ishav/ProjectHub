@@ -92,7 +92,7 @@ export default async function ProjectDocumentationPage({ params }: Props) {
   const loadedCount = documents.filter((document) => document.status === "loaded" && document.parsed).length;
 
   return (
-    <SidebarProvider>
+    <SidebarProvider storageKey="project-hub-docs-sidebar">
       <main className="project-workspace">
         <Sidebar className="project-sidebar docs-sidebar" collapsible="offcanvas">
           <WorkspaceSwitcher className="project-workspace-switcher" />

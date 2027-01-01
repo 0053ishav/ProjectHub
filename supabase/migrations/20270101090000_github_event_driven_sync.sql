@@ -90,10 +90,34 @@ begin
       update public.github_installations
       set suspended_at = now(), updated_at = now()
       where installation_id = p_installation_id;
+      update public.project_sync_jobs
+      set status = 'failed', completed_at = now(), locked_until = null,
+          last_error = 'GitHub App installation suspended.', updated_at = now()
+      where installation_row_id in (
+        select id from public.github_installations where installation_id = p_installation_id
+      ) and status = 'pending';
+      update public.project_snapshots ps
+      set sync_status = 'failed', last_sync_error = 'GitHub App installation suspended.'
+      where exists (
+        select 1 from public.github_installations gi
+        join public.selected_repositories sr on sr.installation_id = gi.id and sr.user_id = gi.user_id
+        where gi.installation_id = p_installation_id
+          and sr.user_id = ps.user_id and sr.repository_id = ps.repository_id
+      );
     elsif p_action = 'unsuspend' then
       update public.github_installations
       set suspended_at = null, updated_at = now()
       where installation_id = p_installation_id;
+      insert into public.project_sync_jobs(
+        dedupe_key, delivery_id, user_id, repository_id, installation_row_id, branch
+      )
+      select p_delivery_id || ':' || sr.user_id::text || ':' || sr.repository_id::text,
+             p_delivery_id, sr.user_id, sr.repository_id, sr.installation_id, sr.default_branch
+      from public.selected_repositories sr
+      join public.github_installations gi
+        on gi.id = sr.installation_id and gi.user_id = sr.user_id
+      where gi.installation_id = p_installation_id
+      on conflict (dedupe_key) do nothing;
     end if;
 
   elsif p_event = 'installation_repositories' then

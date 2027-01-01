@@ -5,7 +5,7 @@ import type { Block } from "@blocknote/core";
 import { useCreateBlockNote } from "@blocknote/react";
 import { BlockNoteView } from "@blocknote/shadcn";
 import Link from "next/link";
-import { Download, FilePlus2, Pin, Search, Trash2 } from "lucide-react";
+import { Copy, Download, FilePlus2, MoreHorizontal, Pin, Search, Trash2, Pencil } from "lucide-react";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { ProjectWorkspaceLayout } from "@/components/project-workspace-layout";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -66,6 +66,7 @@ export function NotesWorkspace(props: Props) {
   const [content, setContent] = useState(initialNotes[0]?.content ?? "");
   const [blocks, setBlocks] = useState<Block[] | null>(initialNotes[0]?.document ?? null);
   const [draftNoteId, setDraftNoteId] = useState(initialNotes[0]?.id ?? "");
+  const [openMenuId, setOpenMenuId] = useState("");
   const [status, setStatus] = useState("Saved");
   const [error, setError] = useState("");
   const [theme, setTheme] = useState<"light" | "dark">("dark");
@@ -152,7 +153,55 @@ export function NotesWorkspace(props: Props) {
     setActiveId(result.note.id);
   }
 
+  async function duplicateNote(note: Note) {
+    setOpenMenuId("");
+    setError("");
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        scope,
+        repositoryId,
+        title: (note.title || "Untitled note") + " (copy)",
+        content: note.content,
+        document: note.document,
+      }),
+    });
+    const result = await response.json();
+    if (!response.ok) { setError(result.error ?? "Could not duplicate note."); return; }
+    setNotes((items) => [result.note, ...items]);
+    setActiveId(result.note.id);
+  }
+
+  function renameNote(note: Note) {
+    setOpenMenuId("");
+    const nextTitle = window.prompt("Rename note", note.title);
+    if (nextTitle === null) return;
+    const trimmed = nextTitle.trim();
+    if (!trimmed || trimmed.length > 160) {
+      setError("Note title must be between 1 and 160 characters.");
+      return;
+    }
+    setError("");
+    if (note.id === activeId) {
+      setDraftNoteId(note.id);
+      setTitle(trimmed);
+      return;
+    }
+    void (async () => {
+      const response = await fetch(endpoint, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ scope, repositoryId, id: note.id, title: trimmed }),
+      });
+      const result = await response.json();
+      if (!response.ok) { setError(result.error ?? "Could not rename note."); return; }
+      setNotes((items) => items.map((item) => item.id === note.id ? result.note : item));
+    })();
+  }
+
   async function removeNote(note: Note) {
+    setOpenMenuId("");
     if (!window.confirm("Delete “" + note.title + "”? This cannot be undone.")) return;
     const response = await fetch(endpoint + "?scope=" + scope + "&id=" + note.id + (scope === "project" ? params : ""), { method: "DELETE" });
     if (!response.ok) { setError("Could not delete note."); return; }
@@ -186,10 +235,23 @@ export function NotesWorkspace(props: Props) {
           <label className="notes-search"><Search size={14}/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search notes"/></label>
           <div className="notes-list">
             {visible.map((note) => (
-              <button key={note.id} className={"notes-list-item" + (note.id === activeId ? " active" : "")} onClick={() => setActiveId(note.id)}>
-                <span className="notes-list-title">{note.pinned ? <Pin size={11}/> : null}{note.title}</span>
-                <small>{new Date(note.updated_at).toLocaleDateString()} · {note.content.trim() ? note.content.trim().slice(0, 64) : "No content yet"}</small>
-              </button>
+              <div key={note.id} className={"notes-list-row" + (note.id === activeId ? " active" : "")}>
+                <button className={"notes-list-item" + (note.id === activeId ? " active" : "")} onClick={() => { setActiveId(note.id); setOpenMenuId(""); }}>
+                  <span className="notes-list-title">{note.pinned ? <Pin size={11}/> : null}{note.title}</span>
+                  <small>{new Date(note.updated_at).toLocaleDateString()} · {note.content.trim() ? note.content.trim().slice(0, 64) : "No content yet"}</small>
+                </button>
+                <div className="notes-list-actions">
+                  <button className="icon-button notes-more-button" aria-label={"Actions for " + note.title} title="Note actions" aria-haspopup="menu" aria-expanded={openMenuId === note.id} onClick={() => setOpenMenuId((current) => current === note.id ? "" : note.id)}><MoreHorizontal size={17}/></button>
+                  {openMenuId === note.id ? (
+                    <div className="notes-actions-menu" role="menu">
+                      <button role="menuitem" onClick={() => renameNote(note)}><Pencil size={14}/> Rename</button>
+                      <button role="menuitem" onClick={() => void duplicateNote(note)}><Copy size={14}/> Duplicate</button>
+                      <button role="menuitem" onClick={() => { setOpenMenuId(""); void togglePin(note); }}><Pin size={14}/> {note.pinned ? "Unpin" : "Pin"}</button>
+                      <button role="menuitem" className="danger" onClick={() => void removeNote(note)}><Trash2 size={14}/> Delete</button>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
             ))}
             {!visible.length ? <div className="notes-list-empty">{query ? "No matching notes." : "No notes yet. Create your first one."}</div> : null}
           </div>

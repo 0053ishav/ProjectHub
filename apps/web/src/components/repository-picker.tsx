@@ -153,7 +153,11 @@ export function RepositoryPicker({
         </div>
       ) : null}
       {visibleRepositories.length === 0 ? (
-        <div className="empty-state"><h3>No repositories available</h3><p className="muted">Grant this GitHub App access to repositories, then reload.</p></div>
+        <div className="empty-state">
+          <h3>No repositories available</h3>
+          <p className="muted">Grant this GitHub App access to repositories, then reload. You can also finish setup with this connection and select repositories later.</p>
+          {onboarding ? <Button className="button button-primary" onClick={save} disabled={saving}>{saving ? "Saving…" : "Finish without repositories"}</Button> : null}
+        </div>
       ) : (
         <>
           <div className="repo-toolbar">

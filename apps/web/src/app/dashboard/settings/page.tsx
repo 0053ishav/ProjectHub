@@ -25,6 +25,7 @@ export default async function WorkspaceSettingsPage() {
 
   return (
     <WorkspaceLayout user={user} active="settings" projects={projectSwitcherItems} title="Settings" status="Workspace settings">
+      <div className="workspace-content">
             <div className="dashboard-intro">
               <div><div className="eyebrow">PREFERENCES</div><h1>Workspace settings</h1><p>Review your workspace identity, connected services, and access model.</p></div>
             </div>

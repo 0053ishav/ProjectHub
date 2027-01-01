@@ -41,7 +41,7 @@ The Vercel Schedule runs every ten minutes (about 4,320 invocations in a 30-day 
 
 ## Supabase migration
 
-Apply `supabase/migrations/20270101090000_github_event_driven_sync.sql` to the existing Project Hub Supabase project before deploying this branch. It adds:
+Apply `supabase/migrations/20270101143117_github_event_driven_sync.sql` to the existing Project Hub Supabase project before deploying this branch. It adds:
 - Delivery de-duplication and durable synchronization job tables.
 - Snapshot sync state and last-attempt/error metadata.
 - Transactional webhook processing.

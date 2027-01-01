@@ -49,14 +49,14 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
   return (
     <SidebarProvider storageKey="project-hub-project-sidebar">
       <main className="project-workspace">
-        <Sidebar className="project-sidebar" collapsible="offcanvas">
+        <Sidebar className="project-sidebar" collapsible="offcanvas" label="Project navigation">
           <SidebarHeader>
             <WorkspaceSwitcher className="project-workspace-switcher" />
             <ProjectSidebarSearch items={searchItems} />
             <Link className="project-nav-link workspace-back-link project-back-link" href="/dashboard"><ArrowLeft aria-hidden="true" />Workspace</Link>
           </SidebarHeader>
           <SidebarContent>
-            <div className="project-sidebar-scroll-area">
+            
             <div className="project-nav-label">PROJECT</div>
             <nav className="project-nav" aria-label="Project navigation">
               {sectionLinks.map(({ id: section, label, href, Icon }) => (
@@ -79,7 +79,6 @@ export function ProjectWorkspaceLayout({ repository, snapshot, projects, userLab
               <div className="project-sidebar-divider" />
               <Link href="/dashboard/projects" className="project-nav-link"><FolderKanban aria-hidden="true" />All projects</Link>
               <Link href="/dashboard/connections" className="project-nav-link"><Cable aria-hidden="true" />Connections</Link>
-            </div>
             </div>
           </SidebarContent>
           <SidebarFooter>

@@ -18,8 +18,9 @@ jobs:
   prepare-request:
     name: Prepare full validation request
     if: >-
-      github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
-      github.event.action != 'labeled' && !github.event.pull_request.draft
+      !github.event.pull_request.draft &&
+      (github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
+       github.event.action != 'labeled')
     runs-on: ubuntu-latest
     steps:
       - name: Apply request label for ready PR
@@ -47,8 +48,9 @@ jobs:
   verify-target:
     name: Verify PR head
     if: >-
-      github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
-      github.event.action != 'labeled' && !github.event.pull_request.draft
+      !github.event.pull_request.draft &&
+      (github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
+       github.event.action != 'labeled')
     needs: prepare-request
     runs-on: ubuntu-latest
     steps:
@@ -71,8 +73,9 @@ jobs:
   full-validation:
     name: Production build and package tests
     if: >-
-      github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
-      github.event.action != 'labeled' && !github.event.pull_request.draft
+      !github.event.pull_request.draft &&
+      (github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
+       github.event.action != 'labeled')
     needs: verify-target
     runs-on: ubuntu-latest
     steps:
@@ -106,8 +109,9 @@ jobs:
   phms:
     name: PHMS documentation validation
     if: >-
-      github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
-      github.event.action != 'labeled' && !github.event.pull_request.draft
+      !github.event.pull_request.draft &&
+      (github.event.action == 'labeled' && github.event.label.name == 'run-full-validation' ||
+       github.event.action != 'labeled')
     needs: verify-target
     uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@419dacd0dd877502b5f5cbce4c0990d01b6d3af4
     with:

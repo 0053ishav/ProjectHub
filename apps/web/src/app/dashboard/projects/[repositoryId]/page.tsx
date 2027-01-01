@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MarkdownContent } from "@/components/phms-views";
 import { ProjectWorkspaceLayout } from "@/components/project-workspace-layout";
+import { loadChangelogPreview } from "@/lib/project-changelog";
 import { loadProjectWorkspace } from "@/lib/project-workspace";
 import {
   Activity, AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, GitBranch,
@@ -91,6 +93,7 @@ export default async function ProjectPage({ params }: Props) {
   const base = `/dashboard/projects/${repositoryId}`;
   const snapshotIsStale = Boolean(record?.stale_after && new Date(record.stale_after) < new Date());
   const hasHealthWarnings = warnings.length > 0 || unavailableCount > 0 || blockedMilestones > 0 || snapshotIsStale;
+  const changelog = snapshot ? await loadChangelogPreview(repository, snapshot) : null;
 
   return (
     <ProjectWorkspaceLayout repository={repository} snapshot={snapshot} projects={projects} userLabel={userLabel} email={user.email} activeSection="overview">
@@ -133,6 +136,51 @@ export default async function ProjectPage({ params }: Props) {
               <strong>{loadedDocuments.length}<small> / {documents.length}</small></strong>
               <div className="project-kpi-foot">{unavailableCount ? unavailableCount + " unavailable" : "All registered files loaded"}</div>
               <div className="project-progress-track"><span style={{ width: percent(loadedDocuments.length, documents.length) + "%" }} /></div>
+            </article>
+          </section>
+
+          <section className="project-dashboard-grid project-changelog-overview" aria-label="Project changelog">
+            <article className="project-dashboard-panel">
+              <div className="project-panel-heading">
+                <div>
+                  <span className="section-kicker">LATEST RELEASE</span>
+                  <h2>{changelog?.latest ? changelog.latest.version : "Latest version"}</h2>
+                  <p>{changelog?.latest?.date ? "Released " + dateLabel(changelog.latest.date) : "Most recent published version and changes."}</p>
+                </div>
+                <Link href={base + "/changelog"}>Full changelog <ArrowRight aria-hidden="true" /></Link>
+              </div>
+              {changelog?.latest ? (
+                <div className="project-changelog-preview">
+                  <MarkdownContent source={changelog.latest.body || "No release notes recorded for this version."} />
+                </div>
+              ) : (
+                <div className="project-data-empty compact">
+                  <FileText aria-hidden="true" />
+                  <strong>{changelog?.unavailable ? "Changelog unavailable" : "No released version recorded"}</strong>
+                  <span>{changelog?.unavailable ? "Project Hub could not read the changelog from the pinned repository snapshot." : "Add a project CHANGELOG.md with a versioned release section."}</span>
+                </div>
+              )}
+            </article>
+            <article className="project-dashboard-panel">
+              <div className="project-panel-heading">
+                <div>
+                  <span className="section-kicker">IN DEVELOPMENT</span>
+                  <h2>Unreleased changes</h2>
+                  <p>Changes documented for the next release.</p>
+                </div>
+                <Link href={base + "/changelog"}>View all <ArrowRight aria-hidden="true" /></Link>
+              </div>
+              {changelog?.unreleased ? (
+                <div className="project-changelog-preview">
+                  <MarkdownContent source={changelog.unreleased} />
+                </div>
+              ) : (
+                <div className="project-data-empty compact">
+                  <Clock3 aria-hidden="true" />
+                  <strong>{changelog?.unavailable ? "Changelog unavailable" : "Nothing unreleased"}</strong>
+                  <span>{changelog?.unavailable ? "Check repository access and refresh the project snapshot." : "The [Unreleased] section is empty or has not been added yet."}</span>
+                </div>
+              )}
             </article>
           </section>
 

@@ -49,7 +49,18 @@ jobs:
           pnpm --filter @project-hub/core test
           pnpm --filter @project-hub/phms test
           pnpm --filter @project-hub/github test
-      - name: Scan for leaked secrets
-        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install Gitleaks
+        run: |
+          curl --fail --silent --show-error --location https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz --output /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          sudo install /tmp/gitleaks /usr/local/bin/gitleaks
+      - name: Scan pull request commit history
+        if: github.event_name == 'pull_request'
+        run: >-
+          gitleaks git
+          --redact
+          --exit-code 2
+          --log-opts="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+      - name: Scan main commit history
+        if: github.event_name == 'push'
+        run: gitleaks git --redact --exit-code 2 --log-opts="HEAD~1..HEAD"

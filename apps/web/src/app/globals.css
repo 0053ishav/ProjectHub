@@ -2752,3 +2752,29 @@ button:disabled,
 }
 
 
+
+
+/* Project snapshot synchronization state */
+.project-sync-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--muted-strong);
+  font-size: 10px;
+  line-height: 1.5;
+}
+.project-sync-notice strong {
+  color: var(--text);
+  font-weight: 650;
+}
+.project-sync-notice.failed {
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--line));
+}
+.project-sync-notice.failed strong {
+  color: var(--danger);
+}

@@ -29,6 +29,7 @@ export default async function ProjectsPage() {
 
   return (
     <WorkspaceLayout user={user} active="projects" projects={projectSwitcherItems} title="Projects" status="GitHub access verified">
+      <div className="workspace-content">
         <div className="dashboard-intro"><div><div className="eyebrow">YOUR WORKSPACE</div><h1>Projects</h1><p>Repositories selected for your Project Hub workspace.</p></div><ButtonLink className="button button-primary" href={firstInstallation ? "/dashboard/repositories?installationId=" + firstInstallation.installation_id : "/api/github/install"}>{firstInstallation ? "＋ Add repository" : "Connect GitHub"} <span>↗</span></ButtonLink></div>
         {installationError || repositoryError ? <p className="notice error">Project data could not be loaded. Refresh the page and try again.</p> : null}
         <div className="dashboard-section-heading projects-page-heading"><div><div className="section-kicker">PROJECT DIRECTORY</div><h2>All projects</h2><p>{visibleRepositories.length} selected {visibleRepositories.length === 1 ? "repository" : "repositories"}</p></div><span className="section-counter">{snapshotById.size} PHMS READY</span></div>

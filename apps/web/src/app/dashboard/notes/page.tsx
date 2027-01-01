@@ -7,7 +7,7 @@ export default async function WorkspaceNotesPage() {
   const user = await requireUser();
   const admin = createAdminClient();
   const [{ data: notes }, { data: repositories }] = await Promise.all([
-    admin.from("workspace_notes").select("id, title, content, pinned, created_at, updated_at").eq("user_id", user.id).order("pinned", { ascending: false }).order("updated_at", { ascending: false }),
+    admin.from("workspace_notes").select("id, title, content, document, pinned, created_at, updated_at").eq("user_id", user.id).order("pinned", { ascending: false }).order("updated_at", { ascending: false }),
     admin.from("selected_repositories").select("repository_id, full_name").eq("user_id", user.id).order("full_name", { ascending: true }),
   ]);
   const projects = (repositories ?? []).map((item) => ({ repositoryId: item.repository_id, name: item.full_name, fullName: item.full_name }));

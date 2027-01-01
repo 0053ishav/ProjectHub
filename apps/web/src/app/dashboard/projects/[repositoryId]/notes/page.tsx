@@ -10,7 +10,7 @@ export default async function ProjectNotesPage({ params }: Props) {
   const repositoryId = Number(rawId);
   if (!Number.isSafeInteger(repositoryId) || repositoryId <= 0) notFound();
   const workspace = await loadProjectWorkspace(repositoryId);
-  const { data } = await createAdminClient().from("project_notes").select("id, title, content, pinned, created_at, updated_at")
+  const { data } = await createAdminClient().from("project_notes").select("id, title, content, document, pinned, created_at, updated_at")
     .eq("user_id", workspace.user.id).eq("repository_id", repositoryId)
     .order("pinned", { ascending: false }).order("updated_at", { ascending: false });
   return <NotesWorkspace scope="project" repositoryId={repositoryId} projectName={workspace.snapshot?.project.name ?? workspace.repository.full_name}

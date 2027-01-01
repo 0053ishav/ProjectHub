@@ -6,11 +6,12 @@ import { publicEnv } from "@/lib/public-env";
 
 export const dynamic = "force-dynamic";
 const validId = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+const emptyScene = { type: "excalidraw", version: 2, source: "project-hub", elements: [], appState: { viewBackgroundColor: "#ffffff" }, files: {} };
+const MAX_SCENE_BYTES = 16_777_216;
 
 export async function GET() {
   const user = await requireUser();
-  const admin = createAdminClient();
-  const { data, error } = await admin.from("whiteboards")
+  const { data, error } = await createAdminClient().from("whiteboards")
     .select("id, repository_id, title, scene, created_at, updated_at")
     .eq("user_id", user.id).order("updated_at", { ascending: false });
   if (error) return jsonError("Whiteboards could not be loaded.", 500);
@@ -20,6 +21,7 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const user = await requireUser();
   if (!hasTrustedOrigin(request, publicEnv.siteUrl())) return jsonError("Request origin is not allowed.", 403);
+  if (!(request.headers.get("content-type") ?? "").includes("application/json")) return jsonError("Content-Type must be application/json.", 415);
   let body: unknown;
   try { body = await request.json(); } catch { return jsonError("Invalid JSON body."); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return jsonError("Invalid request body.");
@@ -28,14 +30,15 @@ export async function POST(request: NextRequest) {
   if (!title || title.length > 160) return jsonError("Board title is invalid.");
   const repositoryId = input.repositoryId === null || input.repositoryId === undefined ? null : Number(input.repositoryId);
   if (repositoryId !== null && (!Number.isSafeInteger(repositoryId) || repositoryId <= 0)) return jsonError("A valid project link is required.");
-  const scene = input.scene ?? { elements: [], appState: { viewBackgroundColor: "#ffffff" } };
-  if (!scene || typeof scene !== "object" || Array.isArray(scene) || JSON.stringify(scene).length > 4_194_304) return jsonError("Board scene is invalid or too large.");
+  const scene = input.scene ?? emptyScene;
+  if (!scene || typeof scene !== "object" || Array.isArray(scene) || JSON.stringify(scene).length > MAX_SCENE_BYTES) return jsonError("Board scene is invalid or too large.");
   const admin = createAdminClient();
   if (repositoryId !== null) {
     const { data: repository } = await admin.from("selected_repositories").select("repository_id").eq("user_id", user.id).eq("repository_id", repositoryId).maybeSingle();
     if (!repository) return jsonError("Project not found in this workspace.", 404);
   }
-  const { data, error } = await admin.from("whiteboards").insert({ user_id: user.id, repository_id: repositoryId, title, scene }).select("id, repository_id, title, scene, created_at, updated_at").single();
+  const { data, error } = await admin.from("whiteboards").insert({ user_id: user.id, repository_id: repositoryId, title, scene })
+    .select("id, repository_id, title, scene, created_at, updated_at").single();
   if (error) return jsonError("Whiteboard could not be created.", 500);
   return Response.json({ board: data }, { status: 201, headers: { "Cache-Control": "private, no-store" } });
 }
@@ -43,6 +46,7 @@ export async function POST(request: NextRequest) {
 export async function PATCH(request: NextRequest) {
   const user = await requireUser();
   if (!hasTrustedOrigin(request, publicEnv.siteUrl())) return jsonError("Request origin is not allowed.", 403);
+  if (!(request.headers.get("content-type") ?? "").includes("application/json")) return jsonError("Content-Type must be application/json.", 415);
   let body: unknown;
   try { body = await request.json(); } catch { return jsonError("Invalid JSON body."); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return jsonError("Invalid request body.");
@@ -54,7 +58,7 @@ export async function PATCH(request: NextRequest) {
     updates.title = input.title.trim();
   }
   if (input.scene !== undefined) {
-    if (!input.scene || typeof input.scene !== "object" || Array.isArray(input.scene) || JSON.stringify(input.scene).length > 4_194_304) return jsonError("Board scene is invalid or too large.");
+    if (!input.scene || typeof input.scene !== "object" || Array.isArray(input.scene) || JSON.stringify(input.scene).length > MAX_SCENE_BYTES) return jsonError("Board scene is invalid or too large.");
     updates.scene = input.scene;
   }
   if (input.repositoryId !== undefined) {

@@ -1,3 +1,5 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { WorkspaceSidebar } from "@/components/workspace-sidebar";
 import { WorkspaceTopbar } from "@/components/workspace-topbar";

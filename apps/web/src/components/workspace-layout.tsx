@@ -15,6 +15,7 @@ export function WorkspaceLayout({
   projects,
   title,
   status,
+  showTheme = true,
   children,
 }: {
   user: WorkspaceUser;
@@ -22,6 +23,7 @@ export function WorkspaceLayout({
   projects: ProjectSwitcherItem[];
   title: string;
   status?: ReactNode;
+  showTheme?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -29,7 +31,7 @@ export function WorkspaceLayout({
       <main className="workspace-shell">
         <WorkspaceSidebar user={user} active={active} projects={projects} />
         <section className="workspace-main">
-          <WorkspaceTopbar projects={projects} title={title} status={status} />
+          <WorkspaceTopbar projects={projects} title={title} status={status} showTheme={showTheme} />
           {children}
         </section>
       </main>

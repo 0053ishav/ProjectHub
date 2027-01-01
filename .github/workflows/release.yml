@@ -49,6 +49,6 @@ jobs:
 
   phms:
     name: PHMS documentation validation
-    uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@v0.1.0
+    uses: 0053ishav/phms/.github/workflows/reusable-validate.yml@419dacd0dd877502b5f5cbce4c0990d01b6d3af4
     with:
       project-path: .

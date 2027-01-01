@@ -9,6 +9,10 @@
   .shadcn-sidebar[data-offcanvas-hidden="true"] {
     display: none;
   }
+
+  .project-workspace:has(> .sidebar-desktop-panel .shadcn-sidebar[data-offcanvas-hidden="true"]) {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
 }
 
 .sidebar-dialog-backdrop {

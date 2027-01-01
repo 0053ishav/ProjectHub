@@ -84,6 +84,17 @@ export function SidebarProvider({
 
   React.useEffect(() => {
     if (!isMobile || !open) return;
+    const close = () => setOpen(false);
+    window.addEventListener("popstate", close);
+    window.addEventListener("hashchange", close);
+    return () => {
+      window.removeEventListener("popstate", close);
+      window.removeEventListener("hashchange", close);
+    };
+  }, [isMobile, open]);
+
+  React.useEffect(() => {
+    if (!isMobile || !open) return;
     const previousOverflow = document.documentElement.style.overflow;
     const previousBodyOverflow = document.body.style.overflow;
     document.documentElement.style.overflow = "hidden";

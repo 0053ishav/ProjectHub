@@ -6,6 +6,7 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { Card } from "@/components/ui/card";
 import { WorkspacePortfolioTable } from "@/components/workspace-portfolio-table";
 import { WorkspaceLayout } from "@/components/workspace-layout";
+import { loadChangelogPreview } from "@/lib/project-changelog";
 
 type Props = { searchParams: Promise<{ installed?: string; github_error?: string }> };
 type WorkspaceMilestone = { id?: string; title?: string; status?: string; target_date?: string };
@@ -159,6 +160,20 @@ export default async function DashboardPage({ searchParams }: Props) {
   const registeredDocuments = projects.reduce((total, project) => total + project.documents, 0);
   const activeProjects = projects.filter((project) => project.status === "active" || project.status === "in_progress").length;
   const dataLoadFailed = Boolean(installationError || repositoryError);
+  const dashboardReleases = (await Promise.all(projects.map(async (project) => {
+    if (!project.record) return null;
+    const installation = installationRows.find((item) => item.id === project.repository.installation_id);
+    if (!installation) return null;
+    const changelog = await loadChangelogPreview({
+      repository_id: Number(project.repository.repository_id),
+      full_name: project.repository.full_name,
+      default_branch: project.repository.default_branch,
+      installation_id: Number(installation.installation_id),
+    }, { commitSha: project.record.commit_sha });
+    return changelog.latest ? { project, release: changelog.latest } : null;
+  }))).filter((item): item is NonNullable<typeof item> => item !== null)
+    .sort((a, b) => (b.release.date ?? "").localeCompare(a.release.date ?? "")).slice(0, 5);
+
 
   return (
     <WorkspaceLayout user={user} active="overview" projects={projectSwitcherItems} title="Overview" status="GitHub access verified">
@@ -183,6 +198,11 @@ export default async function DashboardPage({ searchParams }: Props) {
             <section className="workspace-overview-section workspace-attention-section">
               <div className="dashboard-section-heading"><div><div className="section-kicker">PRIORITY</div><h2>Attention required</h2><p>Issues detected from repository access and structured PHMS snapshots.</p></div><span className="section-counter">{attentionProjects.length} PROJECTS</span></div>
               {attentionProjects.length ? <div className="workspace-attention-list">{attentionProjects.map((project) => <Link href={"/dashboard/projects/" + project.repository.repository_id} className="workspace-attention-row" key={project.repository.repository_id}><span className="workspace-attention-mark">!</span><span className="workspace-attention-copy"><strong>{project.name}</strong><small>{project.reasons.join(" · ")}</small></span><span className="workspace-attention-action">Review <span aria-hidden="true">↗</span></span></Link>)}</div> : <div className="workspace-clear-state"><span>✓</span><div><strong>All selected projects look healthy</strong><small>No stale snapshots, PHMS warnings, unavailable documents, or blocked milestones were found.</small></div></div>}
+            </section>
+
+            <section className="workspace-overview-section workspace-release-preview">
+              <div className="dashboard-section-heading"><div><div className="section-kicker">RELEASES</div><h2>Latest releases</h2><p>Most recent published versions across your connected projects.</p></div><Link className="workspace-section-link" href="/dashboard/releases">Release hub ↗</Link></div>
+              {dashboardReleases.length ? <div className="workspace-overview-list">{dashboardReleases.map(({ project, release }) => <Link href={"/dashboard/projects/" + project.repository.repository_id + "/changelog"} key={project.repository.repository_id + ":" + release.version} className="workspace-overview-list-row"><span className="workspace-snapshot-icon">↗</span><span className="workspace-overview-list-copy"><strong>{project.name} <small>v{release.version}</small></strong><small>{project.repository.full_name}</small></span><span className="workspace-snapshot-date">{release.date ? dateLabel(release.date) : "Undated"}</span></Link>)}</div> : <div className="workspace-overview-empty">No published changelog releases found yet. Add a root CHANGELOG.md to your projects to track releases here.</div>}
             </section>
 
             <section className="workspace-overview-section">
